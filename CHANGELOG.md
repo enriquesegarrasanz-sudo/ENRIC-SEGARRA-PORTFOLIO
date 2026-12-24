@@ -1,3 +1,8 @@
+## 2026-12-24 — Suelos de caliza y tarima en las galerías
+
+- Las losas de caliza se ajustan al ancho de cada sala. Los cantos recogen la luz y las juntas se distinguen al caminar, también de noche. El contraste baja gradualmente al fondo del pasillo.
+- La tarima de Pintura y Dibujo muestra mejor la veta, las uniones y el corte de cada tabla. El visor reutiliza los materiales de las salas y conserva el ajuste de resolución para móviles.
+
 ## 2026-12-24 — Materiales, luz y bancos en las seis galerías 3D
 
 - La Galería Blanca, Formas orgánicas, Planos curvos y Móviles tienen losas de caliza con juntas finas. Pintura y Dibujo tienen tarima de roble. Los reflejos cambian al andar y al variar la hora y la intensidad de los focos.

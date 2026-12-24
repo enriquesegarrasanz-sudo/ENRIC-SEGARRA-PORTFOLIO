@@ -1,3 +1,8 @@
+## 2026-12-24 — Definición del pavimento y versión paso8
+
+- El acabado del suelo en `scripts/interiores.js` calcula por sala el tamaño de las losas de caliza y centra una pieza en el pasillo. El filtro trata los dos ejes de la junta por separado y atenúa el bisel y el contraste en perspectiva. La tarima tiene una junta más estrecha. Para regenerar el visor se ejecuta `node scripts/ajustar-salas.cjs`.
+- En 15 encuadres de las seis salas a 950 × 594, los triángulos y las llamadas de dibujo coinciden con `a997742`. El cambio de suelo añade 648 bytes a `salas.js`. Las pruebas desde la portada en Edge a 1420 y 390 píxeles de ancho registraron una sola carga de cada textura, caliza y roble, desde la Galería Blanca hasta Pintura. En el recorrido táctil emulado también se comprobó el jardín y el regreso al interior.
+
 ## 2026-12-24 — Interiores de las seis galerías
 
 - `node scripts/ajustar-salas.cjs` integra `scripts/interiores.js` en la visita web a partir del visor del taller. Los acabados conservan las coordenadas del atlas de luz de Blender, la planta de las salas y las zonas de paso. El roble y la caliza se reutilizan entre salas. La iluminación satinada se calcula a partir de las ventanas y los lucernarios, en la misma pasada de dibujo. En pantallas táctiles se simplifica la capa de barniz y se reducen las muestras de textura.

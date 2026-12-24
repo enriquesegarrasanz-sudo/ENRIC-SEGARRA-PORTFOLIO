@@ -177,6 +177,12 @@ function vestirSuperficie(w,obj,medidas,textura,tipo,lamas=null){
   // El recinto vecino se desplaza al abrir una puerta. Su material y sus
   // reflejos tienen que seguir en el sistema de referencia de esa sala.
   if(piso){
+   // Hacer coincidir las últimas losas con los zócalos y centrar una
+   // pieza entera en el eje del pasillo. El despiece se calcula por sala.
+   const {x,z}=medidas.recinto.value
+   const ancho=2*Math.floor(x/1.25)+1,largo=Math.round(2*z/1.25)
+   p.uniforms.piezaSuelo={value:parque?new THREE.Vector2(.204,2.14):
+    new THREE.Vector2(2*x/ancho,2*z/largo)}
    p.vertexShader='varying vec3 vistaLocal;\n'+p.vertexShader.replace('#include <project_vertex>',
     '#include <project_vertex>\nvistaLocal=cameraPosition-modelMatrix[3].xyz-position;')
   }else{
@@ -192,7 +198,7 @@ function vestirSuperficie(w,obj,medidas,textura,tipo,lamas=null){
    uniform vec3 recinto;
    uniform vec2 ventanaSala;
    uniform vec4 modulo;
-   ${piso?'varying vec3 vistaLocal;':'varying vec4 planoCal;'}
+   ${piso?'varying vec3 vistaLocal; uniform vec2 piezaSuelo;':'varying vec4 planoCal;'}
    ${lamas?'uniform sampler2D maderaLamas;':''}
    // Distancia a los cuatro lados del lucernario más próximo.
    vec2 panelSala(vec2 q){
@@ -251,14 +257,14 @@ function acabadoCal(ligero,lamas){
  `
 }
 
-// Juntas filtradas en metros. Las derivadas se toman antes de los saltos de
-// tabla, para que las juntas y las vetas se atenúen gradualmente en la distancia.
+// Las juntas y los cantos comparten la pasada del suelo. Medir la huella
+// en los dos ejes antes de los saltos de tabla y de la proyección de la veta.
 function acabadoPiso(parque,ligero){
  return `
   vec3 punto=naveLocal;
   vec2 q=punto.xz;
-  vec2 medida=${parque?'vec2(.204,2.14)':'vec2(1.24,.86)'};
-  vec2 fila=q/medida;
+  vec2 medida=piezaSuelo;
+  vec2 fila=(q+recinto.xz)/medida;
   vec2 pixel=max(fwidth(q),vec2(.0001));
   vec2 huella=pixel/medida;
   ${parque?'fila.y+=fract(floor(fila.x)*.38197)*.93;':''}
@@ -268,28 +274,40 @@ function acabadoPiso(parque,ligero){
   semilla+=dot(semilla,semilla.yzx+33.33);
   vec3 corte=fract((semilla.xxy+semilla.yzz)*semilla.zyx);
   float proximidad=1.-smoothstep(.23,.89,max(huella.x,huella.y));
-  vec2 distancia=medida*(.5-abs(fract(fila)-.5));
-  float grosor=${parque?'.00092':'.0017'};
-  vec2 junta=(1.-smoothstep(.0*pixel,vec2(grosor)+pixel*.83,distancia))
-    *min(vec2(1.),vec2(grosor*2.35)/pixel);
-  float surco=max(junta.x,junta.y);
-  vec2 coord=${parque?'q.yx*vec2(.49,1.08)':'q*.831'};
+  // Núcleo de mortero y dos chaflanes. A distancia, una cobertura
+  // mínima mantiene legible la junta hasta que las piezas convergen.
+  vec2 lado=fract(fila)-.5;
+  vec2 distancia=medida*(.5-abs(lado));
+  float radio=${parque?'.0011':'.0026'};
+  vec2 mitad=max(vec2(radio),pixel*${parque?'.39':'.52'});
+  vec2 aa=.59*pixel;
+  vec2 junta=1.-smoothstep(mitad-aa,mitad+aa,distancia);
+  vec2 legible=1.-smoothstep(vec2(.078),vec2(.39),huella);
+  vec2 cobertura=min(vec2(1.),2.*radio/pixel);
+  vec2 opacidad=${parque?'vec2(.147)':'vec2(.31)'}+.218*cobertura;
+  vec2 trazo=junta*opacidad*legible;
+  float surco=max(trazo.x,trazo.y)*(1.+.21*nocheSala);
+  vec2 bisel=1.-smoothstep(mitad,mitad+radio*2.2+aa,distancia);
+  bisel=(bisel-junta)*sign(lado)*cobertura;
+  float canto=dot(bisel,vec2(-.34,.16))*(1.-.52*nocheSala);
+  vec2 coord=${parque?'q.yx*vec2(.49,1.08)':'q*.673'};
   vec3 trama=textureGrad(granoSala,coord+corte.xy*2.,dFdx(coord),dFdy(coord)).rgb;
   ${parque?`
    float veta=trama.g-.391;
-   float tonoTabla=(corte.z-.5)*.294*proximidad;
-   vec3 basePiso=vec3(1.015,.995,.972)+vec3(.84,.99,1.12)*(1.61*veta+tonoTabla);
+   float tonoTabla=(corte.z-.5)*.325*proximidad;
+   vec3 basePiso=vec3(1.015,.995,.972)+vec3(.84,.99,1.12)*(1.86*veta+tonoTabla);
    float rugoso=clamp(.24-.74*veta+.091*corte.x,.15,.41);
   `:`
    float veta=trama.g-.45;
-   float tonoLosa=(corte.z-.5)*.129*proximidad;
-   vec3 basePiso=vec3(1.06,1.043,1.015)+1.08*veta+tonoLosa;
-   basePiso+=(trama-trama.g-vec3(.103,0.,-.102))*.49;
+   float tonoLosa=(corte.z-.5)*.226*proximidad;
+   vec3 basePiso=vec3(1.094,1.061,1.011)+1.49*veta+tonoLosa;
+   basePiso+=(trama-trama.g-vec3(.103,0.,-.102))*.72;
+   basePiso+=vec3(.075,.0,-.077)*(corte.y-.5)*proximidad;
    ${ligero?'':`
     float fino=texture2D(granoSala,q.yx*3.47).g-.45;
-    basePiso+=.39*fino;
+    basePiso+=.46*fino;
    `}
-   float rugoso=clamp(.25-.69*veta+.055*corte.x,.17,.48);
+   float rugoso=clamp(.219-.62*veta+.096*corte.x,.16,.48);
   `}
   vec2 paredSala=recinto.xz-abs(q);
   float encuentro=max(.0,min(paredSala.x,paredSala.y));
@@ -323,7 +341,10 @@ function acabadoPiso(parque,ligero){
   `}
   float limpio=smoothstep(.04,.31,albedoSala.g)*contacto;
   outgoingLight+=destello*fresnel*limpio*clamp(1.61-2.67*rugoso,.15,1.12);
-  outgoingLight*=1.-${parque?'.46':'.31'}*surco;
+  // En perspectiva las líneas del fondo no deben dominar las del primer
+  // plano, incluso cuando una junta va paralela a la dirección de la mirada.
+  float contraste=mix(.50,1.,smoothstep(.043,.235,rayo.y));
+  outgoingLight*=1.-surco*contraste+canto;
  `
 }
 

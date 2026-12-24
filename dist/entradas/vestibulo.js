@@ -253,7 +253,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   function adelantarVisita(){
     if(location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
 
-    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso7','../motor/datos.js','../motor/escultura.js']){
+    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso8','../motor/datos.js','../motor/escultura.js']){
       const l=document.createElement('link')
       l.rel='prefetch';l.as=src.endsWith('webp')?'image':'script';l.fetchPriority='low';l.href=src
       document.head.append(l)
