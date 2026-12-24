@@ -1,3 +1,10 @@
+## 2026-12-24 — Paseo móvil, jardín y movimiento de Enric y Floki
+
+- El móvil usa los mismos guías y articulaciones con mallas adaptadas. Ambos mezclan la postura de descanso y la marcha según la distancia recorrida. Floki conserva su lado al girar y evita cambios de dirección repentinos. El archivo conjunto de los dos personajes pasa de 13,3 a 3,2 MB antes de la compresión de red.
+- El vestíbulo dibuja la zona visible del mural en móvil. Las salas asignan más resolución a las pantallas densas y la ajustan a la fluidez. Las fotos y los modelos de las obras conservan su detalle. El botón de la sala vecina deja libre el mando táctil.
+- El jardín prepara la fauna y la luz durante la llegada. Las obras mantienen la foto mientras el navegador prepara el material 3D con compilación en paralelo si está disponible. Las salas interiores retrasan la carga de otro espacio en móvil hasta que el visitante se aproxima a la puerta o pide abrirla.
+- Para regenerar los personajes desde el taller se ejecuta `node scripts/actualizar-museo.cjs --guias` y después `python scripts/guias-movil.py` con NumPy, SciPy y fast-simplification. El visor se genera con `node scripts/ajustar-salas.cjs`. Antes de publicar se ejecutan `npm run check` y `node scripts/preparar-publicacion.mjs --check`.
+
 ## 2026-12-24 — Retrato, entrada a la sala y encuadres de pintura
 
 - El retrato horizontal de Enric con la talla abre la selección automática. Las cinco puertas y las flechas se simplifican. En la primera entrada al recorrido, la cámara presenta la sala durante seis segundos. La elección de Enric y Floki, solo Enric, solo Floki o espectador espera al visitante. Se mantienen los accesos directos a obras y el movimiento reducido.

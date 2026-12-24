@@ -16,7 +16,7 @@ export const categories = [
   { id: "dibujo", label: "Dibujo" },
 ];
 // El catálogo amplio y sus galerías se editan en catalogue.js.
-import { catalogue, albums as catalogueAlbums } from "./catalogue.js?v=sala4";
+import { catalogue, albums as catalogueAlbums } from "./catalogue.js?v=paso5";
 import { bellasArtsGallery } from "./bellas-arts.js";
 
 export const works = catalogue;

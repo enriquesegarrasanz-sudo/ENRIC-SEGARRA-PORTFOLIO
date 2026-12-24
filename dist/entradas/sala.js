@@ -8,7 +8,7 @@ window.salaEnric=async function({hero,reduccion}){
   const puertas=[...m.querySelectorAll('.entrada')],inicio=hero.querySelector('.pista .centrar')
   const estrecho=matchMedia('(max-width:760px)')
   const carga=motor(),local=location.protocol==='file:'
-  const equipo=Promise.all([carga,script('pareja.js?v=sala4')]).then(([T])=>window.baseES.personajes(T))
+  const equipo=Promise.all([carga,script(window.baseES.guias).catch(()=>null)]).then(([T])=>window.baseES.personajes(T))
   const [T]=await Promise.all([carga,local?script('paredes.js'):Promise.resolve(),script('formas/esc-009.js'),script('formas/mov-023.js')])
   const loader=new T.TextureLoader()
   const fondos=local?window.paredesES:['ligera/umbral.webp','ligera/fondo.webp']
@@ -163,9 +163,28 @@ window.salaEnric=async function({hero,reduccion}){
     avisar()
   }
   inicio.onclick=()=>cambiarCamara(0,10)
+  // El mural se desplaza en CSS. Limitar los píxeles de la cámara al arco
+  // visible y una franja de seguridad sin cambiar la proyección de las puertas.
+  const proyeccion=cam.projectionMatrix.clone()
+  let anchoMural=0,anchoVista=0,desplazamiento=-1
+  function ventana(){
+    const x=Math.round(Math.max(0,Math.min(anchoMural-anchoVista,p.scrollLeft-(anchoVista-p.clientWidth)*.5)))
+    if(x===desplazamiento)return
+    desplazamiento=x
+    lienzo.style.left=x+'px'
+    const matriz=cam.projectionMatrix.copy(proyeccion).elements
+    matriz[0]*=anchoMural/anchoVista
+    matriz[8]=(2*x+anchoVista-anchoMural)/anchoVista
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+  }
   function encuadrar(){
-    const ratio=Math.min(Math.max(1.35,devicePixelRatio),1.65,Math.sqrt(2350000/(m.clientWidth*m.clientHeight)))
-    render.setSize(Math.round(m.clientWidth*ratio),Math.round(m.clientHeight*ratio),false)
+    anchoMural=Math.max(1,m.clientWidth)
+    anchoVista=estrecho.matches?Math.min(anchoMural,p.clientWidth+112):anchoMural
+    const alto=Math.max(1,m.clientHeight)
+    const ratio=Math.min(Math.max(1.35,devicePixelRatio),estrecho.matches?2.25:1.65,Math.sqrt((estrecho.matches?1740000:2350000)/(anchoVista*alto)))
+    lienzo.style.width=anchoVista+'px'
+    render.setSize(Math.round(anchoVista*ratio),Math.round(alto*ratio),false)
+    desplazamiento=-1;ventana()
     if(estrecho.matches){
       cx=metaX=0;cz=metaZ=10;inicio.hidden=true
       posZ=Math.min(posZ,1.68);posX=centro()-.2
@@ -327,7 +346,7 @@ window.salaEnric=async function({hero,reduccion}){
     raf=0
     if(inactiva)return
     const gente=modo!=='sola'
-    if(!sucia&&(ahora-anterior<(gente||arrastre?32:55))){raf=requestAnimationFrame(paso);return}
+    if(!sucia&&(ahora-anterior<(gente||arrastre?15:46))){raf=requestAnimationFrame(paso);return}
     const dt=Math.min(intro?.24:.09,(ahora-anterior)/1000);anterior=ahora;t+=dt
     if(intro)secuencia(ahora)
     if(teclas.size){
@@ -349,6 +368,7 @@ window.salaEnric=async function({hero,reduccion}){
     mobil.rotation.y=angulo+(reduccion.matches?0:.32*Math.sin(t*.61))
     mobil.rotation.z=reduccion.matches?0:.014*Math.sin(t*1.66)
     figuras.forEach(a=>animar(a,dt))
+    if(estrecho.matches)ventana()
     render.render(mundo,cam)
     if(!enPantalla){
       enPantalla=true;p.classList.add('viva');lienzo.classList.add('activa')
@@ -358,7 +378,10 @@ window.salaEnric=async function({hero,reduccion}){
   }
   function pausar(valor){
     inactiva=valor
-    if(valor){teclas.clear();cancelAnimationFrame(raf);raf=0}
+    if(valor){
+      teclas.clear();cancelAnimationFrame(raf);raf=0
+      if(estrecho.matches&&enPantalla){render.setSize(1,1,false);lienzo.classList.remove('activa');enPantalla=false}
+    }else if(estrecho.matches&&!enPantalla){encuadrar();anterior=performance.now();avisar()}
     else avisar()
   }
   function suelo(e){
@@ -402,6 +425,7 @@ window.salaEnric=async function({hero,reduccion}){
   },true)
   estrecho.addEventListener('change',()=>{if(intro)hero.dispatchEvent(new Event('interaccion'))})
   p.addEventListener('scroll',()=>{
+    if(estrecho.matches){ventana();avisar()}
     if(intro?.movil&&Math.abs(p.scrollLeft+p.clientWidth/2-central.offsetLeft)>4)hero.dispatchEvent(new Event('interaccion'))
     if(estrecho.matches&&modo!=='sola'){posX=centro()-.2;destinos()}
   },{passive:true})

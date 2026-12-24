@@ -139,6 +139,151 @@ cambiar('state.frame=requestAnimationFrame(animate);if(document.hidden||external
 // Evitar que la sombra de la pose anterior aparezca sobre la camiseta en movimiento.
 cambiar('const renovar=ahora-c.ultimaSombra>=periodo', 'const renovar=(isPlayerMode()&&state.walkBlend>.01)||ahora-c.ultimaSombra>=periodo')
 
+// Terminar los trabajos costosos del jardín durante la llegada. El fondo
+// puede tardar en una conexión lenta y no debe bloquear el acceso a la sala.
+cambiar("const g=cv.getContext('2d',{alpha:false}),azul=tipo===2", "const g=cv.getContext('2d',{alpha:false,willReadFrequently:true}),azul=tipo===2")
+cambiar('for(let i=0;i<21300;i++){','const escamas=window.baseES.movil?2200:21300\n for(let i=0;i<escamas;i++){')
+const detalleJardin=fuente.slice(fuente.indexOf(' w.ampliarES=()=>{'),fuente.indexOf(' if(w.poblarES){'))
+if(!detalleJardin.includes("ampliarES('ribera'"))throw Error('Revisar el detalle natural')
+cambiar(detalleJardin,detalleJardin.trimEnd().replace('()=>{','()=>Promise.all([').replaceAll('\n   ampliarES(',',\n   ampliarES(').replace('[,','[').replace(/\}\s*$/,'])\n'))
+const poblar=fuente.slice(fuente.indexOf('   const poblar=()=>{'),fuente.indexOf('setTimeout(poblar,2250)')+'setTimeout(poblar,2250)'.length)
+if(!poblar.includes('w.poblarES.shift()()'))throw Error('Revisar la fauna')
+cambiar(poblar,[
+ '   w.iniciarFauna=async()=>{',
+ '     while(w.poblarES.length&&!w.disposed){',
+ '       await new Promise(resolve=>requestAnimationFrame(resolve))',
+ '       if(w.disposed)return',
+ '       w.poblarES.shift()()',
+ '     }',
+ '   }'
+].join('\n'))
+async function prepararJardin(w,cam){
+ if(w.id!=='garden'||w.jardinListo)return
+ if(w.calentando)return w.calentando
+ w.preparandoDibujo=true
+ w.calentando=(async()=>{
+   try{
+    const fondo=w.ampliarES?.()
+    w.ampliarES=null
+    api.elegirDistancia(w,cam,innerHeight,null)
+    const paralelo=renderer.compileAsync&&renderer.extensions.has('KHR_parallel_shader_compile')
+    if(paralelo)renderer.compile(w.scene,cam)
+    await Promise.all([w.iniciarFauna?.(),Promise.race([fondo,new Promise(r=>setTimeout(r,2200))])])
+    if(w.disposed||world!==w)return
+    if(paralelo)await renderer.compileAsync(w.scene,cam)
+    else renderer.compile(w.scene,cam)
+    w.jardinListo=true
+   }catch(error){console.warn('Preparación del jardín',error)}
+   finally{w.preparandoDibujo=false;w.calentando=null}
+ })()
+ return w.calentando
+}
+cambiar('async function switchSpace(id,opts={}){',prepararJardin.toString()+'\nasync function switchSpace(id,opts={}){')
+cambiar('  drawMap();resize();renderer.shadowMap.needsUpdate=true;terminarLlegada(token);',[
+ '  drawMap();resize();renderer.shadowMap.needsUpdate=true;',
+ '  if(id==="garden"){await prepararJardin(world,camera);if(token!==cambioActual)return}',
+ '  terminarLlegada(token);'
+].join('\n'))
+
+// Anticipar la luz de cada volumen sin sustituir la foto hasta que esté lista.
+cambiar('const scene=await window.baseES.forma(THREE,id)',[
+ 'const scene=await window.baseES.forma(THREE,id)',
+ '     if(!w.disposed&&!final&&w.prepararVista){',
+ '       scene.traverse(o=>{if(o.isMesh)focoDeCarril(w,obra,o.material)})',
+ '       await w.prepararVista(scene)',
+ '     }'
+].join('\n'))
+function prepararVistas(w){
+ if(!renderer.compileAsync||!renderer.extensions.has('KHR_parallel_shader_compile'))return
+ w.prepararVista=async grupo=>{
+  if(w!==world||w.disposed)return
+  try{await renderer.compileAsync(grupo,camera,w.scene)}
+  catch(e){console.warn('Luz de la obra',e)}
+ }
+}
+cambiar('api.ambientar(world);evictOldWorldsIfNeeded(cacheKey);','api.ambientar(world);prepararVistas(world);evictOldWorldsIfNeeded(cacheKey);')
+cambiar('async function prepararJardin(w,cam){',prepararVistas.toString()+'\nasync function prepararJardin(w,cam){')
+cambiar('    const fondo=w.ampliarES?.()', '    prepararCompaniaES()\n    const fondo=w.ampliarES?.()')
+// Las sombras diminutas ya tienen un plano de contacto en el suelo. Reducir
+// el coste de las sombras lejanas y el ruido de textura menor que un píxel.
+cambiar("H=cv.height=ave?512:1024\n  const g=cv.getContext('2d',{alpha:false})",
+ "H=cv.height=ave?512:1024\n  const g=cv.getContext('2d',{alpha:false,willReadFrequently:!ave})")
+cambiar('for(let i=0;i<14900;i++){','const motas=window.baseES.movil?1600:14900\n  for(let i=0;i<motas;i++){')
+cambiar('for(let i=0;i<9400;i++)mancha','const gotas=window.baseES.movil?1400:9400\n   for(let i=0;i<gotas;i++)mancha')
+cambiar('body.castShadow=body.receiveShadow=true','body.receiveShadow=true;body.castShadow=!window.baseES.movil')
+cambiar('const periodo=c.modo===','const periodo=movilES&&world.id==="garden"&&!selected?64:c.modo===')
+cambiar('alphaTest:.29,alphaToCoverage:true','alphaTest:.29,alphaToCoverage:!window.baseES.movil||devicePixelRatio<2')
+
+// En las salas interiores preparar el vidrio y las aves del patio antes de
+// mover la cámara. No descargar la sala contigua por un vistazo de paso.
+cambiar('setTimeout(()=>{if(!w.disposed)faunaJardin.patio(w,n,margen,largoExterior)},2450)',
+ 'if(!w.disposed)faunaJardin.patio(w,n,margen,largoExterior)')
+cambiar(' const p=cerca\n prepararConexion(p)',[
+ ' const p=cerca',
+ ' if(!movilES||d<3.8||solicitudPaso===p)prepararConexion(p)'
+].join('\n'))
+cambiar('if(d<5.5&&worlds[p.ala]&&!unionActiva)', 'if(d<(movilES?3.7:5.5)&&worlds[p.ala]&&!unionActiva)')
+async function prepararInterior(w,cam){
+ if(w.interiorListo||!w.prepararVista)return
+ w.preparandoDibujo=true
+ try{
+  prepararCompaniaES()
+  api.elegirDistancia(w,cam,renderer.domElement.height,null)
+  await w.prepararVista(w.scene)
+  w.interiorListo=true
+ }finally{w.preparandoDibujo=false}
+}
+cambiar('async function prepararJardin(w,cam){',prepararInterior.toString()+'\nasync function prepararJardin(w,cam){')
+cambiar('if(id==="garden"){await prepararJardin(world,camera);if(token!==cambioActual)return}',[
+ 'if(id==="garden")await prepararJardin(world,camera)',
+ '  else if(!opts.cruce)await prepararInterior(world,camera)',
+ '  if(token!==cambioActual)return'
+].join('\n'))
+
+// En pantallas densas reservar más píxeles para el reposo. Durante un giro
+// reducir el trabajo redundante de pelo y sombras antes de bajar la resolución.
+cambiar('state.pixelScale=innerWidth<700?1.5:innerWidth<1100?1.65:1.85;', 'state.pixelScale=movilES?1.85:innerWidth<1100?1.65:1.85;')
+cambiar('const techo=modo===3?3:modo===1||modo===2||nivel===-1?2:limite',
+ 'const techo=modo===3?3:movilES&&modo===1?2.45:modo===1||modo===2||nivel===-1?2:limite')
+cambiar('[.92,1.28,1.20,1.88],[.54,.74,.76,1.16]', '[.88,1.42,1.20,2.1],[.58,.98,.85,1.48]')
+cambiar('failIfMajorPerformanceCaveat:true,antialias:true,powerPreference:', 'failIfMajorPerformanceCaveat:true,antialias:!movilES||devicePixelRatio<2,powerPreference:')
+cambiar('root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})',
+ "root.traverse(o=>{if(o.isMesh){o.castShadow=!o.name.endsWith('_hebras')&&o.material.name!=='cristal';o.receiveShadow=true}})")
+// Velocidades compatibles con la longitud de paso. Al girar, Floki mantiene el lado
+// elegido hasta que una pared le obliga a buscar otra posición.
+cambiar("visitMode==='floki'?3.15:2.4", "visitMode==='floki'?1.86:1.44")
+cambiar('const tope=ultimo?Math.min(2.46,Math.sqrt(4.85*dist)):2.22', [
+ "const crucero=avatar?(visitMode==='floki'?1.86:1.44):2.22",
+ ' const tope=ultimo?Math.min(crucero,Math.sqrt(4.85*dist)):crucero'
+].join('\n'))
+cambiar('const walking=!selected&&state.time-state.movingAt<.18;', 'const walking=!selected&&state.time-state.movingAt<.095;')
+cambiar('for(const [x,z] of [[.95,-.35],[-.95,-.35],[.53,.73],[-.53,.73],[0,.78],[0,-.78],[0,0]]){', [
+ 'const lado=world.companions?.ladoFloki||1',
+ ' for(const [x,z] of [[.95*lado,-.35],[.59*lado,.42],[-.95*lado,-.35],[-.59*lado,.42],[0,.78],[0,-.78],[0,0]]){'
+].join('\n'))
+cambiar('if(pasoLibre(p,t,.28)&&limiteMurosES(p,t.x-p.x,t.z-p.z,.15,world)===1)break',
+ 'if(pasoLibre(p,t,.28)&&limiteMurosES(p,t.x-p.x,t.z-p.z,.15,world)===1){if(x&&world.companions)world.companions.ladoFloki=Math.sign(x);break}')
+const antiguoPaso=fuente.split('\n').find(linea=>linea.includes('if(distance>.08&&!selected){const step='))
+cambiar(antiguoPaso,[
+ '  const camina=distance>(c.enMarcha?.045:.115)&&!selected',
+ '  c.enMarcha=camina',
+ '  if(camina){',
+ '   const step=Math.min(distance*(1-Math.exp(-5.4*dt)),dt*2.35)',
+ '   const giro=shortest(dog.rotation.y,Math.atan2(delta.x,delta.z))',
+ '   dog.rotation.y+=THREE.MathUtils.clamp(giro*(1-Math.exp(-9*dt)),-dt*5.4,dt*5.4)',
+ '   dog.position.addScaledVector(delta,step/distance)',
+ '   if(world.heightAt)dog.position.y=world.heightAt(dog.position.x,dog.position.z)',
+ '  }'
+].join('\n'))
+cambiar('c.dogWalk||0,distance>.08&&!selected?1:0','c.dogWalk||0,camina?1:0')
+// La cuadrícula del visor solo necesita las miniaturas mientras no se mira una obra.
+cambiar('if(formatosES.has(texturas[url])){',[
+ "const fotoArchivo=/assets\\/arc-(015122|015202)\\.webp$/.test(url)",
+ " if(fotoArchivo||formatosES.has(texturas[url])){"
+].join('\n'))
+cambiar("if(location.protocol!=='file:'&&!formatosES.has(texturas[url]))im.src=url",
+ "if(fotoArchivo)im.src=url.replace('/arc-','/thumb-')\n else if(location.protocol!=='file:'&&!formatosES.has(texturas[url]))im.src=url")
+
 // Usar la posición del visitante. Mantener la foto como botón durante la
 // marcha y abrir la obra cuando se detiene a mirarla. Cerrar inhibe la reapertura.
 cambiar('if(!isEmbeddedView)return false','const conGuia=isPlayerMode()\n    if(!isEmbeddedView&&!conGuia&&!w?.isWallWork)return false')

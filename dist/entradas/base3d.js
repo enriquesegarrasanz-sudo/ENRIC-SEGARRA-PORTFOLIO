@@ -5,7 +5,7 @@ window.baseES=(()=>{
   const scripts=new Map()
   // El terreno de la entrada se solicita a la vez que el motor, únicamente
   // si se ha abierto la visita del jardín por HTTP.
-  if(location.protocol!=='file:'&&/\/ligera\/Visita\.html$/i.test(location.pathname)&&/^#(jardin|garden)$/.test(location.hash)){
+  if(location.protocol!=='file:'&&/\/ligera\/Visita(?:\.html)?$/i.test(location.pathname)&&/^#(jardin|garden)$/.test(location.hash)){
     for(const id of ['patio-entrada','suelo','luz','encina','hoja','monte','sierra','corteza','caliza','atardecer','roble','reflejo','llanura']){
       const l=document.createElement('link')
       l.rel='preload';l.as='script';l.fetchPriority='low'
@@ -13,9 +13,17 @@ window.baseES=(()=>{
       document.head.append(l)
     }
   }
+  // Selección previa a la descarga. El escenario y las obras usan el mismo motor.
+  const movil=matchMedia('(pointer:coarse), (max-width:760px)').matches
+  const guias=movil?'pareja-movil.js?v=paso5':'pareja.js?v=paso5'
+  if(/\/ligera\/Visita(?:\.html)?$/i.test(location.pathname)){
+    const previo=document.createElement('link')
+    previo.rel='preload';previo.as='script';previo.href=new URL(guias,raiz).href
+    document.head.append(previo)
+  }
   window.miniES={}
   function script(ruta){
-    if(ruta.startsWith('formas/'))ruta+='?v=sala4'
+    if(ruta.startsWith('formas/'))ruta+='?v=paso5'
     if(!scripts.has(ruta))scripts.set(ruta,new Promise((resolve,reject)=>{
       const s=document.createElement('script')
       s.src=new URL(ruta,raiz);s.onload=resolve
@@ -87,8 +95,11 @@ window.baseES=(()=>{
     return grupo
   }
   async function personajes(T){
-    if(!window.figurasES)await script('pareja.js?v=sala4')
+    if(!window.figurasES){
+      try{await script(guias)}
+      catch(err){if(!movil)throw err;await script('pareja.js?v=paso5')}
+    }
     return window.figurasES(T)
   }
-  return {script,descomprimir,fuentes,motor,forma,personajes}
+  return {script,descomprimir,fuentes,motor,forma,personajes,guias,movil}
 })()

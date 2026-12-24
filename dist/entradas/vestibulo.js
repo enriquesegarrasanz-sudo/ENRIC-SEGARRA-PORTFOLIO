@@ -27,7 +27,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   let diferido=ahorrarGuias()||location.hash.includes('?sala=')
   let bienvenida=!reduccion.matches&&!location.hash.includes('?sala=')
   try{
-    if(sessionStorage.getItem('enric.bienvenida.sala4'))bienvenida=false
+    if(sessionStorage.getItem('enric.bienvenida.paso5'))bienvenida=false
     const anterior=sessionStorage.getItem('enric.compania')
     if(Object.hasOwn(modos,anterior))modo=anterior
   }catch{}
@@ -45,7 +45,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   }
   function fin(){
     bienvenida=false
-    try{sessionStorage.setItem('enric.bienvenida.sala4','1')}catch{}
+    try{sessionStorage.setItem('enric.bienvenida.paso5','1')}catch{}
     anunciar(false)
     pista()
   }
@@ -253,7 +253,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   function adelantarVisita(){
     if(location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
 
-    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=sala4','../motor/datos.js','../motor/escultura.js']){
+    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso5','../motor/datos.js','../motor/escultura.js']){
       const l=document.createElement('link')
       l.rel='prefetch';l.as=src.endsWith('webp')?'image':'script';l.fetchPriority='low';l.href=src
       document.head.append(l)
@@ -267,7 +267,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     repetir.innerHTML='Repetir bienvenida '+icon('giro',19)
     pista()
     try{
-      await Promise.all([cargar('base3d.js?v=sala4'),cargar('sala.js?v=sala4')])
+      await Promise.all([cargar('base3d.js?v=paso5'),cargar('sala.js?v=paso5')])
       escena=await window.salaEnric({hero,reduccion})
       escena.elegir(modo)
       if(bienvenida&&activa&&!interrumpida)presentar()

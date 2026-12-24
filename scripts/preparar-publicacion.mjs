@@ -31,9 +31,25 @@ const referencias = new Map(works.map(w => [w.reference.toLowerCase(), w.id]));
 assert.equal(coleccion.length, 217);
 assert.equal(new Set(coleccion.map(w => w.ref)).size, referencias.size);
 // Un cambio de paquete no debe recuperar los guías antiguos ni perder los mapas de relieve.
+comprobar("entradas/ligera/pareja-movil.js");
+const parejaMovil = await readFile("dist/entradas/ligera/pareja-movil.js", "utf8");
 const pareja = await readFile("dist/entradas/ligera/pareja.js", "utf8");
+assert(parejaMovil.length < pareja.length / 3, "Revisar el peso de los guías móviles");
+// Los dos paquetes deben conservar los mismos huesos, gestos y animación.
+function articulaciones(fuente, nombre) {
+  const marca = "const guias" + nombre + "=";
+  const inicio = fuente.indexOf(marca);
+  assert(inicio >= 0, "Falta el modelo de " + nombre);
+  const datos = JSON.parse(fuente.slice(inicio + marca.length, fuente.indexOf("};", inicio) + 1));
+  return [datos.orden, datos.datos, datos.piezas.map(parte => parte[0])];
+}
+for (const nombre of ["Enric", "Floki"]) {
+  assert.deepEqual(articulaciones(parejaMovil, nombre), articulaciones(pareja, nombre), "Revisar el esqueleto de " + nombre);
+}
+const animacion = texto => texto.replace(/\r\n/g, "\n").replace(/^const guias(?:Enric|Floki)=.*$/gm, "");
+assert.equal(animacion(parejaMovil), animacion(pareja), "La marcha debe coincidir en móvil y escritorio");
 for (const funcion of ["brazoArticulado", "prendas", "createFather", "createDog"]) {
-  assert(pareja.includes("function " + funcion + "("), "Revisar guías de sala y vestíbulo");
+  assert([pareja, parejaMovil].every(datos => datos.includes("function " + funcion + "(")), "Revisar guías de sala y vestíbulo");
 }
 for (const nombre of ["assets/drawing-015178-catalogue.webp", "assets/hero-portrait-real-neutral-v3.webp",
     "motor/mini/rostro.webp", "motor/mini/perro.webp"]) comprobar(nombre);

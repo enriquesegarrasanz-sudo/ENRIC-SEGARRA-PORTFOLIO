@@ -5,10 +5,10 @@ import {
   chapters,
   categories,
   albumRedirects,
-} from "./content.js?v=sala4";
+} from "./content.js?v=paso5";
 import { collections } from "./collections.js?v=20261026-gatos";
 import { journeyEntries } from "./journey.js";
-import { redirects } from "./catalogue.js?v=sala4";
+import { redirects } from "./catalogue.js?v=paso5";
 
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-modelo]");
@@ -17,7 +17,7 @@ document.addEventListener("click", event => {
   dialog.style.cssText = "width:min(1240px,96vw);height:92dvh;max-width:none;max-height:none;padding:0;border:0;background:#f4f2eb;margin:auto";
   const frame = document.createElement("iframe");
   frame.title = button.textContent + " · " + button.dataset.modelo;
-  frame.src = "detalle-3d/index.html?v=sala4#" + button.dataset.modelo.toLowerCase();
+  frame.src = "detalle-3d/index.html?v=paso5#" + button.dataset.modelo.toLowerCase();
   frame.style.cssText = "width:100%;height:100%;border:0;display:block";
   const close = () => dialog.close();
   function message(e) {
@@ -86,7 +86,7 @@ const sectionHead = (label, path, text = "Ver todo") =>
   `<div class="section-head"><h2>${esc(label)}</h2>${path ? a(path, esc(text) + " " + arrow) : ""}</div>`;
 const room3dUrl = (space, query = "") => {
   const base = "entradas/ligera/Visita.html";
-  return `${base}?v=sala4&general=1${query ? "&" + query : ""}#${space}`;
+  return `${base}?v=paso5&general=1${query ? "&" + query : ""}#${space}`;
 };
 const GARDEN_3D_REFS = new Set([
   "MOV-016", "MOV-017", "MOV-018", "MOV-019", "MOV-022", "MOV-023",

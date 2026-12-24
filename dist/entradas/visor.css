@@ -1,4 +1,4 @@
-@import url("color-obra.css?v=sala4");
+@import url("color-obra.css?v=paso5");
 /* Detalle de una pieza. El visor usa el lienzo de la sala y los controles del museo. */
 .acercar-es,.fotos-es,.leyenda-es,.lamina-es{box-sizing:border-box;font:14px/1.3 Arial,sans-serif}
 :is(.acercar-es,.fotos-es,.leyenda-es,.lamina-es)[hidden],.inspecting .acercar-es{display:none!important}
@@ -260,4 +260,16 @@ body.presentando-sala #ver-plano,body.presentando-sala #mirar-fauna,body.present
 .acercar-es.en-pared:not(.con-figura) i{font-size:16px;margin:0}
 @media(min-width:941px){
  .acercar-es.en-pared:not(.con-figura){bottom:16px;right:16px}
+}
+/* Mantener libre el mando táctil aunque aparezca el acceso a la sala vecina. */
+@media(pointer:coarse){
+ body.entered #siguiente-sala:not([hidden]){left:50%;right:auto;transform:translateX(-50%);bottom:calc(159px + env(safe-area-inset-bottom,0px));max-width:90vw;width:max-content;font-size:13px;padding:12px 15px;border-radius:22px}
+ body:has(#siguiente-sala:not([hidden])) #walk-hint{display:none}
+ body.entered #mobiles-quick-bar{top:calc(72px + env(safe-area-inset-top,0px))}
+}
+@media(pointer:coarse) and (max-height:490px){
+ body.entered #siguiente-sala:not([hidden]){bottom:calc(81px + env(safe-area-inset-bottom,0px));max-width:56vw}
+}
+@media(pointer:coarse) and (max-height:490px) and (min-width:640px){
+ body.entered:not(.accompanied,.nearby-active) #tourbar{left:max(12px,env(safe-area-inset-left,0px));transform:none;width:min(350px,calc(46vw - 20px - env(safe-area-inset-left,0px)))}
 }

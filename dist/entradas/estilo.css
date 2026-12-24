@@ -1,4 +1,4 @@
-@import url("color-obra.css?v=sala4");
+@import url("color-obra.css?v=paso5");
 /* Tipografía e interfaz compartida */
 :root{--papel:#faf9f5;--tinta:#24251f;--barro:#994225;--linea:#d8d6cc;--margen:4.15vw;--serif:'Times New Roman',Times,serif;--alto:clamp(76px,7vw,118px);color:var(--tinta);background:var(--papel);font:16px/1.35 Arial,Helvetica,sans-serif;scroll-behavior:smooth;scroll-padding-top:8px}
 *{box-sizing:border-box}

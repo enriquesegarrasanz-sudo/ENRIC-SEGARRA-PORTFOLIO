@@ -203,7 +203,7 @@ const {catalogo,fotografia}=window.crearGaleriaES({
 let retorno=null
 function visitar(i,acompanada){
   const [ruta,titulo]=salas[i]
-  const src='ligera/Visita.html?v=sala4&autoenter=1&general=1&embed=1&visita='+(acompanada?'acompanada':(experiencia?.modo()||'personaje')+'&elegir=1')+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
+  const src='ligera/Visita.html?v=paso5&autoenter=1&general=1&embed=1&visita='+(acompanada?'acompanada':(experiencia?.modo()||'personaje')+'&elegir=1')+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
   const codigos=['gallery','organic','curvos','mobiles','paintings','drawings','garden']
   const grupos={Escultura:'55 esculturas','Móviles':'33 móviles',Pintura:'76 pinturas',Dibujo:'53 dibujos'}
   let actual=i

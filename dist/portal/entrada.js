@@ -18,10 +18,10 @@
   }, true);
 
   if (!inicio) {
-    enlace("stylesheet", "styles.css?v=sala4");
+    enlace("stylesheet", "styles.css?v=paso5");
     const app = document.createElement("script");
     app.type = "module";
-    app.src = "app.js?v=sala4";
+    app.src = "app.js?v=paso5";
     document.addEventListener("DOMContentLoaded", () => document.head.append(app), {once:true});
     return;
   }
@@ -30,17 +30,17 @@
   base.href = new URL("entradas/", raiz).href;
   document.head.append(base);
   enlace("preload", "ligera/umbral.webp", { as:"image", fetchPriority:"high" });
-  enlace("stylesheet", "estilo.css?v=sala4");
-  enlace("stylesheet", "vestibulo.css?v=sala4");
-  const scripts = ["ligera/movil/catalogo.js?v=sala4", "ligera/movil/indice.js?v=sala4",
-    "galeria.js?v=sala4", "vestibulo.js?v=sala4", "accesos.js?v=sala4"];
+  enlace("stylesheet", "estilo.css?v=paso5");
+  enlace("stylesheet", "vestibulo.css?v=paso5");
+  const scripts = ["ligera/movil/catalogo.js?v=paso5", "ligera/movil/indice.js?v=paso5",
+    "galeria.js?v=paso5", "vestibulo.js?v=paso5", "accesos.js?v=paso5"];
   for (const src of scripts) enlace("preload", src, { as:"script" });
   const red = navigator.connection;
   if (!matchMedia("(pointer:coarse), (max-width:760px)").matches &&
       !red?.saveData && !["slow-2g","2g","3g"].includes(red?.effectiveType) &&
       !(red?.rtt >= 350 || red?.downlink < 2.5) && "DecompressionStream" in window) {
-    for (const src of ["base3d.js?v=sala4", "sala.js?v=sala4", "ligera/tres.js", "ligera/pareja.js?v=sala4",
-      "ligera/formas/esc-009.js?v=sala4", "ligera/formas/mov-023.js?v=sala4"]) {
+    for (const src of ["base3d.js?v=paso5", "sala.js?v=paso5", "ligera/tres.js", "ligera/pareja.js?v=paso5",
+      "ligera/formas/esc-009.js?v=paso5", "ligera/formas/mov-023.js?v=paso5"]) {
       enlace("preload", src, { as:"script", fetchPriority:"low" });
     }
   }

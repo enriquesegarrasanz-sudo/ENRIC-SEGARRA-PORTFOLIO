@@ -171,7 +171,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     if(esEstudio(toma))return '../assets/hero-work-baskets-real-neutral-v3.webp'
     if(!indiceFoto(toma))return obra.foto
     const {ref}=obra,i=indiceFoto(toma)
-    if(!window.fotosObraES)await viaje.cargar('ligera/fotos-obra.js?v=sala4')
+    if(!window.fotosObraES)await viaje.cargar('ligera/fotos-obra.js?v=paso5')
     return '../'+window.fotosObraES[ref].fotos[i].src
   }
   async function cargarFoto(fuente,nivel,turno){
@@ -236,7 +236,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     lienzo.classList.add('enGiro')
     giro.innerHTML=icon('cerrar',16)+' Cancelar'
     try{
-      await Promise.all([window.baseES||viaje.cargar('base3d.js?v=sala4'),window.montarGiro||viaje.cargar('giro.js?v=sala4')])
+      await Promise.all([window.baseES||viaje.cargar('base3d.js?v=paso5'),window.montarGiro||viaje.cargar('giro.js?v=paso5')])
       if(turno===render)parar=window.montarGiro(lienzo,obra.ref)
     }catch{if(turno===render)falloGiro()}
   }

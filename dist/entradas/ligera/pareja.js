@@ -462,7 +462,14 @@ const fur=F.legs.map((leg,i)=>{
     if(!camina)restablecer()
     andando=camina
    }
-   if(camina)mover(t)
+   if(camina){
+    mover(t)
+    const p=rig.pasoES.peso,f=p*p*(3-2*p)
+    if(f<1)for(const {origen,copia} of activo){
+     const desde=origen.attributes.position.array,hasta=copia.attributes.position.array
+     for(let i=0;i<hasta.length;i++)hasta[i]=desde[i]+(hasta[i]-desde[i])*f
+    }
+   }
   }
  }
  return (root,t,camina)=>{
@@ -471,7 +478,7 @@ const fur=F.legs.map((leg,i)=>{
   if(paso)paso(t,camina)
  }
 })()
-function updateCharacter(root,t,dt,walk=false,animate=true){
+function posturaTaller(root,t,dt,walk=false,animate=true){
  paseoEnSala(root,t,walk)
  if(walk)return
  let r=root.userData.rig,h=!!r.arms,a=r.action,cycle=t*(h?6.6:9.2)
@@ -512,6 +519,40 @@ function updateCharacter(root,t,dt,walk=false,animate=true){
   r.tail.rotation.set(.05+.22*pet,.24*sin(5*q)+.65*pet*sin(t*11)+.16*listen*cos(t*7),.08*sin(4*q))
   r.tongue.rotation.x=.021*sin(q*9)+.038*pet*abs(sin(t*6))
   r.ears.forEach((g,i)=>g.rotation.set(i?.024:-.046,.028,(i?.05:-.034)+(i?1:-1)*(.18*listen+.125*pet*sin(11*t)+.024*sin(q*6))))
+ }
+}
+function updateCharacter(root,t,dt,walk=false,animate=true){
+ const rig=root.userData.rig
+ if(!rig.pasoES){
+  const articulaciones=[]
+  root.traverse(n=>{
+   if(n!==root&&!n.isMesh)articulaciones.push({n,p:n.position.clone(),q:n.quaternion.clone()})
+  })
+  rig.pasoES={x:root.position.x,z:root.position.z,tiempo:0,peso:0,articulaciones}
+ }
+ const paso=rig.pasoES
+ const dx=root.position.x-paso.x,dz=root.position.z-paso.z
+ const avance=Math.hypot(dx,dz)
+ paso.x=root.position.x;paso.z=root.position.z
+ const delta=Math.min(.06,Math.max(0,dt||0))
+ const enMarcha=walk&&animate&&avance>.0002&&avance<.5
+ if(enMarcha){
+  const sentido=dx*Math.sin(root.rotation.y)+dz*Math.cos(root.rotation.y)<0?-1:1
+  const limite=rig.arms?1.43:1.75
+  paso.tiempo+=sentido*Math.min(delta*limite,avance/1.008)
+  if(paso.tiempo<0)paso.tiempo+=8.64
+ }
+ paso.peso=animate?Math.max(0,Math.min(1,paso.peso+delta*(enMarcha?5.8:-4.8))):0
+ const peso=paso.peso*paso.peso*(3-2*paso.peso)
+ if(peso<1){
+  posturaTaller(root,t,delta,false,animate)
+  if(peso===0)return
+  for(const a of paso.articulaciones){a.p.copy(a.n.position);a.q.copy(a.n.quaternion)}
+ }
+ posturaTaller(root,paso.tiempo,delta,true,animate)
+ if(peso<1)for(const a of paso.articulaciones){
+  a.n.position.lerp(a.p,1-peso)
+  a.n.quaternion.slerp(a.q,1-peso)
  }
 }
 return {createFather,createDog,act,updateCharacter}
