@@ -2,7 +2,7 @@
    Desde la raíz del proyecto, ejecutar node scripts/actualizar-museo.cjs [directorio del museo]. */
 const path=require('node:path')
 const destino=path.resolve('dist/entradas/ligera')
-process.chdir(path.join(path.resolve(process.argv[2]||'../Museo-Enric-3D'),'entradas'))
+process.chdir(path.join(path.resolve(process.argv.slice(2).find(a=>a!=='--guias')||'../Museo-Enric-3D'),'entradas'))
 const fs=require('node:fs'),z=require('node:zlib')
 const sharp=require(require.resolve('sharp',{paths:[__dirname,process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules']}))
 const ruta=destino+'/'
@@ -86,10 +86,29 @@ async function volumen(id){
  guardar('formas/'+id+'.js','window.miniES["'+id+'"]='+JSON.stringify({partes,texturas:await Promise.all(texturas),datos:gz(Buffer.concat(salida))})+';')
 }
 
+// Los dos reproductores usan la misma malla en milímetros. Retraer sólo la piel
+// cubierta por el cuello de la prenda, antes de calcular las normales y almacenar la geometría.
+function ajustarCuello(fuente){
+ const inicio=' const faces=n<65535?new Uint16Array(3*t):new Uint32Array(3*t);'
+ if(fuente.includes('// Ajuste de la nuca'))return fuente
+ if(fuente.split(inicio).length!==2)throw Error('Revisar el formato de la malla de Enric')
+ return fuente.replace(inicio,` // Ajuste de la nuca debajo de la costura, sin desplazar la cara ni la cadena.
+ if(nombre==='cuerpo_barro'){
+  for(let i=0;i<xyz.length;i+=3){
+   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
+   const r=1-(x/70)**2-((y-1405)/51)**2;
+   if(z<-48&&r>0)xyz[i+2]+=11*r*r;
+  }
+ }
+`+inicio)
+}
 async function actualizar(){
  const guias=leer('../taller/guias.mjs').replace(/^import \* as T [^\n]*\n/,'').replaceAll('export function','function').replace(/[ \t]+$/gm,'')
  if(!guias.includes('function brazoArticulado')||!guias.includes('function prendas'))throw Error('Faltan las articulaciones de los guías')
- guardar('pareja.js','window.figurasES=function(T){\n'+guias+'\nreturn {createFather,createDog,act,updateCharacter}\n}\n')
+ guardar('pareja.js','window.figurasES=function(T){\n'+ajustarCuello(guias)+'\nreturn {createFather,createDog,act,updateCharacter}\n}\n')
+ const paseo=path.resolve(destino,'../../motor/paseo.html')
+ fs.writeFileSync(paseo,ajustarCuello(leer(paseo)))
+ if(process.argv.includes('--guias'))return
  const ids=fs.readdirSync('../recorrido/distancia').filter(f=>/^(esc|mov)-\d{3}\.js$/.test(f))
  for(const f of ids)await volumen(f.slice(0,-3))
  console.log('Vistas actualizadas',ids.length)

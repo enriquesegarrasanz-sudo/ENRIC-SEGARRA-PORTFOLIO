@@ -87,6 +87,14 @@ function mallaTaller(nombre,datos,parpado,normalOct){
   xyz[i]=ox+v[i]*sx;xyz[i+1]=oy+v[i+1]*sy;xyz[i+2]=oz+v[i+2]*sz;
   rgb[i]=lineal[c[i]];rgb[i+1]=lineal[c[i+1]];rgb[i+2]=lineal[c[i+2]];
  }
+ // Ajuste de la nuca debajo de la costura, sin desplazar la cara ni la cadena.
+ if(nombre==='cuerpo_barro'){
+  for(let i=0;i<xyz.length;i+=3){
+   const x=xyz[i],y=xyz[i+1],z=xyz[i+2];
+   const r=1-(x/70)**2-((y-1405)/51)**2;
+   if(z<-48&&r>0)xyz[i+2]+=11*r*r;
+  }
+ }
  const faces=n<65535?new Uint16Array(3*t):new Uint32Array(3*t);
  let off=32+9*n,prev=0;
  function decode(){

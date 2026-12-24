@@ -8,7 +8,7 @@ window.salaEnric=async function({hero,reduccion}){
   const puertas=[...m.querySelectorAll('.entrada')],inicio=hero.querySelector('.pista .centrar')
   const estrecho=matchMedia('(max-width:760px)')
   const carga=motor(),local=location.protocol==='file:'
-  const equipo=Promise.all([carga,script('pareja.js?v=taller2')]).then(([T])=>window.baseES.personajes(T))
+  const equipo=Promise.all([carga,script('pareja.js?v=sala4')]).then(([T])=>window.baseES.personajes(T))
   const [T]=await Promise.all([carga,local?script('paredes.js'):Promise.resolve(),script('formas/esc-009.js'),script('formas/mov-023.js')])
   const loader=new T.TextureLoader()
   const fondos=local?window.paredesES:['ligera/umbral.webp','ligera/fondo.webp']

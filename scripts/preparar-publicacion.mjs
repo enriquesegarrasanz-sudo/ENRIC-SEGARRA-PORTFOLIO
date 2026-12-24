@@ -37,6 +37,20 @@ for (const funcion of ["brazoArticulado", "prendas", "createFather", "createDog"
 }
 for (const nombre of ["assets/drawing-015178-catalogue.webp", "assets/hero-portrait-real-neutral-v3.webp",
     "motor/mini/rostro.webp", "motor/mini/perro.webp"]) comprobar(nombre);
+// Evitar que al importar otra vez la colección reaparezcan las copias parciales.
+for (const [ref, arc] of [["pin-014", "015122"], ["pin-060", "015202"]]) {
+  const entrada = coleccion.find(o => o.ref === ref);
+  const obra = works.find(o => o.reference.toLowerCase() === ref);
+  const toma = fotosObraES[ref].fotos[0];
+  assert.equal(obra.image, "arc-" + arc);
+  assert.equal(obra.thumb, "thumb-" + arc);
+  assert.equal(toma.src, "assets/" + obra.image + ".webp");
+  assert.equal(toma.mini, "assets/" + obra.thumb + ".webp");
+  assert.equal(entrada.foto, "../" + toma.src);
+  assert.equal(mediosES.foto(ref), entrada.foto);
+  assert.equal(mediosES.mini(ref), "../" + toma.mini);
+}
+comprobar("entradas/color-obra.css");
 let acabados = 0;
 const enEntrada = path => comprobar(posix.normalize("entradas/" + path));
 for (const obra of coleccion) {

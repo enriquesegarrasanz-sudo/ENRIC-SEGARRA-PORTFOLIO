@@ -27,42 +27,25 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   let diferido=ahorrarGuias()||location.hash.includes('?sala=')
   let bienvenida=!reduccion.matches&&!location.hash.includes('?sala=')
   try{
-    if(sessionStorage.getItem('enric.bienvenida.taller2'))bienvenida=false
+    if(sessionStorage.getItem('enric.bienvenida.sala4'))bienvenida=false
     const anterior=sessionStorage.getItem('enric.compania')
     if(Object.hasOwn(modos,anterior))modo=anterior
   }catch{}
-  const saltar=$('.saltar',ayuda),titulo=$('.atriotitulo p',hero),rotulo=$('.kicker',hero)
+  const saltar=$('.saltar',ayuda)
   const repetir=document.createElement('button')
   repetir.className='repetir'
   repetir.innerHTML=(diferido?'Ver bienvenida en 3D ':'Repetir bienvenida ')+icon('giro',19)
   lista.append(repetir)
-  // Los cuatro modos están disponibles desde el primer fotograma, incluso sin WebGL.
-  const inicioVisita=$('.atriotitulo',hero)
-  const opciones=document.createElement('div')
-  opciones.className='modos-inicio'
-  const ojo='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>'
-  opciones.innerHTML=['personaje','enric','floki','sola'].map(m=>
-    '<button data-compania="'+m+'">'+(m==='sola'?ojo:caras(m))+modos[m]+'</button>').join('')
-  inicioVisita.append(opciones)
-  titulo.textContent='¿Cómo quieres hacer la visita?'
-  rotulo.textContent='Museo en 3D'
+  // La elección de compañía se hace dentro de cada sala.
+  $('.atriotitulo',hero).hidden=true
   let reloj
   function anunciar(presentando){
-    inicioVisita.hidden=!presentando
     clearTimeout(reloj)
     if(presentando)reloj=setTimeout(omitir,8000)
   }
-  opciones.onclick=e=>{
-    const b=e.target.closest('button')
-    if(!b)return
-    omitir()
-    cambiar(b.dataset.compania)
-    if(!e.detail)btn.focus({preventScroll:true})
-    if(modo!=='sola')iniciar()
-  }
   function fin(){
     bienvenida=false
-    try{sessionStorage.setItem('enric.bienvenida.taller2','1')}catch{}
+    try{sessionStorage.setItem('enric.bienvenida.sala4','1')}catch{}
     anunciar(false)
     pista()
   }
@@ -106,7 +89,6 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     btn.innerHTML=caras(ultima)+(m==='sola'?'Con '+modos[ultima]:modos[m]+' '+icon('cerrar',14))
     btn.setAttribute('aria-pressed',String(m!=='sola'))
     btn.setAttribute('aria-label',m==='sola'?'Visitar con '+modos[ultima]:'Continuar sin '+modos[m])
-    opciones.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compania===m)))
     lista.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===m)))
     desplegar(false)
     pista()
@@ -134,7 +116,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
 
   // El dibujo se expone desde el catálogo. La versión de portada tiene el papel recortado.
   const seleccion=[
-    ['blue-green-drawing','dib-027'],['circle','esc-054'],['portrait',''],
+    ['portrait',''],['blue-green-drawing','dib-027'],['circle','esc-054'],
     ['baskets','mov-023'],['figure','esc-008'],['painted-relief','pin-062'],
     ['wire','mov-020'],['arcs','esc-032'],['corrugated','mov-012']
   ].map(([nombre,ref])=>{
@@ -163,8 +145,14 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   function programar(){
     clearTimeout(ciclo)
     play.setAttribute('aria-label',parado?'Reproducir selección':'Pausar selección')
-    play.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="'+(parado?'M4 1 15 8 4 15Z':'M3 2h3v12H3zm7 0h3v12h-3z')+'"/></svg>'
-    if(visible&&!parado&&!interrumpida&&!document.hidden)ciclo=setTimeout(()=>pasar(pos+1),5600)
+    play.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="'+(parado?'M4 1 15 8 4 15Z':'M4 2h1.7v12H4zm6.3 0H12v12h-1.7z')+'"/></svg>'
+    const anterior=archivo.querySelector('.marcas [aria-current=true]')
+    archivo.classList.remove('en-marcha')
+    if(visible&&!parado&&!interrumpida&&!document.hidden&&anterior){
+      anterior.getBoundingClientRect()
+      archivo.classList.add('en-marcha')
+      ciclo=setTimeout(()=>pasar(pos+1),5600)
+    }
   }
   async function pasar(n){
     clearTimeout(ciclo)
@@ -238,7 +226,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   const adelantar=()=>{if(!revision){fotos.disconnect();pasar(0)}}
   $('.bajar',hero).addEventListener('pointerenter',adelantar,{once:true})
   $('.bajar',hero).addEventListener('click',adelantar)
-  new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.3;programar()},{threshold:[0,.3]}).observe(archivo)
+  new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.55;programar()},{threshold:[0,.55]}).observe(archivo)
   // Dejar que una pulsación inmediata en «Ver obras» se adelante al motor.
   const margen=viaje.movil&&location.protocol!=='file:'?performance.now()+800:0
   let arranque
@@ -265,7 +253,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   function adelantarVisita(){
     if(location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
 
-    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=taller2','../motor/datos.js','../motor/escultura.js']){
+    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=sala4','../motor/datos.js','../motor/escultura.js']){
       const l=document.createElement('link')
       l.rel='prefetch';l.as=src.endsWith('webp')?'image':'script';l.fetchPriority='low';l.href=src
       document.head.append(l)
@@ -279,7 +267,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     repetir.innerHTML='Repetir bienvenida '+icon('giro',19)
     pista()
     try{
-      await Promise.all([cargar('base3d.js?v=taller2'),cargar('sala.js?v=taller2')])
+      await Promise.all([cargar('base3d.js?v=sala4'),cargar('sala.js?v=sala4')])
       escena=await window.salaEnric({hero,reduccion})
       escena.elegir(modo)
       if(bienvenida&&activa&&!interrumpida)presentar()

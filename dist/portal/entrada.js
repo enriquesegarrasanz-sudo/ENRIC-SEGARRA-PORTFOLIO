@@ -18,10 +18,10 @@
   }, true);
 
   if (!inicio) {
-    enlace("stylesheet", "styles.css?v=taller2");
+    enlace("stylesheet", "styles.css?v=sala4");
     const app = document.createElement("script");
     app.type = "module";
-    app.src = "app.js?v=taller2";
+    app.src = "app.js?v=sala4";
     document.addEventListener("DOMContentLoaded", () => document.head.append(app), {once:true});
     return;
   }
@@ -30,17 +30,17 @@
   base.href = new URL("entradas/", raiz).href;
   document.head.append(base);
   enlace("preload", "ligera/umbral.webp", { as:"image", fetchPriority:"high" });
-  enlace("stylesheet", "estilo.css");
-  enlace("stylesheet", "vestibulo.css?v=taller3");
-  const scripts = ["ligera/movil/catalogo.js", "ligera/movil/indice.js",
-    "galeria.js?v=taller2", "vestibulo.js?v=taller3", "accesos.js?v=taller2"];
+  enlace("stylesheet", "estilo.css?v=sala4");
+  enlace("stylesheet", "vestibulo.css?v=sala4");
+  const scripts = ["ligera/movil/catalogo.js?v=sala4", "ligera/movil/indice.js?v=sala4",
+    "galeria.js?v=sala4", "vestibulo.js?v=sala4", "accesos.js?v=sala4"];
   for (const src of scripts) enlace("preload", src, { as:"script" });
   const red = navigator.connection;
   if (!matchMedia("(pointer:coarse), (max-width:760px)").matches &&
       !red?.saveData && !["slow-2g","2g","3g"].includes(red?.effectiveType) &&
       !(red?.rtt >= 350 || red?.downlink < 2.5) && "DecompressionStream" in window) {
-    for (const src of ["base3d.js?v=taller2", "sala.js?v=taller2", "ligera/tres.js", "ligera/pareja.js?v=taller2",
-      "ligera/formas/esc-009.js?v=taller2", "ligera/formas/mov-023.js?v=taller2"]) {
+    for (const src of ["base3d.js?v=sala4", "sala.js?v=sala4", "ligera/tres.js", "ligera/pareja.js?v=sala4",
+      "ligera/formas/esc-009.js?v=sala4", "ligera/formas/mov-023.js?v=sala4"]) {
       enlace("preload", src, { as:"script", fetchPriority:"low" });
     }
   }

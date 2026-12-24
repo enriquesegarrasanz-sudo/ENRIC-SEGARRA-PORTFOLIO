@@ -115,7 +115,7 @@ window.fotosObraES=Object.fromEntries([
 ["pin-011","pintura-015118","Arca sobre aguas rosas","Pintura",0,[["assets/pin-011-estudio-v3.webp",1536,1024,[0.159,0,0.823,0.997]]]],
 ["pin-012","pintura-015119","Círculo naranja de figuras","Pintura",0,[["assets/pin-012-estudio-v3.webp",1536,1024,[0.166,0,0.869,1]]]],
 ["pin-013","pintura-015120","Figuras enlazadas en rosa","Pintura",0,[["assets/pin-013-estudio-v3.webp",1536,1024,[0,0.187,0.984,0.837]]]],
-["pin-014","pintura-015122","Arca entre el sol y la luna","Pintura",0,[["assets/pin-014-estudio-v3.webp",1536,1024,[0.173,0.011,0.892,0.977]]]],
+["pin-014","pintura-015122","Arca entre el sol y la luna","Pintura",0,[["assets/arc-015122.webp",1600,1067]]],
 ["pin-015","pintura-015123","Rostro sobre fondo amarillo","Pintura",0,[["assets/pin-015-estudio-v3.webp",1024,1536,[0.039,0.052,0.97,0.931]]]],
 ["pin-016","pintura-015124","Rostro coronado sobre fondo dorado","Pintura",0,[["assets/pin-016-estudio-v3.webp",1024,1536,[0.027,0.095,1,0.9]]]],
 ["pin-017","pintura-015125","Figuras sobre fondo violeta","Pintura",0,[["assets/pin-017-estudio-v3.webp",1024,1536,[0.052,0.082,0.978,0.908]]]],
@@ -158,7 +158,7 @@ window.fotosObraES=Object.fromEntries([
 ["pin-054","pintura-015165","Letras y figuras rojas","Pintura",0,[["assets/pin-054-estudio-v3.webp",1536,1024,[0.134,0,0.884,0.99]]]],
 ["pin-055","pintura-015167","Composición vertical de signos","Pintura",0,[["assets/pin-055-estudio-v3.webp",1024,1536,[0,0.173,1,0.83]]]],
 ["pin-058","pintura-015199","Composición horizontal de tonos claros","Pintura",0,[["assets/pin-058-estudio-v3.webp",1536,1024,[0.003,0.324,1,0.686]]]],
-["pin-060","pintura-015202","Composición circular azul","Pintura",0,[["assets/pin-060-estudio-v3.webp",1536,1024,[0.214,0,0.797,0.982]]]],
+["pin-060","pintura-015202","Composición circular azul","Pintura",0,[["assets/arc-015202.webp",1600,1067]]],
 ["pin-061","pintura-015204","Rostro de contorno poligonal","Pintura",0,[["assets/pin-061-estudio-v3.webp",1536,1024,[0.148,0.004,0.812,0.99]]]],
 ["pin-062","pintura-015206","Arca de contorno recortado","Pintura",0,[["assets/pin-062-estudio-v3.webp",1536,1024,[0.136,0.027,0.784,0.978]]]],
 ["pin-063","pintura-015211","Figura con instrumento y gato violeta","Pintura",0,[["assets/pin-063-estudio-v3.webp",1536,1024,[0.165,0.034,0.799,0.973]]]],
@@ -222,7 +222,7 @@ window.fotosObraES=Object.fromEntries([
   fotos:tomas.map(([src,w,h,recorte],i)=>({
     src,w,h,
     ...(recorte?{recorte}:{}),
-    mini:i?'entradas/ligera/fotos/'+src.split('/').pop():'entradas/ligera/archivo/'+ref+'.webp',
+    mini:src.startsWith('assets/arc-')?src.replace('/arc-','/thumb-'):i?'entradas/ligera/fotos/'+src.split('/').pop():'entradas/ligera/archivo/'+ref+'.webp',
     alt:tomas.length>1?titulo+' · Fotografía '+(i+1)+' de '+tomas.length:titulo
   }))
 }]))

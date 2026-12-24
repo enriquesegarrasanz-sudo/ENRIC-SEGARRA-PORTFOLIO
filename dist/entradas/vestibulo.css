@@ -223,24 +223,6 @@ body.vestibulo{background:white}
 .vestibulo .atriotitulo{pointer-events:auto;top:10.4%;z-index:2;width:max-content;max-width:100%}
 .vestibulo .atriotitulo[hidden],.vestibulo .atriotitulo .kicker{display:none}
 .vestibulo .atriotitulo p{font-size:clamp(23px,2.15vw,36px);letter-spacing:-.036em;margin:0 0 .45em}
-.modos-inicio{display:flex;align-items:center;justify-content:center;gap:6px}
-.modos-inicio button{
- display:flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:5px 15px;
- font-size:14px;border:1px solid #fff9;border-radius:30px;background:#fffc;transition:background .2s,color .2s
-}
-.modos-inicio button:is(:hover,[aria-pressed=true]){background:var(--tinta);color:white;border-color:var(--tinta)}
-.modos-inicio span{display:flex;flex:none}
-.modos-inicio img{flex:none;max-width:none}
-.modos-inicio img,.modos-inicio svg{width:26px;height:26px;object-fit:cover;border-radius:50%}
-.modos-inicio img+img{margin-left:-7px}
-@media(prefers-reduced-motion:no-preference){
- .modos-inicio button{animation:mostrar .48s both}
- .modos-inicio button:nth-child(2){animation-delay:.11s}
- .modos-inicio button:nth-child(3){animation-delay:.22s}
- .modos-inicio button:nth-child(4){animation-delay:.33s}
- .presentando .atriotitulo:after{content:'';position:absolute;bottom:-10px;height:1px;background:#543d2f80;left:8%;right:8%;transform-origin:left;animation:tiempo-visita 8s linear both}
- @keyframes tiempo-visita{to{transform:scaleX(0)}}
-}
 #archivo .seleccion{max-width:1450px;margin:auto}
 #archivo:not(:fullscreen,.ampliar) .seleccion{height:min(89svh,73vw);padding-top:5svh}
 #archivo:not(:fullscreen,.ampliar) .laminas{margin:0 4%}
@@ -250,7 +232,6 @@ body.vestibulo{background:white}
 @media(max-width:960px) and (min-width:761px){
  .vestibulo .escena{height:min(89svh,66vw);--banda:68px}
  .vestibulo .atriotitulo{top:9.5%}
- .modos-inicio button{min-height:36px;font-size:13px;padding:4px 11px}
 }
 @media(max-width:760px){
  .vestibulo #cabecera{height:clamp(64px,9svh,82px)}
@@ -262,9 +243,6 @@ body.vestibulo{background:white}
  .vestibulo .presentando .pista{top:17.2%;z-index:2}
  .vestibulo .atriotitulo{top:9.1%;width:100%}
  .vestibulo .atriotitulo p{font-size:clamp(19px,5.6vw,26px)}
- .modos-inicio{gap:4px}
- .modos-inicio button{flex-direction:column;gap:3px;padding:5px 7px;font-size:clamp(11px,3vw,13px);border-radius:4px;min-width:17%}
- .modos-inicio img,.modos-inicio svg{width:24px;height:24px}
  .vestibulo .base [data-accion=salas]{padding:0 8px;gap:5px;min-height:38px}
  .vestibulo .base .guia img{width:25px;height:25px}
  .vestibulo .base .texto{font-size:clamp(11px,3.15vw,14px)}
@@ -275,10 +253,43 @@ body.vestibulo{background:white}
 @media(max-width:760px) and (max-height:680px){
  .vestibulo .presentando .pista{top:19%}
  .vestibulo .atriotitulo p{font-size:19px;margin-bottom:5px}
- .modos-inicio img,.modos-inicio svg{width:18px;height:18px}
  .vestibulo .pasos>div{top:calc(100% - var(--banda) - 45px)}
 }
 @media(max-width:365px){
  .vestibulo .base .guia span{display:none}
- .modos-inicio button{padding-inline:4px}
+}
+
+/* Dejar que cada umbral y cada obra tengan el protagonismo. */
+.vestibulo .escena .entrada>span{font-size:clamp(19px,1.42vw,29px);gap:.33em;letter-spacing:-.03em}
+.vestibulo .escena .entrada>span::after{display:none}
+.vestibulo .escena .entrada>span i{
+ width:.69em;border:0;border-radius:0;background:none;color:inherit;
+ transition:transform .28s,opacity .28s;opacity:.76
+}
+.vestibulo .escena .entrada>span svg{width:100%;height:100%;stroke-width:1.35}
+.vestibulo .escena .entrada:is(:hover,:focus-visible,.invitada)>span i{transform:translate(2px,-2px);opacity:1}
+.vestibulo .escena .entrada.invitada>span{transform:translateY(-.32em)}
+#archivo .transporte{gap:0;color:#46483f}
+#archivo .transporte button{width:44px;height:44px}
+#archivo .transporte svg{width:16px;height:16px;stroke-width:1.4}
+#archivo .transporte :is(.reproducir,.pantalla) svg{width:14px;height:14px}
+#archivo .pantalla{margin-left:clamp(6px,1vw,17px)}
+#archivo .cuenta{font-size:12px;letter-spacing:.045em;margin-right:12px;color:#56584e}
+#archivo .cuenta i{margin-inline:3px}
+#archivo .cartela svg{width:.56em;height:.56em}
+#archivo .marcas button{position:relative}
+#archivo .marcas button[aria-current=true]:before{background:#5e584d}
+@media(prefers-reduced-motion:no-preference){
+ #archivo.en-marcha .marcas [aria-current=true]:before{background:#d7d4ca}
+ #archivo.en-marcha .marcas [aria-current=true]:after{
+  content:'';position:absolute;inset:auto 0 0;height:1px;background:#5e584d;
+  transform-origin:left;animation:avance-foto 5.6s linear both
+ }
+ @keyframes avance-foto{from{transform:scaleX(0)}}
+}
+@media(max-width:760px){
+ .vestibulo .escena .entrada>span{font-size:clamp(20px,2.7svh,25px)}
+ #archivo .leyenda{gap:1px}
+ #archivo .cartela{text-align:center}
+ #archivo .cartela a{justify-content:center}
 }

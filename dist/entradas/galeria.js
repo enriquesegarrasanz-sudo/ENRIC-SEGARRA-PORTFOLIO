@@ -64,7 +64,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
       botones.forEach(b=>b.setAttribute('aria-pressed',String(tipo===b.dataset.tipo)))
       contador.textContent=resultados.length
       cerca.disconnect()
-      rejilla.innerHTML=resultados.map(o=>'<button data-ref="'+o.ref+'"><figure><img decoding="async" data-mini="'+(viaje.movil||viaje.ahorro?medios.mini(o.ref):'ligera/archivo/'+o.ref+'.webp')+'" alt=""></figure><small>'+o.ref+'</small><span>'+esc(o.titulo)+'</span></button>').join('')
+      rejilla.innerHTML=resultados.map(o=>'<button data-ref="'+o.ref+'"><figure><img decoding="async" data-mini="'+(viaje.movil||viaje.ahorro||o.foto.startsWith('../assets/arc-')?medios.mini(o.ref):'ligera/archivo/'+o.ref+'.webp')+'" alt=""></figure><small>'+o.ref+'</small><span>'+esc(o.titulo)+'</span></button>').join('')
       rejilla.scrollTop=0
       if(!resultados.length){
         rejilla.innerHTML='<div class="sinResultados"><p>No se han encontrado obras.</p><button>Ver todas las obras</button></div>'
@@ -171,7 +171,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     if(esEstudio(toma))return '../assets/hero-work-baskets-real-neutral-v3.webp'
     if(!indiceFoto(toma))return obra.foto
     const {ref}=obra,i=indiceFoto(toma)
-    if(!window.fotosObraES)await viaje.cargar('ligera/fotos-obra.js')
+    if(!window.fotosObraES)await viaje.cargar('ligera/fotos-obra.js?v=sala4')
     return '../'+window.fotosObraES[ref].fotos[i].src
   }
   async function cargarFoto(fuente,nivel,turno){
@@ -236,7 +236,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     lienzo.classList.add('enGiro')
     giro.innerHTML=icon('cerrar',16)+' Cancelar'
     try{
-      await Promise.all([window.baseES||viaje.cargar('base3d.js?v=taller2'),window.montarGiro||viaje.cargar('giro.js?v=taller2')])
+      await Promise.all([window.baseES||viaje.cargar('base3d.js?v=sala4'),window.montarGiro||viaje.cargar('giro.js?v=sala4')])
       if(turno===render)parar=window.montarGiro(lienzo,obra.ref)
     }catch{if(turno===render)falloGiro()}
   }

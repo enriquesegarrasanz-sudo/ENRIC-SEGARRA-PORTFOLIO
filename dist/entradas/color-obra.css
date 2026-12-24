@@ -1,0 +1,16 @@
+/* Presentación sobre papel neutro. Conservar el contorno exterior completo del marco
+   y del disco. Las dos tomas de archivo y sus miniaturas mantienen la proporción 3:2. */
+img:is([src$="/arc-015122.webp"],[src$="/thumb-015122.webp"]){
+  --silueta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1067'%3E%3Cpath d='M245 60 L1323 53 L1300 974 L288 982 Z'/%3E%3C/svg%3E");
+  filter:contrast(1.46) saturate(1.56);
+}
+img:is([src$="/arc-015202.webp"],[src$="/thumb-015202.webp"]){
+  --silueta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1067'%3E%3Cellipse cx='752' cy='514' rx='490' ry='487'/%3E%3C/svg%3E");
+  filter:brightness(1.30) contrast(1.12) saturate(1.38);
+}
+img:is([src$="/arc-015122.webp"],[src$="/thumb-015122.webp"],[src$="/arc-015202.webp"],[src$="/thumb-015202.webp"]){
+  object-fit:contain!important;
+  object-position:center;
+  -webkit-mask:var(--silueta) center / contain no-repeat;
+  mask:var(--silueta) center / contain no-repeat;
+}

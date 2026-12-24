@@ -57,19 +57,103 @@ cambiar('if(!detalleES.dibujar(ahora))renderer.render(world.scene,camera)', [
   '  if(!detalleES.dibujar(ahora))renderer.render(world.scene,camera)'
 ].join('\n'))
 
+// La presentación reutiliza la cámara y la luz de la sala ya cargada.
+// Se dibuja con otra cámara para conservar la posición y los controles del paseo.
+function bienvenidaEnSala(){
+ const panel=$('elegir-visita')
+ let vista,inicio
+ function mostrar(){
+  if(!entered)enter()
+  const titulos={gallery:'Galería Blanca',organic:'Formas orgánicas',curvos:'Planos curvos',mobiles:'Móviles',drawings:'Dibujo',paintings:'Pintura',garden:'Jardín'}
+  panel.querySelector('.sala-actual').textContent=(titulos[world.id]||'Exposición')+' · Visita 3D'
+  document.body.classList.add('presentando-sala')
+  panel.showModal()
+  panel.querySelector('[data-recorrido="'+visitMode+'"]')?.focus({preventScroll:true})
+  inicio=0
+  vista=camera.clone(false)
+ }
+ function elegir(modo){
+  panel.close()
+  document.body.classList.remove('presentando-sala')
+  commitGuideStageMode(modo)
+  enter()
+ }
+ panel.addEventListener('click',e=>{
+  const boton=e.target.closest('[data-recorrido]')
+  if(boton)elegir(boton.dataset.recorrido)
+ })
+ panel.addEventListener('cancel',e=>{e.preventDefault();elegir(visitMode)})
+ panel.addEventListener('close',()=>{document.body.classList.remove('presentando-sala');vista=null})
+ function camara(ahora){
+  if(!panel.open||!vista)return camera
+  if(!inicio){inicio=ahora;panel.classList.add('en-escena')}
+  const t=reduced.matches?1:Math.min(1,(ahora-inicio)/6000)
+  const curva=t*t*(3-2*t)
+  vista.copy(camera,false)
+  vista.translateX((1-curva)*.86)
+  vista.rotateY((1-curva)*.195)
+  vista.rotateX(-Math.min(.31,Math.max(.15,135/innerHeight)))
+  vista.fov=Math.min(94,camera.fov+12-9*curva)
+  vista.updateProjectionMatrix()
+  return vista
+ }
+ return {mostrar,camara,activa:()=>panel.open}
+}
+cambiar('async function init(){',bienvenidaEnSala.toString()+'\nconst entradaES=bienvenidaEnSala()\nasync function init(){')
+cambiar('const paused=hasDialog();if(paused&&fondoEnPausa(dt))','const paused=hasDialog()&&!entradaES.activa();if(paused&&fondoEnPausa(dt))')
+cambiar('if(!detalleES.dibujar(ahora))renderer.render(world.scene,camera)', 'if(!detalleES.dibujar(ahora))renderer.render(world.scene,entradaES.camara(ahora))')
+cambiar("const requestedMode=params.get('visita')||params.get('visit')||'acompanada';",[
+ "const modoURL=params.get('visita')||params.get('visit');",
+ "  const elegirAlEntrar=!guardada&&!obraParam&&!animParam&&!serieParam&&",
+ "    !['gestion','modelos','fauna','ventana','nivel','rincon'].some(k=>params.has(k))&&",
+ "    (params.has('elegir')||(!params.has('pruebas')&&!modoURL));",
+ "  const requestedMode=modoURL||(elegirAlEntrar?'personaje':'acompanada');"
+].join('\n'))
+cambiar('finalizarEntrada(params);requestAnimationFrame(animate);',[
+ 'finalizarEntrada(params);',
+ '  if(elegirAlEntrar&&!selected&&!hasDialog())entradaES.mostrar();',
+ '  requestAnimationFrame(animate);'
+].join('\n'))
+// Una interrupción transitoria de WebGL no debe inhabilitar la sala restaurada.
+const interrupcion=fuente.split('\n').find(linea=>linea.includes("canvas.addEventListener('webglcontextlost'"))
+cambiar(interrupcion,[
+ " let esperaContexto",
+ " canvas.addEventListener('webglcontextlost',e=>{",
+ "  e.preventDefault();stopTour();state.sinContexto=true;state.keys.clear()",
+ "  clearTimeout(esperaContexto)",
+ "  esperaContexto=setTimeout(()=>{",
+ "   if(!state.sinContexto)return",
+ "   if($('elegir-visita').open)$('elegir-visita').close()",
+ "   $('fallback').hidden=false",
+ "   window.parent.postMessage({type:'sin-webgl'},'*')",
+ "  },2500)",
+ " })",
+ " canvas.addEventListener('webglcontextrestored',()=>{",
+ "  clearTimeout(esperaContexto);state.sinContexto=false;state.lastFrame=0",
+ "  $('fallback').hidden=true;renderer.shadowMap.needsUpdate=true",
+ "  if(world)world.dirty=true",
+ " })"
+].join('\n'))
+cambiar('state.frame=requestAnimationFrame(animate);if(document.hidden||externalPaused','state.frame=requestAnimationFrame(animate);if(state.sinContexto||document.hidden||externalPaused')
+
+// Evitar que la sombra de la pose anterior aparezca sobre la camiseta en movimiento.
+cambiar('const renovar=ahora-c.ultimaSombra>=periodo', 'const renovar=(isPlayerMode()&&state.walkBlend>.01)||ahora-c.ultimaSombra>=periodo')
+
 // Usar la posición del visitante. Mantener la foto como botón durante la
 // marcha y abrir la obra cuando se detiene a mirarla. Cerrar inhibe la reapertura.
-cambiar('if(!isEmbeddedView)return false','const conGuia=isPlayerMode()\n    if(!isEmbeddedView&&!conGuia)return false')
-cambiar('if(isEmbeddedView)return\n  const isChar=nearest', 'if(isEmbeddedView||playerMode)return\n  const isChar=nearest')
-cambiar("if(isEmbeddedView){\n  $('nearby-work').hidden=true;", "if(isEmbeddedView||playerMode){\n  $('nearby-work').hidden=true;")
+cambiar('if(!isEmbeddedView)return false','const conGuia=isPlayerMode()\n    if(!isEmbeddedView&&!conGuia&&!w?.isWallWork)return false')
+cambiar('if(isEmbeddedView)return\n  const isChar=nearest', 'if(isEmbeddedView||playerMode||nearest.isWallWork)return\n  const isChar=nearest')
+cambiar("if(isEmbeddedView){\n  $('nearby-work').hidden=true;", "if(isEmbeddedView||playerMode||nearest.isWallWork){\n  $('nearby-work').hidden=true;")
 cambiar("const limite=w.isWallWork?1.95:w.kind==='mobile'?2.35:2.08",
-        "const limite=(w.isWallWork?1.95:w.kind==='mobile'?2.35:2.08)+(conGuia?.72:0)")
+        "const limite=(w.isWallWork?1.95:w.kind==='mobile'?2.35:2.08)+(conGuia?.97:0)")
 cambiar('const visible=frente>.72&&distancia<limite+.85','const visible=frente>(conGuia?.59:.72)&&distancia<limite+.85')
 cambiar('recorrido<.16||!visible','(!conGuia&&recorrido<.16)||!visible')
-cambiar('frente<.89||state.walkTarget','frente<(conGuia?.8:.89)||state.walkTarget')
-cambiar('if(ahora-pausa<520)return false','if(ahora-pausa<(conGuia?900:520))return false')
+cambiar('frente<.89||state.walkTarget','frente<(conGuia?.71:.89)||state.walkTarget')
+cambiar('if(ahora-pausa<520)return false','if(ahora-pausa<(conGuia?740:520))return false')
 cambiar("aviso.querySelector('img').src=f.fotos[0].mini", [
-  "aviso.querySelector('img').src=f.fotos[0].mini",
+  "aviso.classList.toggle('con-figura',conGuia)",
+  "      aviso.classList.toggle('en-pared',!!w.isWallWork)",
+  "      aviso.querySelector('img').src=f.fotos[0].mini",
   "      aviso.querySelector('small').textContent=f.modelo?'Ver en 360°':'Ver obra completa'"
 ].join('\n'))
 cambiar("state.panVelY=0;state.autoOrbit=false;\n if($('orbit-auto'))",[
@@ -92,6 +176,90 @@ cambiar("panelLuz.hidden=!abrir","panelLuz.hidden=!abrir\n $('quick-light-btn')?
 cambiar("!controlesLuz.contains(e.target)","!controlesLuz.contains(e.target)&&!e.target.closest('#quick-light-btn')")
 cambiar("abrirLuz:$('quick-options-btn')","abrirLuz:$('quick-light-btn')")
 cambiar('resumen:()=>({espacio:world?.id', 'resumen:()=>({giro:state.autoOrbit,angulo:state.orbitAngle,cerca:state.nearbyWork?.code,camara:world?.lineaDeVista?.value.w,espacio:world?.id')
+// En ambas salas y en ambos modos se usa la toma íntegra de archivo.
+// Coordenadas medidas sobre las fotografías de 1600 × 1067. La V de Three
+// se cuenta desde abajo. La ficha y las miniaturas conservan el negativo entero.
+const lineaArt=fuente.split('\n').find(linea=>linea.startsWith('const ART=['))
+const catalogo=JSON.parse(lineaArt.slice('const ART='.length,-1))
+for(const obra of catalogo){
+  if(obra.code==='PIN-014'){
+    obra.image='assets/arc-015122.webp'
+    obra.aspect=1.14
+    obra.uvCrop=[246/1600,86/1067,1076/1600,927/1067]
+  }else if(obra.code==='PIN-060'){
+    obra.image='assets/arc-015202.webp'
+    obra.aspect=1
+    obra.uvCrop=[263/1600,68/1067,979/1600,972/1067]
+  }else if(obra.kind==='drawing'&&obra.aspect===1.52){
+    obra.uvCrop=[0,0,1,1]
+    obra.aspect=1.5
+  }
+}
+cambiar(lineaArt,'const ART='+JSON.stringify(catalogo)+';')
+cambiar("addPainting(world,'painting1',[-4.8,1.72,-19.82],0,1.18,1.18)", "addPainting(world,'painting1',[-4.8,1.72,-19.82],0,1.3452,1.18)")
+cambiar("if(mountType==='tondo'){\n    texture.offset.set", "if(mountType==='tondo'&&data.code!=='PIN-060'){\n    texture.offset.set")
+// Las cuatro esquinas del marco no son paralelas en la toma. Interpolar
+// sobre su superficie evita perder el listón izquierdo o mostrar pared.
+function montarMarcoCompleto(w,h){
+ const geo=new THREE.PlaneGeometry(w,h,12,12)
+ const uv=geo.attributes.uv
+ for(let i=0;i<uv.count;i++){
+  const u=uv.getX(i),v=uv.getY(i)
+  const x=(289+1011*u)*(1-v)+(246+1076*u)*v
+  const y=(981-8*u)*(1-v)+(61-7*u)*v
+  uv.setXY(i,x/1600,1-y/1067)
+ }
+ return geo
+}
+const marcaMarco="}else if(mountType==='artistFrame'){"
+cambiar(marcaMarco,marcaMarco+montarMarcoCompleto.toString()+
+  "\n   const soporte=()=>data.code==='PIN-014'?montarMarcoCompleto(w,h):new THREE.PlaneGeometry(w,h);")
+cambiar('const uv=uvOverride||data.uvCrop||null;', "const uv=data.code==='PIN-014'?null:uvOverride||data.uvCrop||null;")
+const inicioMarco=fuente.indexOf('box(gAi3d,[w,h,0.042]',fuente.indexOf(marcaMarco))
+const finMarco=fuente.indexOf("}else if(mountType==='drawing')",inicioMarco)
+const marco=fuente.slice(inicioMarco,finMarco)
+if(inicioMarco<0||finMarco<0||marco.split('new THREE.PlaneGeometry(w,h)').length!==3)throw Error('Revisar el soporte de marcos')
+cambiar(marco,marco.replaceAll('new THREE.PlaneGeometry(w,h)','soporte()'))
+
+// Compensar la luz de captura en sRGB como en color-obra.css. La iluminación
+// de la sala vuelve a actuar en lineal, tanto en el mapa de color como en el emisivo.
+function luzDeArchivo(material,referencia){
+ const valores=referencia==='PIN-014'?[1,1.46,1.56]:[1.30,1.12,1.38]
+ const anterior=material.onBeforeCompile,clave=material.customProgramCacheKey()
+ material.customProgramCacheKey=()=>clave+'-archivo-'+referencia
+ material.onBeforeCompile=function(shader,renderer){
+  anterior.call(this,shader,renderer)
+  shader.uniforms.reveladoES={value:new THREE.Vector3(...valores)}
+  shader.fragmentShader=[
+   'uniform vec3 reveladoES;',
+   'vec4 luzDeArchivoES(vec4 texel){',
+   ' vec3 c=sRGBTransferOETF(texel).rgb;',
+   ' c=clamp((c*reveladoES.x-.5)*reveladoES.y+.5,0.,1.);',
+   ' float gris=dot(c,vec3(.213,.715,.072));',
+   ' c=mix(vec3(gris),c,reveladoES.z);',
+   ' return sRGBTransferEOTF(vec4(clamp(c,0.,1.),texel.a));',
+   '}',
+   shader.fragmentShader.replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace(
+      'texture2D( map, vMapUv )','luzDeArchivoES(texture2D( map, vMapUv ))'))
+     .replace('#include <emissivemap_fragment>',THREE.ShaderChunk.emissivemap_fragment.replace(
+      'texture2D( emissiveMap, vEmissiveMapUv )','luzDeArchivoES(texture2D( emissiveMap, vEmissiveMapUv ))'))
+  ].join('\n')
+ }
+}
+const texturaMarco='const texture=laminaDeSala(world,g,data.image);'
+cambiar(texturaMarco,luzDeArchivo.toString()+'\n'+texturaMarco)
+const finSoporte='  }\n }\n return {gAi3d,gBillboard,mountType};'
+cambiar(finSoporte,[
+ '  }',
+ "  if(data.code==='PIN-014'||data.code==='PIN-060'){",
+ '   for(const grupo of [gAi3d,gBillboard])grupo.traverse(obj=>{',
+ '    if(obj.material?.map===texture)luzDeArchivo(obj.material,data.code)',
+ '   })',
+ '  }',
+ ' }',
+ ' return {gAi3d,gBillboard,mountType};'
+].join('\n'))
+
 // Conservar el papel entero y separar el marco de los controles.
 const inicial=fuente.indexOf('    const [x0,y0,x1,y1]=ficha.fotos[indice].recorte')
 const final=fuente.indexOf('    const nuevo=',inicial)

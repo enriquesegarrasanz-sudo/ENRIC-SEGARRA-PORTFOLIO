@@ -7,7 +7,7 @@
 <title>Enric Segarra i Garibo · Salas 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23242a23'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='Georgia' fill='%23eeeade'%3Ee%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="recorrido/visita.css">
-<link rel="stylesheet" href="entradas/visor.css?v=taller2">
+<link rel="stylesheet" href="entradas/visor.css?v=sala4">
 <style>
 @media(pointer:coarse){
  body.entered:not(.accompanied) #movement{right:max(14px,env(safe-area-inset-right,0px));left:auto;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
@@ -661,6 +661,21 @@
  <div id="ambientes"></div>
  <footer><span>Enric Segarra i Garibo</span><a href="Abrir.html#obras">Ver todos los renders ↗</a></footer>
 </dialog>
+<dialog id="elegir-visita" aria-labelledby="pregunta-visita">
+ <p class="sala-actual"></p>
+ <h2 id="pregunta-visita">¿Cómo quieres ver la exposición?</h2>
+ <div class="formas-visita">
+  <button data-recorrido="avatar"><span><img src="motor/mini/rostro.webp" alt=""><img src="motor/mini/perro.webp" alt=""></span>Enric y Floki</button>
+  <button data-recorrido="enric"><span><img src="motor/mini/rostro.webp" alt=""></span>Solo Enric</button>
+  <button data-recorrido="floki"><span><img src="motor/mini/perro.webp" alt=""></span>Solo Floki</button>
+  <button data-recorrido="mute"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M1 12Q12 -3 23 12Q12 27 1 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></span>Espectador</button>
+ </div>
+ <div class="ayuda-visita">
+  <span>Arrastra para mirar a tu alrededor</span>
+  <span>Toca el suelo para caminar</span>
+  <span>Toca una obra para verla de cerca</span>
+ </div>
+</dialog>
 <dialog id="vistas" aria-label="Vistas de la obra">
  <button class="volver-sala" type="button" data-close>← Volver a la sala</button>
  <div id="detalle-estudio"></div>
@@ -670,9 +685,9 @@
 <script defer src="motor/datos.js"></script>
 <script defer src="motor/acabados.js"></script>
 <script defer src="motor/escultura.js"></script>
-<script defer src="entradas/base3d.js?v=taller2"></script>
+<script defer src="entradas/base3d.js?v=sala4"></script>
 <script defer src="entradas/ligera/tres.js"></script>
-<script defer src="entradas/ligera/pareja.js?v=taller2"></script>
-<script defer src="entradas/ligera/fotos-obra.js"></script>
-<script defer src="entradas/ligera/salas.js?v=taller2"></script>
+<script defer src="entradas/ligera/pareja.js?v=sala4"></script>
+<script defer src="entradas/ligera/fotos-obra.js?v=sala4"></script>
+<script defer src="entradas/ligera/salas.js?v=sala4"></script>
 </body></html>

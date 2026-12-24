@@ -393,9 +393,9 @@ function guides(){
    frame.title='Enric y Floki caminando por el jardín'
    frame.allowFullscreen=true
    frame.style.cssText='display:block;width:100%;height:100%;border:0;position:absolute;inset:0;z-index:3;background:#f8f6f0'
-   frame.src='motor/paseo.html#ficha'
+   frame.src='motor/paseo.html?v=sala4#ficha'
    $('.stage').appendChild(frame)
-   $('.help').innerHTML='<span style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px"><a class="plain" href="motor/paseo.html" target="_blank" rel="noopener">Abrir el paseo en grande</a><a class="plain" href="motor/paseo.mp4" target="_blank" rel="noopener">Ver vídeo</a></span>'
+   $('.help').innerHTML='<span style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 16px"><a class="plain" href="motor/paseo.html?v=sala4" target="_blank" rel="noopener">Abrir el paseo en grande</a><a class="plain" href="motor/paseo.mp4" target="_blank" rel="noopener">Ver vídeo</a></span>'
   }else if(v==='model'){
    $('.help').textContent=matchMedia('(prefers-reduced-motion: reduce)').matches?'Elige un gesto para ver la pose sin animación.':'Arrastra para girar o elige un gesto.'
    loadView(w,v)

@@ -15,7 +15,7 @@ window.baseES=(()=>{
   }
   window.miniES={}
   function script(ruta){
-    if(ruta.startsWith('formas/'))ruta+='?v=taller2'
+    if(ruta.startsWith('formas/'))ruta+='?v=sala4'
     if(!scripts.has(ruta))scripts.set(ruta,new Promise((resolve,reject)=>{
       const s=document.createElement('script')
       s.src=new URL(ruta,raiz);s.onload=resolve
@@ -87,7 +87,7 @@ window.baseES=(()=>{
     return grupo
   }
   async function personajes(T){
-    if(!window.figurasES)await script('pareja.js?v=taller2')
+    if(!window.figurasES)await script('pareja.js?v=sala4')
     return window.figurasES(T)
   }
   return {script,descomprimir,fuentes,motor,forma,personajes}

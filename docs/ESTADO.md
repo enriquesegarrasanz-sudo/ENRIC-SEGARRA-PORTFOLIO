@@ -1,3 +1,10 @@
+## 2026-12-24 — Retrato, entrada a la sala y encuadres de pintura
+
+- El retrato horizontal de Enric con la talla abre la selección automática. Las cinco puertas y las flechas se simplifican. En la primera entrada al recorrido, la cámara presenta la sala durante seis segundos. La elección de Enric y Floki, solo Enric, solo Floki o espectador espera al visitante. Se mantienen los accesos directos a obras y el movimiento reducido.
+- Se ajusta la nuca bajo el cuello de la camiseta en el vestíbulo, el paseo y las salas, y se sincroniza la sombra al caminar. La vista previa se amplía al acercarse con los personajes. En las paredes se deja libre el centro al mirar en primera persona.
+- PIN-014 y PIN-060 vuelven a las fotografías completas ARC-015122 y ARC-015202, ya registradas en procedencia-imagenes.json. La web y el motor 3D compensan la luz y el contraste de cada toma en pantalla. El marco de PIN-014 sigue sus cuatro esquinas en las dos salas. PIN-060 conserva el disco completo. Los dibujos que compartían un recorte fijo se exponen con la hoja entera.
+- La comprobación de publicación valida también la procedencia de las dos tomas, miniaturas y fichas. Para volver a generar los guías y el motor desde el taller se usan `node scripts/actualizar-museo.cjs --guias` y `node scripts/ajustar-salas.cjs`. Los ajustes de color de pantalla se conservan en `dist/entradas/color-obra.css` y en la función `luzDeArchivo` del segundo script.
+
 ## 2026-12-24 — Enric y Floki en las salas, obras y luz
 
 - Se usan los dos modelos de taller con su animación de paseo en la entrada y las siete salas. Las 68 vistas rápidas conservan las texturas de color, relieve y rugosidad de 487 materiales. Los modelos HD siguen disponibles y se conservan las últimas láminas de estudio y los vídeos existentes.
