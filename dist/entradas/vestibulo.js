@@ -138,6 +138,14 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     '<button class="pantalla" aria-label="Pantalla completa">'+
     '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></div>'+
     '<div class="marcas">'+seleccion.map(({titulo},i)=>'<button data-ir="'+i+'" aria-label="'+(i+1)+'. '+esc(titulo)+'"></button>').join('')+'</div></div>'
+  // PIN-062. Levantar medios tonos sin blanquear el papel ni perder la línea negra.
+  archivo.insertAdjacentHTML('beforeend','<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>'+
+    '<filter id="luz-arca" color-interpolation-filters="sRGB">'+
+    '<feComponentTransfer>'+
+    '<feFuncR type="table" tableValues="0 .14 .31 .46 .60 .73 .84 .93 1"/>'+
+    '<feFuncG type="table" tableValues="0 .14 .32 .47 .61 .74 .85 .93 1"/>'+
+    '<feFuncB type="table" tableValues="0 .15 .33 .48 .62 .75 .85 .93 1"/>'+
+    '</feComponentTransfer></filter></defs></svg>')
   main.append(archivo)
   const laminas=$('.laminas'),cartela=$('.cartela'),play=$('.reproducir')
   const dos=n=>String(n).padStart(2,'0')
@@ -164,6 +172,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     img.decoding='async'
     img.src=ahorrarGuias()?ligera:imagen
     img.className=ref?'arte':'retrato'
+    if(ref==='pin-062')img.style.filter='url(#luz-arca)'
     try{await img.decode()}catch{
       img.src=img.src===new URL(ligera,document.baseURI).href?imagen:ligera
       try{await img.decode()}catch{if(turno===revision)programar();return}
@@ -253,7 +262,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   function adelantarVisita(){
     if(location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
 
-    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso8','../motor/datos.js','../motor/escultura.js']){
+    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso9','../motor/datos.js','../motor/escultura.js']){
       const l=document.createElement('link')
       l.rel='prefetch';l.as=src.endsWith('webp')?'image':'script';l.fetchPriority='low';l.href=src
       document.head.append(l)
