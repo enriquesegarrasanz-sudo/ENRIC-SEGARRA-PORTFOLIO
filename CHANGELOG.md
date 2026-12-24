@@ -1,3 +1,7 @@
+## 2026-12-24 — Cruce de puertas en tercera persona
+
+- Al pasar de una sala a otra, los dos guías conservan el paso y su posición relativa en el nuevo espacio. La cámara queda delante del fondo de la puerta exterior. Se ha probado la salida de la Galería Blanca al jardín con ambos personajes en pantalla vertical.
+
 ## 2026-12-24 — Paseo móvil, jardín y movimiento de Enric y Floki
 
 - El móvil usa los mismos guías y articulaciones con mallas adaptadas. Ambos mezclan la postura de descanso y la marcha según la distancia recorrida. Floki conserva su lado al girar y evita cambios de dirección repentinos. El archivo conjunto de los dos personajes pasa de 13,3 a 3,2 MB antes de la compresión de red.

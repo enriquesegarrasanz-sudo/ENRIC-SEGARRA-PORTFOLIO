@@ -240,6 +240,36 @@ cambiar('if(id==="garden"){await prepararJardin(world,camera);if(token!==cambioA
  '  if(token!==cambioActual)return'
 ].join('\n'))
 
+// Conservar el lado de Floki y el instante de cada paso al cruzar el umbral.
+// Las salas tienen sistemas de coordenadas distintos.
+function cruzarConGuias(anterior){
+ const actual=world.companions,origen=anterior.companions
+ if(!actual||!isPlayerMode())return
+ actual.ladoFloki=origen?.ladoFloki||1
+ actual.enMarcha=false
+ for(const clave of ['father','dog']){
+  const guia=actual[clave],antes=origen?.[clave]
+  if(!guia.visible)continue
+  const p=clave==='dog'&&visitMode==='avatar'?avatarDogTarget():state.player
+  guia.position.copy(p)
+  guia.rotation.y=antes?.rotation.y??state.avatarHeading
+  const de=antes?.userData.rig.pasoES,hacia=guia.userData.rig.pasoES
+  if(hacia){
+   hacia.x=p.x;hacia.z=p.z
+   hacia.tiempo=de?.tiempo??0;hacia.peso=de?.peso??0
+  }
+ }
+}
+cambiar('function alOtroLado(pose){',cruzarConGuias.toString()+'\nfunction alOtroLado(pose){')
+cambiar('state.player.copy(pie);state.avatarHeading=yaw+Math.PI;placeAvatar()',
+ 'state.player.copy(pie);state.avatarHeading=yaw+Math.PI;placeAvatar();cruzarConGuias(anterior)')
+// La vista exterior se dibuja sobre un plano. La cámara de seguimiento debe
+// quedar dentro del pasillo aunque las hojas de la puerta estén abiertas.
+cambiar('if(!q.abierta)t=Math.min(t,contraCajaES(p.x-q.x,p.z-q.z-q.s*q.l,dx,dz,q.r+.24,.38))',[
+ 'const dentro=(p.z-q.z)*q.s<q.l',
+ '   if(!q.abierta||dentro&&q.s*dz>0)t=Math.min(t,contraCajaES(p.x-q.x,p.z-q.z-q.s*q.l,dx,dz,q.r+.24,q.abierta?.16:.38))'
+].join('\n'))
+
 // En pantallas densas reservar más píxeles para el reposo. Durante un giro
 // reducir el trabajo redundante de pelo y sombras antes de bajar la resolución.
 cambiar('state.pixelScale=innerWidth<700?1.5:innerWidth<1100?1.65:1.85;', 'state.pixelScale=movilES?1.85:innerWidth<1100?1.65:1.85;')
