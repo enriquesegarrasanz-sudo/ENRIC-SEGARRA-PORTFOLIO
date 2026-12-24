@@ -9,9 +9,9 @@
 .acercar-es i{font:20px/1 Arial;margin-left:12px}
 .acercar-es:hover{background:#fff}
 /* En el acceso público incrustado, la gestión se reserva a la visita independiente.
-   La luz de la sala vuelve al cerrar la obra. */
+   La luz del estudio está disponible para las piezas con volumen. */
 body.is-embedded :is(#gestionar-obras,#gestion-obras,#gestion-ficha,#gestion-original,#gestion-recorrido,#gestion-aviso-ficha,.gestion-editar,.gestion-marca),
-body.is-embedded.pieza-es.inspecting #luz-visita{display:none!important}
+body.plana-es.inspecting #luz-visita{display:none!important}
 .pieza-es #viewport{overflow:hidden;background:#eeece7}
 .pieza-es #viewport canvas{position:relative;display:block}
 .lamina-es{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;background:#f8f8f7}
@@ -161,3 +161,23 @@ body.plana-es.inspecting #inspection:not(.is-collapsed){left:0!important;right:0
  .acercar-es{animation:avisar-es .33s ease-out}
  @keyframes avisar-es{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
 }
+
+body.volumen-es.inspecting #luz-visita{z-index:22}
+body.volumen-es.inspecting #abrir-luz{background:#fbfaf6ec;border:1px solid #29292120;box-shadow:none}
+body.volumen-es.inspecting #abrir-luz:is(:hover,[aria-expanded=true]){background:var(--verde)}
+body.volumen-es #orbit-auto[aria-pressed=true]{font-size:0!important}
+body.volumen-es #orbit-auto[aria-pressed=true]::after{content:'';border-inline:2px solid currentColor;width:5px;height:12px}
+@media(max-width:940px){
+ body.volumen-es.inspecting #luz-visita{left:16px;top:14px}
+ body.volumen-es.inspecting #panel-luz{left:0;max-width:calc(100vw - 32px)}
+ body.volumen-es.inspecting #luz-visita #estado-luz{display:none}
+ body.volumen-es.inspecting:has(#inspection.is-collapsed) #luz-visita{left:auto;right:12px}
+ body.volumen-es.inspecting:has(#inspection.is-collapsed) #panel-luz{right:0;left:auto}
+}
+@media(max-width:430px){.quick-env-bar #quick-light-label{display:none}}
+
+@media(max-width:940px) and (orientation:portrait),(max-width:700px) and (min-height:540px){
+ body.volumen-es.inspecting #luz-visita #panel-luz{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+}
+body.entered:has(#panel-luz:not([hidden])) #mirar-fauna{visibility:hidden}
+body.entered #luz-visita:has(#panel-luz:not([hidden])){z-index:32}

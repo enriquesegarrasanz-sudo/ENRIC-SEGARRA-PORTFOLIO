@@ -15,6 +15,7 @@ window.baseES=(()=>{
   }
   window.miniES={}
   function script(ruta){
+    if(ruta.startsWith('formas/'))ruta+='?v=taller2'
     if(!scripts.has(ruta))scripts.set(ruta,new Promise((resolve,reject)=>{
       const s=document.createElement('script')
       s.src=new URL(ruta,raiz);s.onload=resolve
@@ -47,8 +48,9 @@ window.baseES=(()=>{
     const b=new DataView(await (await descomprimir(datos)).arrayBuffer())
     let cursor=0
     const grupo=new T.Group(),cargador=new T.TextureLoader()
-    const mapas=texturas.map(url=>cargador.loadAsync(url).then(m=>{
-      m.colorSpace=T.SRGBColorSpace;m.flipY=false
+    const mapas=texturas.map((url,i)=>cargador.loadAsync(url).then(m=>{
+      if(partes.some(p=>p.tex===i))m.colorSpace=T.SRGBColorSpace
+      m.flipY=false
       m.wrapS=m.wrapT=T.RepeatWrapping
       return m
     }))
@@ -60,7 +62,7 @@ window.baseES=(()=>{
       cursor+=pos.length
       if(p.uv){
         const uv=new Float32Array(p.n*2)
-        for(let j=0;j<uv.length;j++,cursor+=2)uv[j]=b.getUint16(cursor,true)/65535
+        for(let j=0;j<uv.length;j++,cursor+=p.flotante?4:2)uv[j]=p.flotante?b.getFloat32(cursor,true):b.getUint16(cursor,true)/65535
         g.setAttribute('uv',new T.BufferAttribute(uv,2))
       }
       let anterior=0
@@ -73,66 +75,20 @@ window.baseES=(()=>{
       g.setIndex(new T.BufferAttribute(indice,1))
       const material=new T.MeshStandardMaterial({name:p.name,color:new T.Color().fromArray(p.rgb),
         metalness:p.metal,roughness:p.rug,map:p.tex<0?null:await mapas[p.tex],side:T.DoubleSide})
+      if(p.normal>=0&&p.uv){
+        material.normalMap=await mapas[p.normal]
+        material.normalScale.set(p.relieve,-p.relieve)
+      }
+      if(p.rm>=0&&p.uv)material.roughnessMap=material.metalnessMap=await mapas[p.rm]
+      if(p.alpha==='BLEND'){material.transparent=true;material.opacity=p.rgb[3]??1}
+      if(p.alpha==='MASK')material.alphaTest=p.corte??.5
       grupo.add(new T.Mesh(g,material))
     }
     return grupo
   }
   async function personajes(T){
-    const buffer=await window.lecturaES,bytes=new Uint8Array(buffer),b=new DataView(buffer)
-    let off=bytes.indexOf(10)
-    const parejas=JSON.parse(new TextDecoder().decode(bytes.subarray(0,off++)))
-    const materiales=new Map()
-    const crear=({datos,rig})=>{
-      const grupo=datos.map(d=>{
-        let o
-        if(d.mat){
-          const [name,roughness,metalness,side]=d.mat
-          if(!materiales.has(name))materiales.set(name,new T.MeshStandardMaterial({name,roughness,metalness,side,vertexColors:true}))
-          const g=new T.BufferGeometry(),pos=new Float32Array(d.n*3),col=new Float32Array(d.n*3)
-          for(let j=0;j<pos.length;j++,off+=2)pos[j]=b.getInt16(off,true)/8
-          g.setAttribute('position',new T.BufferAttribute(pos,3))
-          g.setAttribute('normal',new T.BufferAttribute(new Int8Array(buffer,off,pos.length),3,true));off+=pos.length
-          for(let j=0;j<col.length;j++)col[j]=(bytes[off++]/255)**2
-          g.setAttribute('color',new T.BufferAttribute(col,3))
-          const ind=new Uint16Array(d.k)
-          let prev=0
-          for(let i=0;i<d.k;i++){
-            let delta=0,k=0,v
-            do{v=bytes[off++];delta|=(v&127)<<k;k+=7}while(v&128)
-            ind[i]=prev+=(delta>>>1)^-(delta&1)
-          }
-          g.setIndex(new T.BufferAttribute(ind,1))
-          o=new T.Mesh(g,materiales.get(name))
-        }else o=new T.Group()
-        return o
-      })
-      return montar(datos,rig,grupo)
-    }
-    function montar(datos,rig,grupo){
-      datos.forEach((d,i)=>{
-        const o=grupo[i]
-        o.position.fromArray(d.x);o.quaternion.fromArray(d.q);o.scale.fromArray(d.s)
-        o.name=d.name
-        return o
-      })
-      datos.forEach((d,i)=>{
-        if(d.p>=0)grupo[d.p].add(grupo[i])
-        if(d.fore!=null)grupo[i].userData.fore=grupo[d.fore]
-        if(d.knee!=null)grupo[i].userData.knee=grupo[d.knee]
-      })
-      const ref=v=>Array.isArray(v)?v.map(ref):typeof v==='number'?grupo[v]:v
-      grupo[0].userData.rig=Object.fromEntries(Object.entries(rig).map(([k,v])=>[k,ref(v)]))
-      return grupo[0]
-    }
-    // Cada mundo conserva la postura de su guía. Geometría y materiales son compartidos.
-    const modelos=parejas.map(crear)
-    const copiar=i=>{
-      const {datos,rig}=parejas[i]
-      const originales=[]
-      modelos[i].traverse(o=>originales.push(o))
-      return montar(datos,rig,originales.map(o=>o.isMesh?new T.Mesh(o.geometry,o.material):new T.Group()))
-    }
-    return {...window.gestosES(T),createFather:()=>copiar(0),createDog:()=>copiar(1)}
+    if(!window.figurasES)await script('pareja.js?v=taller2')
+    return window.figurasES(T)
   }
   return {script,descomprimir,fuentes,motor,forma,personajes}
 })()

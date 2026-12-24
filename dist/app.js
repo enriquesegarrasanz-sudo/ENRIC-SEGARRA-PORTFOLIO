@@ -17,7 +17,7 @@ document.addEventListener("click", event => {
   dialog.style.cssText = "width:min(1240px,96vw);height:92dvh;max-width:none;max-height:none;padding:0;border:0;background:#f4f2eb;margin:auto";
   const frame = document.createElement("iframe");
   frame.title = button.textContent + " · " + button.dataset.modelo;
-  frame.src = "detalle-3d/index.html?v=museo-1#" + button.dataset.modelo.toLowerCase();
+  frame.src = "detalle-3d/index.html?v=taller2#" + button.dataset.modelo.toLowerCase();
   frame.style.cssText = "width:100%;height:100%;border:0;display:block";
   const close = () => dialog.close();
   function message(e) {
@@ -86,7 +86,7 @@ const sectionHead = (label, path, text = "Ver todo") =>
   `<div class="section-head"><h2>${esc(label)}</h2>${path ? a(path, esc(text) + " " + arrow) : ""}</div>`;
 const room3dUrl = (space, query = "") => {
   const base = "entradas/ligera/Visita.html";
-  return `${base}?general=1${query ? "&" + query : ""}#${space}`;
+  return `${base}?v=taller2&general=1${query ? "&" + query : ""}#${space}`;
 };
 const GARDEN_3D_REFS = new Set([
   "MOV-016", "MOV-017", "MOV-018", "MOV-019", "MOV-022", "MOV-023",
@@ -460,7 +460,7 @@ function home() {
     { image: "hero-work-corrugated-real-neutral-v3.webp", alt: "Móvil suspendido de tubos corrugados", kind: "móvil" },
     { image: "hero-work-baskets-real-neutral-v3.webp", alt: "Móvil suspendido compuesto por cestas y elementos de color", kind: "móvil" },
     { image: "hero-work-wire-real-neutral-v3.webp", alt: "Estructura suspendida de alambre y esferas de madera", kind: "móvil" },
-    { image: "hero-work-blue-green-drawing-real-neutral-v3.webp", alt: "Dibujo abstracto azul y verde", kind: "dibujo" },
+    { image: "drawing-015178-catalogue.webp", alt: "Dibujo abstracto azul y verde", kind: "dibujo" },
     { image: "hero-work-painted-relief-real-neutral-v3.webp", alt: "Relieve pintado multicolor", kind: "pintura" },
   ];
   return (

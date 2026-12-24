@@ -30,6 +30,14 @@ const {coleccion, mediosES, fotosObraES, museo, catalogoWeb} = datos;
 const referencias = new Map(works.map(w => [w.reference.toLowerCase(), w.id]));
 assert.equal(coleccion.length, 217);
 assert.equal(new Set(coleccion.map(w => w.ref)).size, referencias.size);
+// Un cambio de paquete no debe recuperar los guías antiguos ni perder los mapas de relieve.
+const pareja = await readFile("dist/entradas/ligera/pareja.js", "utf8");
+for (const funcion of ["brazoArticulado", "prendas", "createFather", "createDog"]) {
+  assert(pareja.includes("function " + funcion + "("), "Revisar guías de sala y vestíbulo");
+}
+for (const nombre of ["assets/drawing-015178-catalogue.webp", "assets/hero-portrait-real-neutral-v3.webp",
+    "motor/mini/rostro.webp", "motor/mini/perro.webp"]) comprobar(nombre);
+let acabados = 0;
 const enEntrada = path => comprobar(posix.normalize("entradas/" + path));
 for (const obra of coleccion) {
   const {ref, id} = obra;
@@ -48,7 +56,16 @@ for (const obra of coleccion) {
   if (!mediosES.es3d(ref)) continue;
   assert.equal(catalogoWeb[ref], id);
   assert(museo.obras[ref]);
-  comprobar("entradas/ligera/formas/" + ref + ".js");
+  const vista = "entradas/ligera/formas/" + ref + ".js";
+  comprobar(vista);
+  const contenido = await readFile("dist/" + vista, "utf8");
+  const {partes, texturas} = JSON.parse(contenido.slice(contenido.indexOf("=")+1, -1));
+  for (const parte of partes) {
+    if (parte.normal >= 0) {
+      assert(parte.uv && texturas[parte.tex] && texturas[parte.normal] && texturas[parte.rm], ref);
+      acabados++;
+    }
+  }
   comprobar("recorrido/distancia/" + ref + ".js");
   comprobar("motor/mini/" + ref + ".webp");
   comprobar(museo.obras[ref].img);
@@ -57,6 +74,7 @@ for (const obra of coleccion) {
   await stat("modelos-v4/" + ref + ".glb.gz");
 }
 assert.equal(coleccion.filter(w => mediosES.es3d(w.ref)).length, 68);
+assert(acabados >= 487, "Faltan acabados del taller");
 for (const sala of museo.salas) comprobar(sala.img);
 for (const path of publicos) {
   if (!path.endsWith(".html") || path === "motor/paseo.html") continue;

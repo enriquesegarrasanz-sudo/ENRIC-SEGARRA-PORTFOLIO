@@ -1,3 +1,10 @@
+## 2026-12-24 — Enric y Floki en las salas, obras y luz
+
+- Se usan los dos modelos de taller con su animación de paseo en la entrada y las siete salas. Las 68 vistas rápidas conservan las texturas de color, relieve y rugosidad de 487 materiales. Los modelos HD siguen disponibles y se conservan las últimas láminas de estudio y los vídeos existentes.
+- La portada deja la cabecera y la elección de sala sobre blanco. La bienvenida ofrece cuatro modos durante un máximo de ocho segundos. El pase automático incluye ocho obras y un solo retrato horizontal. DIB-027 muestra la hoja y la firma de la copia de catálogo.
+- Al detenerse ante una obra en tercera persona se abre la ficha con fotografías y giro controlable. El botón Luz permite ajustar hora, focos, orientación y calidad. La vegetación interpuesta se retira de la vista del personaje en el jardín.
+- Las pruebas incluyen las 217 referencias, los cuatro modos de visita, el detalle en móvil y escritorio, los focos y la carga HD de ESC-008. Para integrar futuras exportaciones, ejecutar desde la raíz scripts/actualizar-museo.cjs y scripts/ajustar-salas.cjs con la ruta del taller como argumento. Comprobar el resultado con scripts/preparar-publicacion.mjs --check.
+
 ## 2026-12-24 — Vestíbulo y museo en la web oficial
 
 - Se integra la portada de cinco puertas con la bienvenida de Enric y Floki, la selección de ocho obras y dos retratos, las siete salas y la galería táctil adaptada a la conexión.

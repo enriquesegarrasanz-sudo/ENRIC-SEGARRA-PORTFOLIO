@@ -8,7 +8,7 @@ window.salaEnric=async function({hero,reduccion}){
   const puertas=[...m.querySelectorAll('.entrada')],inicio=hero.querySelector('.pista .centrar')
   const estrecho=matchMedia('(max-width:760px)')
   const carga=motor(),local=location.protocol==='file:'
-  const equipo=Promise.all([carga,script('pareja.js')]).then(([T])=>window.baseES.personajes(T)).catch(async()=>{await script('personas.js');return window.figurasES(await carga)})
+  const equipo=Promise.all([carga,script('pareja.js?v=taller2')]).then(([T])=>window.baseES.personajes(T))
   const [T]=await Promise.all([carga,local?script('paredes.js'):Promise.resolve(),script('formas/esc-009.js'),script('formas/mov-023.js')])
   const loader=new T.TextureLoader()
   const fondos=local?window.paredesES:['ligera/umbral.webp','ligera/fondo.webp']
@@ -164,7 +164,7 @@ window.salaEnric=async function({hero,reduccion}){
   }
   inicio.onclick=()=>cambiarCamara(0,10)
   function encuadrar(){
-    const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt(2350000/(m.clientWidth*m.clientHeight)))
+    const ratio=Math.min(Math.max(1.35,devicePixelRatio),1.65,Math.sqrt(2350000/(m.clientWidth*m.clientHeight)))
     render.setSize(Math.round(m.clientWidth*ratio),Math.round(m.clientHeight*ratio),false)
     if(estrecho.matches){
       cx=metaX=0;cz=metaZ=10;inicio.hidden=true

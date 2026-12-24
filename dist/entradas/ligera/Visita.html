@@ -7,7 +7,7 @@
 <title>Enric Segarra i Garibo · Salas 3D</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23242a23'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='Georgia' fill='%23eeeade'%3Ee%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="recorrido/visita.css">
-<link rel="stylesheet" href="entradas/visor.css">
+<link rel="stylesheet" href="entradas/visor.css?v=taller2">
 <style>
 @media(pointer:coarse){
  body.entered:not(.accompanied) #movement{right:max(14px,env(safe-area-inset-right,0px));left:auto;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
@@ -199,9 +199,9 @@
     <span id="quick-music-label">Música</span>
    </button>
    <span class="quick-sep" aria-hidden="true"></span>
-   <button type="button" class="quick-env-btn" id="quick-light-btn" title="Cambiar iluminación: Día, Atardecer, Noche o Ciclo">
+   <button type="button" class="quick-env-btn" id="quick-light-btn" aria-controls="panel-luz" aria-expanded="false" title="Iluminación, focos y calidad de imagen">
     <span aria-hidden="true" id="quick-light-icon">☀</span>
-    <span id="quick-light-label">Día</span>
+    <span id="quick-light-label">Luz · Día</span>
    </button>
    <span class="quick-sep" aria-hidden="true"></span>
    <button type="button" class="quick-env-btn quick-env-fs" id="quick-fullscreen-btn" aria-pressed="false" title="Pantalla completa o vista inmersiva sin barras" aria-label="Pantalla completa">
@@ -376,7 +376,7 @@
  </div>
 <section class="ruta" id="ruta" aria-label="Visita guiada">
  <button class="guia" type="button" id="controles-guia" aria-haspopup="dialog" title="Guías, gestos y reproducción">
-  <span class="retratos"><img src="entradas/ligera/enric.webp" alt=""><img src="entradas/ligera/floki.webp" alt=""></span>
+  <span class="retratos"><img src="motor/mini/rostro.webp" alt=""><img src="motor/mini/perro.webp" alt=""></span>
   <span>Enric y Floki</span>
  </button>
  <div class="paso" aria-live="polite">
@@ -404,8 +404,8 @@
  <div class="dialog-head"><div><p class="eyebrow">Visita guiada</p><h2 id="sobre-guias">Enric y Floki</h2></div>
  <button class="close" type="button" data-close aria-label="Cerrar guías">×</button></div>
  <div class="duo">
-  <button type="button" data-pedir="saludar"><img src="entradas/ligera/enric.webp" alt="">Saludar a Enric</button>
-  <button type="button" data-pedir="perro"><img src="entradas/ligera/floki.webp" alt="">Acariciar a Floki</button>
+  <button type="button" data-pedir="saludar"><img src="motor/mini/rostro.webp" alt="">Saludar a Enric</button>
+  <button type="button" data-pedir="perro"><img src="motor/mini/perro.webp" alt="">Acariciar a Floki</button>
  </div>
  <div class="alternativas">
   <button type="button" data-pedir="automatico" id="continuo">Paseo automático</button>
@@ -670,9 +670,9 @@
 <script defer src="motor/datos.js"></script>
 <script defer src="motor/acabados.js"></script>
 <script defer src="motor/escultura.js"></script>
-<script defer src="entradas/base3d.js"></script>
+<script defer src="entradas/base3d.js?v=taller2"></script>
 <script defer src="entradas/ligera/tres.js"></script>
-<script defer src="entradas/ligera/pareja.js"></script>
+<script defer src="entradas/ligera/pareja.js?v=taller2"></script>
 <script defer src="entradas/ligera/fotos-obra.js"></script>
-<script defer src="entradas/ligera/salas.js"></script>
+<script defer src="entradas/ligera/salas.js?v=taller2"></script>
 </body></html>

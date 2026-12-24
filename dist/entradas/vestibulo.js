@@ -14,17 +14,18 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
 
   const grupo=$('.compania')
   const modos={sola:'Visita libre',personaje:'Enric y Floki',enric:'Enric',floki:'Floki'}
-  const caras=m=>'<span>'+(m!=='floki'?'<img src="ligera/enric.webp" alt="">':'')+(m!=='enric'?'<img src="ligera/floki.webp" alt="">':'')+'</span>'
+  const caras=m=>'<span>'+(m!=='floki'?'<img src="../motor/mini/rostro.webp" alt="">':'')+(m!=='enric'?'<img src="../motor/mini/perro.webp" alt="">':'')+'</span>'
   grupo.innerHTML='<button class="texto guia" aria-pressed="false"></button><button class="desplegar" aria-label="Elegir compañía" aria-controls="opciones" aria-expanded="false">'+icon('bajar',17)+'</button><div id="opciones" hidden><p>¿Con quién quieres ir?</p>'+Object.entries(modos).map(([m,t])=>'<button data-modo="'+m+'">'+t+'<i></i></button>').join('')+'</div>'
   const btn=$('.guia',grupo),lista=$('#opciones'),elegir=$('.desplegar')
   const ayuda=document.createElement('div')
   ayuda.className='pista'
-  ayuda.innerHTML='<span role="status"></span><button class="centrar" hidden>Volver al centro</button><button class="saltar" hidden>Saltar presentación '+icon('ir',15)+'</button>'
+  ayuda.innerHTML='<span role="status"></span><button class="centrar" hidden>Volver al centro</button><button class="saltar" hidden>Saltar '+icon('ir',15)+'</button>'
   hero.append(ayuda)
   let modo='personaje',empezado=false,escena=null,fallo=false,ultima='personaje',interrumpida=false,activa=true
   const viaje=window.viajeES,medios=window.mediosES
-  let diferido=viaje.ahorro||location.hash.includes('?sala=')
-  let bienvenida=!reduccion.matches&&!diferido
+  const ahorrarGuias=()=>navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
+  let diferido=ahorrarGuias()||location.hash.includes('?sala=')
+  let bienvenida=!reduccion.matches&&!location.hash.includes('?sala=')
   try{
     if(sessionStorage.getItem('enric.bienvenida'))bienvenida=false
     const anterior=sessionStorage.getItem('enric.compania')
@@ -35,12 +36,29 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   repetir.className='repetir'
   repetir.innerHTML=(diferido?'Ver bienvenida en 3D ':'Repetir bienvenida ')+icon('giro',19)
   lista.append(repetir)
+  // Los cuatro modos están disponibles desde el primer fotograma, incluso sin WebGL.
+  const inicioVisita=$('.atriotitulo',hero)
+  const opciones=document.createElement('div')
+  opciones.className='modos-inicio'
+  const ojo='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg>'
+  opciones.innerHTML=['personaje','enric','floki','sola'].map(m=>
+    '<button data-compania="'+m+'">'+(m==='sola'?ojo:caras(m))+modos[m]+'</button>').join('')
+  inicioVisita.append(opciones)
+  titulo.textContent='¿Cómo quieres hacer la visita?'
+  rotulo.textContent='Museo en 3D'
+  let reloj
   function anunciar(presentando){
-    const nombre=presentando?'Bienvenidos':'Elige una sala'
-    if(titulo.textContent===nombre)return
-    titulo.textContent=nombre
-    rotulo.textContent=presentando?'Enric y Floki':'Museo en 3D'
-    if(!reduccion.matches&&escena)titulo.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:480,easing:'ease-out'})
+    inicioVisita.hidden=!presentando
+    clearTimeout(reloj)
+    if(presentando)reloj=setTimeout(omitir,8000)
+  }
+  opciones.onclick=e=>{
+    const b=e.target.closest('button')
+    if(!b)return
+    omitir()
+    cambiar(b.dataset.compania)
+    if(!e.detail)btn.focus({preventScroll:true})
+    if(modo!=='sola')iniciar()
   }
   function fin(){
     bienvenida=false
@@ -55,7 +73,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   }
   function presentar(){
     if(!escena)return
-    escena.bienvenida(()=>anunciar(false),fin)
+    escena.bienvenida(()=>{},fin)
   }
   saltar.onclick=omitir
   hero.addEventListener('interaccion',omitir)
@@ -88,6 +106,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     btn.innerHTML=caras(ultima)+(m==='sola'?'Con '+modos[ultima]:modos[m]+' '+icon('cerrar',14))
     btn.setAttribute('aria-pressed',String(m!=='sola'))
     btn.setAttribute('aria-label',m==='sola'?'Visitar con '+modos[ultima]:'Continuar sin '+modos[m])
+    opciones.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compania===m)))
     lista.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===m)))
     desplegar(false)
     pista()
@@ -114,25 +133,17 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   grupo.onfocusout=e=>{if(e.relatedTarget&&!grupo.contains(e.relatedTarget))desplegar(false)}
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lista.hidden){desplegar(false);elegir.focus()}})
 
-  // Las ocho piezas originales y dos retratos de estudio. El encuadre se limita
-  // a los márgenes blancos de la copia de exposición, sin cortar la obra.
+  // El dibujo se expone desde el catálogo. La versión de portada tiene el papel recortado.
   const seleccion=[
-    ['blue-green-drawing','dib-027',1.14,1.22],
-    ['circle','esc-054',1.59,1.01],
-    ['retrato-artista','','Enric Segarra i Garibo','Retrato de Enric en el estudio con una escultura'],
-    ['baskets','mov-023',2.24,1],
-    ['figure','esc-008',2.5,1.01],
-    ['painted-relief','pin-062',1.6,1.05],
-    ['wire','mov-020',1.55,1],
-    ['retrato-perfil','','Enric Segarra i Garibo','Retrato de perfil en blanco y negro con una talla de madera'],
-    ['arcs','esc-032',1.79,1.01],
-    ['corrugated','mov-012',2.5,1.09]
-  ].map(([nombre,ref,ancho,alto])=>{
+    ['blue-green-drawing','dib-027'],['circle','esc-054'],['portrait',''],
+    ['baskets','mov-023'],['figure','esc-008'],['painted-relief','pin-062'],
+    ['wire','mov-020'],['arcs','esc-032'],['corrugated','mov-012']
+  ].map(([nombre,ref])=>{
     const o=porRef.get(ref)
-    const foto=o?'hero-work-'+nombre+'-real-neutral-v3.webp':nombre+'.webp'
-    return {ref,nombre,titulo:o?.titulo||ancho,alt:o?.titulo||alto,url:'../index.html#/'+(o?'obra/'+o.id:'trayectoria-contacto'),
-      imagen:(o||nombre==='retrato-artista'?'../assets/':'ligera/archivo/')+foto,
-      ligera:'ligera/archivo/'+foto,ancho:o?ancho:1,alto:o?alto:1}
+    const foto=!o?'hero-portrait-real-neutral-v3.webp':ref==='dib-027'?'drawing-015178-catalogue.webp':'hero-work-'+nombre+'-real-neutral-v3.webp'
+    return {ref,titulo:o?.titulo||'Enric Segarra i Garibo',alt:o?.titulo||'Enric con una talla de madera',
+      url:'../index.html#/'+(o?'obra/'+o.id:'trayectoria-contacto'),imagen:'../assets/'+foto,
+      ligera:!o||ref==='dib-027'?'../assets/'+foto:medios.pase(nombre)}
   })
   const archivo=document.createElement('section')
   archivo.id='archivo'
@@ -149,28 +160,25 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   main.append(archivo)
   const laminas=$('.laminas'),cartela=$('.cartela'),play=$('.reproducir')
   const dos=n=>String(n).padStart(2,'0')
-  let pos=0,parado=reduccion.matches||viaje.ahorro,visible=false,ciclo,revision=0
+  let pos=0,parado=reduccion.matches,visible=false,ciclo,revision=0
   function programar(){
     clearTimeout(ciclo)
     play.setAttribute('aria-label',parado?'Reproducir selección':'Pausar selección')
     play.innerHTML='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="'+(parado?'M4 1 15 8 4 15Z':'M3 2h3v12H3zm7 0h3v12h-3z')+'"/></svg>'
     if(visible&&!parado&&!interrumpida&&!document.hidden)ciclo=setTimeout(()=>pasar(pos+1),5600)
   }
-  async function pasar(n,manual=false){
+  async function pasar(n){
     clearTimeout(ciclo)
-    if(manual)parado=true
     const turno=++revision
     pos=(n+seleccion.length)%seleccion.length
-    const {ref,nombre,titulo,alt,url,imagen,ligera,ancho,alto}=seleccion[pos]
+    const {ref,titulo,alt,url,imagen,ligera}=seleccion[pos]
     const img=new Image()
     img.alt=alt
     img.decoding='async'
-    img.src=viaje.movil||viaje.ahorro?medios.pase(nombre):imagen
-    img.style.setProperty('--ancho',ancho)
-    img.style.setProperty('--alto',alto)
+    img.src=ahorrarGuias()?ligera:imagen
     img.className=ref?'arte':'retrato'
     try{await img.decode()}catch{
-      img.src=ligera
+      img.src=img.src===new URL(ligera,document.baseURI).href?imagen:ligera
       try{await img.decode()}catch{if(turno===revision)programar();return}
     }
     if(turno!==revision)return
@@ -193,8 +201,9 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     archivo.querySelectorAll('[data-ir]').forEach((b,i)=>b.setAttribute('aria-current',String(i===pos)))
     programar()
   }
-  archivo.querySelectorAll('[data-mover]').forEach(b=>b.onclick=()=>pasar(pos+Number(b.dataset.mover),true))
-  archivo.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>pasar(Number(b.dataset.ir),true))
+  archivo.querySelectorAll('[data-mover]').forEach(b=>b.onclick=()=>pasar(pos+Number(b.dataset.mover)))
+  archivo.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>pasar(Number(b.dataset.ir)))
+  reduccion.addEventListener('change',()=>{parado=reduccion.matches;programar()})
   play.onclick=()=>{parado=!parado;programar()}
   const pantalla=$('.pantalla')
   const salirPantalla=()=>{
@@ -210,7 +219,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)salirPantalla()})
   document.addEventListener('keydown',e=>{if(e.key==='Escape')salirPantalla()})
   archivo.addEventListener('keydown',e=>{
-    if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();pasar(pos+(e.key==='ArrowRight'?1:-1),true)}
+    if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();pasar(pos+(e.key==='ArrowRight'?1:-1))}
   })
   let gesto
   laminas.addEventListener('touchstart',e=>gesto=e.touches.length===1?e.touches[0]:null,{passive:true})
@@ -221,7 +230,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     const dy=e.changedTouches[0].clientY-gesto.clientY
     gesto=null
     if(Math.abs(dy)*1.25>Math.abs(d))return
-    if(Math.abs(d)>52)pasar(pos+(d<0?1:-1),true)
+    if(Math.abs(d)>52)pasar(pos+(d<0?1:-1))
   },{passive:true})
   const fotos=new IntersectionObserver(([e])=>{
     if(e.intersectionRatio>=.01){pasar(0);fotos.disconnect()}
@@ -242,7 +251,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     clearTimeout(arranque)
     if(!interrumpida&&activa&&!empezado&&!diferido){
       const comenzar=()=>{
-        if(viaje.ahorro){diferido=true;fin();return}
+        if(ahorrarGuias()){diferido=true;pista();return}
         iniciar()
       }
       if(performance.now()<margen)arranque=setTimeout(comenzar,margen-performance.now())
@@ -257,7 +266,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   function adelantarVisita(){
     if(location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
 
-    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js','../motor/datos.js','../motor/escultura.js']){
+    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=taller2','../motor/datos.js','../motor/escultura.js']){
       const l=document.createElement('link')
       l.rel='prefetch';l.as=src.endsWith('webp')?'image':'script';l.fetchPriority='low';l.href=src
       document.head.append(l)
@@ -271,7 +280,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     repetir.innerHTML='Repetir bienvenida '+icon('giro',19)
     pista()
     try{
-      await Promise.all([cargar('base3d.js'),cargar('sala.js')])
+      await Promise.all([cargar('base3d.js?v=taller2'),cargar('sala.js?v=taller2')])
       escena=await window.salaEnric({hero,reduccion})
       escena.elegir(modo)
       if(bienvenida&&activa&&!interrumpida)presentar()

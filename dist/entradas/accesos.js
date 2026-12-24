@@ -63,7 +63,7 @@ const porRef = new Map(obras.map(o=>[o.ref,o]))
 const reduccion = matchMedia('(prefers-reduced-motion: reduce)')
 const verObras = '<button class="catalogar" data-accion="catalogo">'+icon('cuadro',17)+' Ver obras</button>'
 const verSalas = '<button class="texto" data-accion="salas">'+icon('cubo',19)+' Salas 3D</button>'
-const guiada = '<button class="texto guia" data-sala="0" data-guia><span><img src="ligera/enric.webp" alt=""><img src="ligera/floki.webp" alt=""></span> Visita con Enric y Floki '+icon('abrir',15)+'</button>'
+const guiada = '<button class="texto guia" data-sala="0" data-guia><span><img src="../motor/mini/rostro.webp" alt=""><img src="../motor/mini/perro.webp" alt=""></span> Visita con Enric y Floki '+icon('abrir',15)+'</button>'
 const abajo = '<a class="texto bajar" href="#archivo">'+icon('bajar',17)+' Obra y trayectoria</a>'
 const cabecera=el('cabecera')
 cabecera.innerHTML=marca+'<nav aria-label="Navegación principal"><a href="../index.html#/trayectoria-contacto">El artista</a><a href="../index.html#/exposiciones">Exposiciones</a>'+verObras+icono('menu','Menú','data-accion="menu"','menu')+'</nav>'
@@ -83,7 +83,7 @@ function hacerVestibulo(){
   '<div class="pasillo"><div class="mural"><img class="edificio" src="ligera/umbral.webp" alt="Vestíbulo de cinco arcos con un móvil de cestas, una talla de madera, el jardín, un arca pintada y un dibujo en rojo." fetchpriority="high">'+puertas.map(([n,t,x])=>
    '<button class="entrada" data-sala="'+n+'" style="--x:'+x+'%" aria-label="Entrar en '+t+' en 3D"><span>'+t+'<i>'+icon('abrir',16)+'</i></span></button>').join('')+
   '</div></div><div class="pasos">'+icono('volver','Puerta anterior','data-paso="-1"')+'<div>'+puertas.map(([n,t],i)=>'<button data-puerta="'+i+'" data-sala="'+n+'" aria-label="Mostrar puerta de '+t+'">'+t+'</button>').join('')+'</div>'+icono('ir','Puerta siguiente','data-paso="1"')+'</div>'+
-  '<div class="base"><button class="texto" data-accion="salas">'+icon('cubo')+' <span class="salasLargo">Las siete salas</span><span class="salasCorto">Salas 3D</span></button>'+'<a class="texto bajar" href="#archivo">'+icon('bajar',17)+' <span class="salasLargo">Enric y su obra</span><span class="salasCorto">Selección</span></a><div class="compania"></div>'+'</div>'
+  '<div class="base"><button class="texto" data-accion="salas">'+icon('cubo')+' <span class="salasLargo">Elige una sala</span><span class="salasCorto">Salas 3D</span></button>'+'<a class="texto bajar" href="#archivo">'+icon('bajar',17)+' <span class="salasLargo">Enric y su obra</span><span class="salasCorto">Selección</span></a><div class="compania"></div>'+'</div>'
   const p=$('.pasillo'), m=$('.mural'), puertasDOM=$$('.entrada')
   let indice=2
   function centrar(i,suave=true){
@@ -120,7 +120,7 @@ function hacerVestibulo(){
 function hacerMaqueta(){
   // Líneas para situar cada número fuera de las piezas expuestas.
   const posiciones=[[35.6,77.4],[46.1,14.4],[66.5,21.5],[25.7,7.4],[55.87,84.6],[15.36,70.5],[79.32,80.5]]
-  hero.innerHTML='<div class="planoTexto"><div><p class="kicker">Museo en 3D</p><h1>Las siete salas</h1></div><div class="listaSalas">'+salas.map(([,t],i)=>'<button data-sala="'+i+'"><small>'+dos(i+1)+'</small><span>'+t+'</span>'+icon('abrir',17)+'</button>').join('')+'</div>'+guiada+'</div>'+
+  hero.innerHTML='<div class="planoTexto"><div><p class="kicker">Museo en 3D</p><h1>Elige una sala</h1></div><div class="listaSalas">'+salas.map(([,t],i)=>'<button data-sala="'+i+'"><small>'+dos(i+1)+'</small><span>'+t+'</span>'+icon('abrir',17)+'</button>').join('')+'</div>'+guiada+'</div>'+
    '<div class="mapa"><img class="edificio" fetchpriority="high" src="plano.webp" alt="Maqueta del museo con seis galerías y un jardín">'+posiciones.map(([x,y],i)=>'<button style="left:'+x+'%;top:'+y+'%" class="pin" data-sala="'+i+'" aria-label="Entrar en '+salas[i][1]+'"><span>'+dos(i+1)+'</span></button>').join('')+'</div>'
   // En la maqueta también se puede elegir tocando la habitación misma.
   const recintos=[
@@ -203,7 +203,7 @@ const {catalogo,fotografia}=window.crearGaleriaES({
 let retorno=null
 function visitar(i,acompanada){
   const [ruta,titulo]=salas[i]
-  const src='ligera/Visita.html?autoenter=1&general=1&embed=1&visita='+(acompanada?'acompanada':experiencia?.modo()||'sola')+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
+  const src='ligera/Visita.html?v=taller2&autoenter=1&general=1&embed=1&visita='+(acompanada?'acompanada':experiencia?.modo()||'sola')+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
   const codigos=['gallery','organic','curvos','mobiles','paintings','drawings','garden']
   const grupos={Escultura:'55 esculturas','Móviles':'33 móviles',Pintura:'76 pinturas',Dibujo:'53 dibujos'}
   let actual=i
