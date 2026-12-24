@@ -5,7 +5,7 @@ import { educationIntro, educationPrinciples, educationSections, readings } from
 
 const DOMAIN = "https://enricsegarraigaribo.com";
 const TODAY = "2026-12-24";
-const VERSION = "taller2";
+const VERSION = "taller3";
 
 const esc = (s = "") =>
   String(s)

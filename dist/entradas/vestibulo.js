@@ -27,7 +27,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   let diferido=ahorrarGuias()||location.hash.includes('?sala=')
   let bienvenida=!reduccion.matches&&!location.hash.includes('?sala=')
   try{
-    if(sessionStorage.getItem('enric.bienvenida'))bienvenida=false
+    if(sessionStorage.getItem('enric.bienvenida.taller2'))bienvenida=false
     const anterior=sessionStorage.getItem('enric.compania')
     if(Object.hasOwn(modos,anterior))modo=anterior
   }catch{}
@@ -62,7 +62,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   }
   function fin(){
     bienvenida=false
-    try{sessionStorage.setItem('enric.bienvenida','1')}catch{}
+    try{sessionStorage.setItem('enric.bienvenida.taller2','1')}catch{}
     anunciar(false)
     pista()
   }
@@ -112,7 +112,6 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     pista()
     escena?.elegir(modo)
   }
-  if(bienvenida)modo='personaje'
   cambiar(modo,false)
   anunciar(bienvenida)
   repetir.onclick=()=>{

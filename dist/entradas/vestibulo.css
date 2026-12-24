@@ -220,7 +220,7 @@ body.vestibulo{background:white}
 .vestibulo .base [data-accion=salas]:hover{background:#f7f6f2}
 .vestibulo .guia img{width:29px;height:29px}
 .vestibulo .pista{top:auto;bottom:calc(var(--banda) + 4%);font-size:12px}
-.vestibulo .atriotitulo{pointer-events:auto;top:10.4%;z-index:2}
+.vestibulo .atriotitulo{pointer-events:auto;top:10.4%;z-index:2;width:max-content;max-width:100%}
 .vestibulo .atriotitulo[hidden],.vestibulo .atriotitulo .kicker{display:none}
 .vestibulo .atriotitulo p{font-size:clamp(23px,2.15vw,36px);letter-spacing:-.036em;margin:0 0 .45em}
 .modos-inicio{display:flex;align-items:center;justify-content:center;gap:6px}
@@ -229,7 +229,8 @@ body.vestibulo{background:white}
  font-size:14px;border:1px solid #fff9;border-radius:30px;background:#fffc;transition:background .2s,color .2s
 }
 .modos-inicio button:is(:hover,[aria-pressed=true]){background:var(--tinta);color:white;border-color:var(--tinta)}
-.modos-inicio span{display:flex}
+.modos-inicio span{display:flex;flex:none}
+.modos-inicio img{flex:none;max-width:none}
 .modos-inicio img,.modos-inicio svg{width:26px;height:26px;object-fit:cover;border-radius:50%}
 .modos-inicio img+img{margin-left:-7px}
 @media(prefers-reduced-motion:no-preference){
@@ -253,7 +254,7 @@ body.vestibulo{background:white}
 }
 @media(max-width:760px){
  .vestibulo #cabecera{height:clamp(64px,9svh,82px)}
- .vestibulo .escena{margin:0 2.5vw;height:clamp(540px,91svh,980px);--banda:clamp(68px,9svh,86px)}
+ .vestibulo .escena{margin:0 2.5vw;height:clamp(500px,91svh,980px);--banda:clamp(68px,9svh,86px)}
  .vestibulo .mural{width:clamp(825px,143svh,1630px)}
  .vestibulo .pasos>div{top:calc(100% - var(--banda) - 53px);width:min(88vw,525px)}
  .vestibulo .pasos button.redondo{top:45%}

@@ -31,9 +31,9 @@
   document.head.append(base);
   enlace("preload", "ligera/umbral.webp", { as:"image", fetchPriority:"high" });
   enlace("stylesheet", "estilo.css");
-  enlace("stylesheet", "vestibulo.css?v=taller2");
+  enlace("stylesheet", "vestibulo.css?v=taller3");
   const scripts = ["ligera/movil/catalogo.js", "ligera/movil/indice.js",
-    "galeria.js?v=taller2", "vestibulo.js?v=taller2", "accesos.js?v=taller2"];
+    "galeria.js?v=taller2", "vestibulo.js?v=taller3", "accesos.js?v=taller2"];
   for (const src of scripts) enlace("preload", src, { as:"script" });
   const red = navigator.connection;
   if (!matchMedia("(pointer:coarse), (max-width:760px)").matches &&
