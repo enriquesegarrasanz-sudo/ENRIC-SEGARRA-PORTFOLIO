@@ -17,7 +17,7 @@ document.addEventListener("click", event => {
   dialog.style.cssText = "width:min(1240px,96vw);height:92dvh;max-width:none;max-height:none;padding:0;border:0;background:#f4f2eb;margin:auto";
   const frame = document.createElement("iframe");
   frame.title = button.textContent + " · " + button.dataset.modelo;
-  frame.src = "detalle-3d/index.html#" + button.dataset.modelo.toLowerCase();
+  frame.src = "detalle-3d/index.html?v=museo-1#" + button.dataset.modelo.toLowerCase();
   frame.style.cssText = "width:100%;height:100%;border:0;display:block";
   const close = () => dialog.close();
   function message(e) {
@@ -29,6 +29,7 @@ document.addEventListener("click", event => {
     window.removeEventListener("message", message);
     window.removeEventListener("hashchange", close);
     dialog.remove();
+    document.querySelector(".header")?.classList.remove("is-scroll-hidden");
     button.focus({preventScroll:true});
   });
   dialog.onclick = close;
@@ -84,8 +85,8 @@ const trail = (path, label, current) =>
 const sectionHead = (label, path, text = "Ver todo") =>
   `<div class="section-head"><h2>${esc(label)}</h2>${path ? a(path, esc(text) + " " + arrow) : ""}</div>`;
 const room3dUrl = (space, query = "") => {
-  const base = "galeria-3d/index.html";
-  return `${base}${query ? "?" + query : ""}#${space}`;
+  const base = "entradas/ligera/Visita.html";
+  return `${base}?general=1${query ? "&" + query : ""}#${space}`;
 };
 const GARDEN_3D_REFS = new Set([
   "MOV-016", "MOV-017", "MOV-018", "MOV-019", "MOV-022", "MOV-023",
@@ -788,6 +789,13 @@ function exposicion3dPage(params = new URLSearchParams()) {
       "Salas 3D",
       "Recorrido tridimensional por las 217 obras del catálogo y el Jardín de las Lagartijas. Explora cada sala en vivo aquí mismo o entra a pantalla completa.",
     ) +
+    `<nav class="museo-enlaces" aria-label="Otras visitas">
+      <a href="Jardin.html">Álbum y vídeo del jardín ↗</a>
+      <a href="Detalles.html">68 obras en detalle ↗</a>
+      <a href="Abrir.html#salas">Vistas de estudio ↗</a>
+      <a href="Abrir.html#enric-y-floki">Enric y Floki ↗</a>
+      <a href="Caminar.mp4">Cómo recorrer el museo ↗</a>
+    </nav>` +
     renderLive3dStage(requestedRoom, "hub") +
     `<section class="expo3d-hub" aria-label="Salas virtuales 3D">${renderSalas3dGrid(rooms, requestedRoom, true)}</section>`
   );
@@ -1356,6 +1364,7 @@ function render({ keepScroll = false } = {}) {
     return;
   }
   if (section === "inicio") {
+    if (document.documentElement.dataset.defaultRoute) { location.replace("./"); return; }
     html = home();
     title = "ENRIC SEGARRA I GARIBO";
   } else if (section === "moviles") {

@@ -1,3 +1,11 @@
+## 2026-12-24 — Vestíbulo y museo en la web oficial
+
+- Se integra la portada de cinco puertas con la bienvenida de Enric y Floki, la selección de ocho obras y dos retratos, las siete salas y la galería táctil adaptada a la conexión.
+- Las 217 fichas conservan sus identificadores. Se enlazan las 68 reconstrucciones, el control de iluminación, las 25 vistas de estudio, el jardín, su fauna, los vídeos y los paisajes. Los modelos completos coinciden con la edición de texturas de f1f3034.
+- Gestión, notas y rótulos residen en el navegador de cada visitante. El intercambio es manual mediante copias. Las fotografías del museo conservan sus referencias ARC. Se excluyen el taller, las copias privadas y los originales de trabajo.
+- La preparación para GitHub Pages comprueba las rutas, el tamaño y los modelos antes de desplegar. Los enlaces de la galería anterior se mantienen mediante redirecciones. En los visores se requieren WebGL y un navegador moderno. El álbum fotográfico está disponible también sin WebGL.
+- Comprobadas las siete salas y las secciones del catálogo en Edge, con pruebas adicionales a 390 px de ancho para portada, galería, detalle, jardín, móviles y gestión.
+
 ## Obras en detalle en la web oficial
 
 Las 35 esculturas y los 33 móviles con modelo incorporan el botón «Girar obra en 3D» en su ficha. El visor de dist/detalle-3d carga solo la pieza solicitada desde modelos-v4 del repositorio público, fijada al commit f1f3034. Se mantienen los enlaces a las salas y las fotografías originales. Para actualizar los modelos hay que publicar primero los GLB comprimidos y actualizar el identificador de versión en motor/escultura.js del visor.

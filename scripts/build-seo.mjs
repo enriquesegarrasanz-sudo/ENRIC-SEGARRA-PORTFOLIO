@@ -4,8 +4,8 @@ import { collections } from "../dist/collections.js";
 import { educationIntro, educationPrinciples, educationSections, readings } from "../dist/education.js";
 
 const DOMAIN = "https://enricsegarraigaribo.com";
-const TODAY = "2026-11-13";
-const VERSION = "20261113-live3d-v25";
+const TODAY = "2026-12-24";
+const VERSION = "museo-1";
 
 const esc = (s = "") =>
   String(s)
@@ -85,6 +85,7 @@ function buildPageHtml({
   schemaGraph = [],
   bodyHtml = "",
 }) {
+  const portada = filename === "index.html";
   const canonicalUrl = filename === "index.html" ? `${DOMAIN}/` : `${DOMAIN}/${filename}`;
   const fullJsonLd = JSON.stringify({
     "@context": "https://schema.org",
@@ -125,7 +126,7 @@ function buildPageHtml({
     <meta name="color-scheme" content="light" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; ${portada ? "style-src-attr 'unsafe-inline'; script-src 'self' blob:;" : "script-src 'self';"} frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <title>${esc(title)}</title>
     <link
@@ -133,11 +134,19 @@ function buildPageHtml({
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffffff'/%3E%3Ctext x='13' y='47' font-family='Arial,sans-serif' font-size='46' fill='%23222222'%3Ee%3C/text%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="styles.css?v=${VERSION}" />
+    <link rel="stylesheet" href="${portada ? "portal/inicio.css" : `styles.css?v=${VERSION}`}" />
     <script type="application/ld+json">${fullJsonLd}</script>
-    <script type="module" src="app.js?v=${VERSION}"></script>
+    ${portada ? `<script src="portal/entrada.js?v=${VERSION}"></script>` : `<script type="module" src="app.js?v=${VERSION}"></script>`}
   </head>
-  <body>
+  <body>${portada ? `
+    <template id="inicio-museo">
+      <a class="skip" href="#contenido">Saltar al contenido</a>
+      <header id="cabecera"></header>
+      <main id="contenido" tabindex="-1"></main>
+      <footer id="pie"></footer>
+      <dialog id="panel" aria-labelledby="nombrePanel"></dialog>
+      <dialog id="ficha" aria-labelledby="nombreFicha"></dialog>
+    </template>` : ""}
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <header class="header">
       <a class="brand" href="#/" aria-label="ENRIC SEGARRA I GARIBO, inicio"
@@ -179,7 +188,9 @@ function buildPageHtml({
       </p>
     </header>
     <main id="contenido" tabindex="-1">
+${portada ? `      <noscript>
 ${bodyHtml}
+      </noscript>` : bodyHtml}
     </main>
     <footer class="footer">
       <a class="footer-brand" href="#/">ENRIC SEGARRA I GARIBO</a>
@@ -193,7 +204,7 @@ ${bodyHtml}
         <a href="arte-infantil.html">Arte infantil</a> ·
         <a href="exposiciones.html">Exposiciones</a> ·
         <a href="biografia-enric-segarra.html">Biografía y contacto</a> ·
-        <a href="galeria-3d/index.html">Museo 3D</a>
+        <a href="Visita.html">Museo 3D</a>
       </nav>
       <small>Selección en desarrollo · Archivo familiar</small>
     </footer>
@@ -315,7 +326,7 @@ const pages = [
           <li><a href="arte-infantil.html"><strong>Arte infantil y educación artística</strong></a>: proyecto pedagógico, talleres, formación docente, lecturas y exposiciones infantiles.</li>
           <li><a href="exposiciones.html"><strong>Exposiciones y Archivo de Sala</strong></a>: muestras individuales, colectivas, salas virtuales 3D vinculadas y archivo de la Sala d’Exposicions de les Belles Arts de Valencia («Evolución 1984–2004»).</li>
           <li><a href="biografia-enric-segarra.html"><strong>Trayectoria, biografía y contacto</strong></a>: seis capítulos documentales y contacto directo con el artista (${esc(site.contactEmail)} · 615 224 258).</li>
-          <li><a href="galeria-3d/index.html"><strong>Museo y Espacios en Movimiento 3D</strong></a>: siete espacios virtuales interactivos (Galería blanca, Jardín de las Lagartijas, Sala de Pintura, Sala de Dibujo, Formas orgánicas, Planos curvos y Sala de Móviles 3D).</li>
+          <li><a href="Visita.html"><strong>Museo y Espacios en Movimiento 3D</strong></a>: siete espacios virtuales interactivos (Galería blanca, Jardín de las Lagartijas, Sala de Pintura, Sala de Dibujo, Formas orgánicas, Planos curvos y Sala de Móviles 3D).</li>
         </ul>
       </section>
       <section class="section" aria-label="Selección destacada de obras">
@@ -676,13 +687,16 @@ const sitemapEntries = [
     ],
   },
   {
-    loc: `${DOMAIN}/galeria-3d/`,
+    loc: `${DOMAIN}/entradas/ligera/Visita.html`,
     priority: "0.9",
     changefreq: "weekly",
     images: [],
   },
+  ...["Abrir.html", "Detalles.html", "Jardin.html"].map(name => ({
+    loc: `${DOMAIN}/${name}`, priority: "0.8", changefreq: "monthly", images: [],
+  })),
   {
-    loc: `${DOMAIN}/galeria-3d/personajes.html`,
+    loc: `${DOMAIN}/motor/paseo.html`,
     priority: "0.75",
     changefreq: "monthly",
     images: [],
@@ -749,7 +763,7 @@ const llmsTxt = `# ENRIC SEGARRA I GARIBO (Segarra y Garibo) — Web Oficial y C
 - [Arte Infantil y Educación Artística](${DOMAIN}/arte-infantil.html): Proyecto pedagógico, talleres, formación docente y lecturas documentadas.
 - [Exposiciones](${DOMAIN}/exposiciones.html): Exposiciones individuales, muestras colectivas, salas virtuales 3D vinculadas y archivo de la Sala d’Exposicions de les Belles Arts de Valencia («Evolución 1984–2004»).
 - [Biografía, Trayectoria y Contacto](${DOMAIN}/biografia-enric-segarra.html): Recorrido biográfico en 6 etapas y contacto directo.
-- [Museo y Espacios en Movimiento 3D](${DOMAIN}/galeria-3d/): Siete espacios virtuales 3D navegables en WebGL.
+- [Museo y Espacios en Movimiento 3D](${DOMAIN}/entradas/ligera/Visita.html): Siete espacios virtuales 3D navegables en WebGL.
 `;
 await writeFile(new URL("../dist/llms.txt", import.meta.url), llmsTxt, "utf8");
 

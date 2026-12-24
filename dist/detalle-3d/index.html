@@ -3,8 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Obra en 3D · SEGARRA Y GARIBO</title>
+<link rel="stylesheet" href="../motor/luz-visor.css">
 <style>
-body{margin:0;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;background:radial-gradient(ellipse at 42% 41%,#faf9f5,#dfdcd2);font:16px system-ui;color:#292b26}
+body{margin:0;display:grid;grid-template-rows:auto 1fr auto auto;height:100dvh;background:radial-gradient(ellipse at 42% 41%,#faf9f5,#dfdcd2);font:16px system-ui;color:#292b26}
 header,footer{display:flex;align-items:center;justify-content:space-between;padding:10px 3%;gap:8px}
 main{min-height:0;position:relative;overflow:hidden}
 canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
@@ -15,17 +16,25 @@ canvas:focus:not(:focus-visible){outline:none}
 footer{justify-content:center}small{margin-right:12px}
 #estado{position:absolute;inset:40% 8% auto;text-align:center}
 @media(max-width:580px){footer{flex-wrap:wrap}small{width:100%;text-align:center}header{font-size:14px}}
+
+.luz-obra{--rojo:#653b28;--linea:#aea99e;margin:auto;width:min(94%,940px);grid-template-columns:1.55fr 1fr 1fr}
+.luz-obra[hidden]{display:none}
+@media(max-width:850px){.luz-obra{grid-template-columns:1fr 1fr;gap:0 12px}.luz-modos{grid-column:1/-1}.luz-obra button{padding:0 5px}}
+@media(max-width:550px){.luz-obra{grid-template-columns:1fr;padding:0}.luz-obra .luz-modos>span{display:none}footer small{display:none}}
+@media(max-height:500px){.luz-obra label,footer small{display:none}.luz-obra{padding:0;width:min(90%,420px)}footer,header{padding:4px 3%}}
 </style>
 <header><strong id="titulo"></strong><button id="cerrar">Cerrar ×</button></header>
 <main><div role="status" id="estado">Cargando la obra en 3D…</div></main>
+<div hidden class="luz-obra" role="group" aria-label="Iluminación del modelo"></div>
 <footer><small>Arrastra para girar · Usa dos dedos para ampliar</small><button id="menos" aria-label="Alejar">−</button><button id="centro">Centrar</button><button id="mas" aria-label="Acercar">+</button></footer>
 <script src="obras.js"></script>
 <script src="motor/acabados.js"></script>
-<script src="motor/escultura.js"></script>
+<script src="../motor/escultura.js?v=museo-1"></script>
 <script>
-const obra=window.obras[location.hash.slice(1)]
+const id=location.hash.slice(1).toLowerCase()
+const obra=window.obras[Object.hasOwn(window.obras,id)?id:'mov-029']
 const el=id=>document.getElementById(id)
-el('cerrar').onclick=()=>parent.postMessage('cerrar-detalle',location.origin)
+el('cerrar').onclick=()=>parent===window?location.assign('../'):parent.postMessage('cerrar-detalle',location.origin)
 onkeydown=e=>{if(e.key==='Escape')el('cerrar').click()}
 el('titulo').textContent=obra.id.toUpperCase()+' · '+obra.titulo
 el('mas').onclick=()=>escultura.zoom(1.3)
@@ -33,6 +42,7 @@ el('menos').onclick=()=>escultura.zoom(1/1.3)
 el('centro').onclick=()=>escultura.reset()
 escultura.show(document.querySelector('main'),obra).then(()=>{
  el('estado')?.remove()
+ escultura.panelLuz(document.querySelector('.luz-obra'))
  document.querySelector('canvas').focus()
 }).catch(e=>{
  console.error(e)

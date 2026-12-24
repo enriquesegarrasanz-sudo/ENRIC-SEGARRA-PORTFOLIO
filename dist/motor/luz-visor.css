@@ -1,0 +1,35 @@
+/* Controles compartidos entre la ficha de catálogo y la comparación. */
+.luz-obra {
+ --acento:var(--tone,var(--rojo));--borde:var(--hair,var(--linea));
+ display:grid;gap:6px 26px;align-items:center;padding:12px 0 8px;
+ font:14px/1.35 "Segoe UI",system-ui,sans-serif;
+}
+.luz-obra .luz-modos,.luz-obra [role=group],.luz-obra label {
+ display:flex;align-items:center;gap:6px
+}
+.luz-obra .luz-modos {flex-wrap:wrap;justify-content:space-between;gap:6px 16px}
+.luz-obra .luz-modos>span {font-weight:600;color:var(--acento)}
+.luz-obra [role=group] {gap:0;flex:auto}
+.luz-obra button {
+ flex:auto;min-width:0;min-height:40px;padding:0 10px;
+ border:1px solid var(--borde);border-radius:0;font:inherit
+}
+.luz-obra button:first-child {border-radius:5px 0 0 5px}
+.luz-obra button:last-child {border-radius:0 5px 5px 0}
+.luz-obra button+button {border-left:0}
+.luz-obra button:focus-visible {z-index:1}
+.luz-obra button[aria-pressed=true] {color:white;background:var(--acento);border-color:var(--acento)}
+.luz-obra input {width:0;flex:auto;margin:0 4px;accent-color:var(--acento);height:38px;cursor:pointer}
+.luz-obra label {min-height:38px}
+.luz-obra label span {min-width:46px;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.spec .luz-obra {gap:2px}
+.spec .luz-modos {margin-bottom:5px}
+.spec .luz-obra label {display:grid;grid-template-columns:74px 1fr auto}
+.spec .luz-obra input {width:100%;margin:0}
+.spec .luz-obra button {padding:0 4px;font-size:13.5px}
+@media(max-width:760px) {
+ .spec .luz-obra {order:4}
+}
+@media(hover:hover) {
+ .luz-obra button[aria-pressed=false]:hover {background:#292c2010}
+}

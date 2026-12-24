@@ -28602,5 +28602,1139 @@
     "transformacion": "Copia pública conservada para la web; sin modificación adicional en esta integración",
     "width": 0,
     "height": 0
+  },
+  {
+    "asset": "archivo/esc-005-01.webp",
+    "archivo_id": "ARC-014502",
+    "original": "fotos/esc-005-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-005.",
+    "sha256": "1a6dbfc6e36a1654a98ef0c3700b84f4a53078ca41043a78090042c2636698e6"
+  },
+  {
+    "asset": "archivo/esc-006-01.webp",
+    "archivo_id": "ARC-008513",
+    "original": "fotos/esc-006-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-006.",
+    "sha256": "be57c23ee868343d94ad59f01d95145867c0d006c7f8c30d0b504e78ea28daa0"
+  },
+  {
+    "asset": "archivo/esc-006-02.webp",
+    "archivo_id": "ARC-008515",
+    "original": "fotos/esc-006-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-006.",
+    "sha256": "d4f904cbb3bd16f1458eeb0e4b0052375d665680effd56b8c32f02e64f47fbe8"
+  },
+  {
+    "asset": "archivo/esc-006-03.webp",
+    "archivo_id": "ARC-008517",
+    "original": "fotos/esc-006-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-006.",
+    "sha256": "bf51ce404d2dfa15b797370f4f02852cff64022aaf991bc5ac690c19a3aed9e4"
+  },
+  {
+    "asset": "archivo/esc-007-01.webp",
+    "archivo_id": "ARC-014507",
+    "original": "fotos/esc-007-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-007.",
+    "sha256": "b2449fa24ff5ced14f47d81a48c8b3c782f643f34508a9674f76153693ac115e"
+  },
+  {
+    "asset": "archivo/esc-008-01.webp",
+    "archivo_id": "ARC-014509",
+    "original": "fotos/esc-008-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-008.",
+    "sha256": "ea682cfd3647f1941d60a53a69acfc6a50dc7f536c40c83c821125b4f39c3a3b"
+  },
+  {
+    "asset": "archivo/esc-008-02.webp",
+    "archivo_id": "ARC-014512",
+    "original": "fotos/esc-008-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-008.",
+    "sha256": "9791fb0db4bd25ad4df951311e9cbd549a58d8079962bbf5ce065fe6a15eecd9"
+  },
+  {
+    "asset": "archivo/esc-008-03.webp",
+    "archivo_id": "ARC-014514",
+    "original": "fotos/esc-008-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-008.",
+    "sha256": "b1b5fb8bee02817645ed904911ba938a07dc22db1544b0f4ad00cfc1ef8a30c0"
+  },
+  {
+    "asset": "archivo/esc-009-01.webp",
+    "archivo_id": "ARC-014516",
+    "original": "fotos/esc-009-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-009.",
+    "sha256": "7571b8d429eaa4c27c3bc8f8db533b129c0ceab748880985dd5839023274fda4"
+  },
+  {
+    "asset": "archivo/esc-009-02.webp",
+    "archivo_id": "ARC-014519",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-009-view-2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-009.",
+    "sha256": "eb611f7f8e75f6cd54607eba8386b784188aa163c3ad99bdc03c9a6263bd00fe"
+  },
+  {
+    "asset": "archivo/esc-009-03.webp",
+    "archivo_id": "ARC-014522",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-009-view-3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-009.",
+    "sha256": "fd8bcfbf6b35017cfd02ad8a229b6175f88f6d9205ffd1e9d6d1ae1cbb1a6d9d"
+  },
+  {
+    "asset": "archivo/esc-010-01.webp",
+    "archivo_id": "ARC-014523",
+    "original": "fotos/esc-010-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-010.",
+    "sha256": "5eeaf84c13416dc15b34ea4fcec1f8be5ebbccb7911ccf0955528688015ffbf6"
+  },
+  {
+    "asset": "archivo/esc-010-02.webp",
+    "archivo_id": "ARC-014525",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-010-view-2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-010.",
+    "sha256": "047e79ec164081ff640bb63535f8dc41b20a80ef22eb8b4e8ea2793d9cc36b15"
+  },
+  {
+    "asset": "archivo/esc-010-03.webp",
+    "archivo_id": "ARC-014527",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-010-view-3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-010.",
+    "sha256": "a6472baac94dc1a98f526b1c40602b4bddbf4e5ea986bb46bd5dc8b42209cd63"
+  },
+  {
+    "asset": "archivo/esc-011-01.webp",
+    "archivo_id": "ARC-014528",
+    "original": "fotos/esc-011-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-011.",
+    "sha256": "26663ea9956b2697e136af5e90c007ed0c8b725610481bfd35c86f4fb9ff5994"
+  },
+  {
+    "asset": "archivo/esc-011-02.webp",
+    "archivo_id": "ARC-014530",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-011-view-2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-011.",
+    "sha256": "5528fb7d41a3dab1f890a214a56efac7671c0cb7be5b6ff07470ee2af96e2b42"
+  },
+  {
+    "asset": "archivo/esc-011-03.webp",
+    "archivo_id": "ARC-014532",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-011-view-3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-011.",
+    "sha256": "6980072ef8de79147954ed7b5cb07e4d968510c9203455ba7d8df05618a460f7"
+  },
+  {
+    "asset": "archivo/esc-012-01.webp",
+    "archivo_id": "ARC-014533",
+    "original": "fotos/esc-012-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-012.",
+    "sha256": "e7fcf293cb51b373ec03afd12ca463e7b9aa822ea20aed8b8b900f2af979eacd"
+  },
+  {
+    "asset": "archivo/esc-012-02.webp",
+    "archivo_id": "ARC-014536",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-012-view-2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-012.",
+    "sha256": "c32b71e0b7ae725ff0021bcf99c30ad443e11d82587f24b281489a629f971237"
+  },
+  {
+    "asset": "archivo/esc-012-03.webp",
+    "archivo_id": "ARC-014539",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-012-view-3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-012.",
+    "sha256": "63073b516f926971bd68081f21a37ee85093786bba703e68669d76a24275a0de"
+  },
+  {
+    "asset": "archivo/esc-013-01.webp",
+    "archivo_id": "ARC-014540",
+    "original": "fotos/esc-013-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-013.",
+    "sha256": "d34e638b4b643cf1a64c1cfab1898ef2185a4548586a016efcb81be38d38843d"
+  },
+  {
+    "asset": "archivo/esc-014-01.webp",
+    "archivo_id": "ARC-014547",
+    "original": "fotos/esc-014-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-014.",
+    "sha256": "1f33753a6e5c7d505c9a9c70c19cffebb63a70a532a490c3df3873638e8fa8e4"
+  },
+  {
+    "asset": "archivo/esc-015-01.webp",
+    "archivo_id": "ARC-014552",
+    "original": "fotos/esc-015-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-015.",
+    "sha256": "994685af17dd3c4bb9caef0179dea9d952f69070aad95fb024a7597b32956c8b"
+  },
+  {
+    "asset": "archivo/esc-031-01.webp",
+    "archivo_id": "ARC-008507",
+    "original": "fotos/esc-031-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-031.",
+    "sha256": "a9a486513c95555eac6fa60661c0242751d758e281b292f9ec59d1025eb0c0c2"
+  },
+  {
+    "asset": "archivo/esc-031-02.webp",
+    "archivo_id": "ARC-008512",
+    "original": "fotos/esc-031-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-031.",
+    "sha256": "eb351181453affab4a8f47e7f3dfa3534a2656ef75c3d9c5aee493c17f4b2639"
+  },
+  {
+    "asset": "archivo/esc-031-03.webp",
+    "archivo_id": "ARC-007147",
+    "original": "fotos/esc-031-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-031.",
+    "sha256": "cafb94fcec8c5f174e88a7b3b2b6b1a34124853f47c39cf447dbf843009a3151"
+  },
+  {
+    "asset": "archivo/esc-032-01.webp",
+    "archivo_id": "ARC-008523",
+    "original": "fotos/esc-032-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-032.",
+    "sha256": "9f70a05f76703ca143cb25471bbd9fc5c93b7f480c83ef52278df07df4ef5686"
+  },
+  {
+    "asset": "archivo/esc-033-01.webp",
+    "archivo_id": "ARC-008525",
+    "original": "fotos/esc-033-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-033.",
+    "sha256": "2a69eaa06b9f0f5140d9a8d5e7fd27c7609a6996a659fbf496d1a567b70240e0"
+  },
+  {
+    "asset": "archivo/esc-034-01.webp",
+    "archivo_id": "ARC-008529",
+    "original": "fotos/esc-034-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-034.",
+    "sha256": "3d6e7f1d84e5f8af8fb29d26a0e0e78ed7d20795b442d73de63dc41acaf5145e"
+  },
+  {
+    "asset": "archivo/esc-034-02.webp",
+    "archivo_id": "ARC-008531",
+    "original": "fotos/esc-034-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-034.",
+    "sha256": "20bf7d172151ff5855fb1ea25b7787aa9cda535b8aca75f188e538aeb0057a3c"
+  },
+  {
+    "asset": "archivo/esc-035-01.webp",
+    "archivo_id": "ARC-008532",
+    "original": "fotos/esc-035-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-035.",
+    "sha256": "a4c4d72af1eceda94bcfa7a5c49ad24dc9925e4b0eebff0ea460f594b7214809"
+  },
+  {
+    "asset": "archivo/esc-035-02.webp",
+    "archivo_id": "ARC-008534",
+    "original": "fotos/esc-035-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-035.",
+    "sha256": "37e0eed22936f53f1af6fd61426e83c376f989075333e9f339748362f923002b"
+  },
+  {
+    "asset": "archivo/esc-036-01.webp",
+    "archivo_id": "ARC-008535",
+    "original": "fotos/esc-036-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-036.",
+    "sha256": "0175ed26c30bd388ee0ad3ecb16b6269d2719b6e2312f8a8b7b116b002abd5bb"
+  },
+  {
+    "asset": "archivo/esc-036-02.webp",
+    "archivo_id": "ARC-008537",
+    "original": "fotos/esc-036-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-036.",
+    "sha256": "5482c5b7bd4f94a85315e4952364dfc8c1ceb52c81454cd2f1ce49f35d7dc8b2"
+  },
+  {
+    "asset": "archivo/esc-037-01.webp",
+    "archivo_id": "ARC-008543",
+    "original": "fotos/esc-037-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-037.",
+    "sha256": "1812ad39a1331e611850ab2ef964e25681b49e13fef7f16bea51c64e207533c9"
+  },
+  {
+    "asset": "archivo/esc-037-02.webp",
+    "archivo_id": "ARC-008544",
+    "original": "fotos/esc-037-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-037.",
+    "sha256": "55477a2ed4258292780e4c747f8a2af60daf7d6e926f5884789bb8e2474d6800"
+  },
+  {
+    "asset": "archivo/esc-038-01.webp",
+    "archivo_id": "ARC-008768",
+    "original": "fotos/esc-038-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-038.",
+    "sha256": "67fbff9ee59d60b17ef1f7640c328592137fa63c28a9377f4dfde09a951bad44"
+  },
+  {
+    "asset": "archivo/esc-039-01.webp",
+    "archivo_id": "ARC-008788",
+    "original": "fotos/esc-039-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-039.",
+    "sha256": "3602e24aeed2649ecb0f2ac5f4305fd6b6c6959ad54cded5b8c8730b5bc08d5d"
+  },
+  {
+    "asset": "archivo/esc-039-02.webp",
+    "archivo_id": "ARC-008792",
+    "original": "fotos/esc-039-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-039.",
+    "sha256": "0ed5358ad002315660e4a9d56ec6d3e96b0676bd9d7449ad092cdbe3088b0628"
+  },
+  {
+    "asset": "archivo/esc-039-03.webp",
+    "archivo_id": "ARC-008803",
+    "original": "fotos/esc-039-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-039.",
+    "sha256": "21e4a38d0d2fea5bc341a84744fd8e310a9562bf58d73cdaab157763a7b1ee68"
+  },
+  {
+    "asset": "archivo/esc-039-04.webp",
+    "archivo_id": "ARC-008807",
+    "original": "fotos/esc-039-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-039.",
+    "sha256": "ff799aea0abf7c225244a8b52b6feabf5a652a9cb38d12bf83f877c173ef446c"
+  },
+  {
+    "asset": "archivo/esc-040-01.webp",
+    "archivo_id": "ARC-008810",
+    "original": "fotos/esc-040-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-040.",
+    "sha256": "56c740adc7a4f6bc20fae27bd03bfab812b83331250874bfaa77aa921d70230d"
+  },
+  {
+    "asset": "archivo/esc-040-02.webp",
+    "archivo_id": "ARC-008812",
+    "original": "fotos/esc-040-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-040.",
+    "sha256": "5e3cce2790e7d9f2eca40c3f5e20177ba4159af3efbea4e94c8bc9b4d8ab77e7"
+  },
+  {
+    "asset": "archivo/esc-040-03.webp",
+    "archivo_id": "ARC-008814",
+    "original": "fotos/esc-040-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-040.",
+    "sha256": "a3389cf0638974cac981ca0ed3c2276eeff133b3712c3d4b8bc54618df183573"
+  },
+  {
+    "asset": "archivo/esc-041-01.webp",
+    "archivo_id": "ARC-008826",
+    "original": "fotos/esc-041-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-041.",
+    "sha256": "e6e8d5354d2f327d6b5b90ea415f20941dbf127304983ab30c40be02c8cda8a2"
+  },
+  {
+    "asset": "archivo/esc-041-02.webp",
+    "archivo_id": "ARC-008816",
+    "original": "fotos/esc-041-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-041.",
+    "sha256": "42bbb983585bfcab39d5d6d1d27ca96e34d19dcb9846590bb5ef6c62e6d5a7cc"
+  },
+  {
+    "asset": "archivo/esc-041-03.webp",
+    "archivo_id": "ARC-008825",
+    "original": "fotos/esc-041-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-041.",
+    "sha256": "23e4407095feef9aa271843cecd190498f9af8b06f9c0a57c0375f6a0b188072"
+  },
+  {
+    "asset": "archivo/esc-042-01.webp",
+    "archivo_id": "ARC-008907",
+    "original": "fotos/esc-042-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-042.",
+    "sha256": "101a57ea0770e37c29074e864d279e510fa7d2899170f5f39ae6aadf537a9dd2"
+  },
+  {
+    "asset": "archivo/esc-043-01.webp",
+    "archivo_id": "ARC-011828",
+    "original": "fotos/esc-043-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-043.",
+    "sha256": "a0e202dfdcfeee5c9c9ec8c36476005ad3e4432727a67acf0511e8e7351cf77b"
+  },
+  {
+    "asset": "archivo/esc-043-02.webp",
+    "archivo_id": "ARC-011832",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-043-view-2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-043.",
+    "sha256": "3c87909f6bff566614d8f4d3614d54a62395d65a25a8c8247249ad38ec6bda76"
+  },
+  {
+    "asset": "archivo/esc-043-03.webp",
+    "archivo_id": "ARC-011834",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-043-view-3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-043.",
+    "sha256": "71b126aa05d72836874baddfb08ce7f914a048bdd7a903ebd6088b188851ba0f"
+  },
+  {
+    "asset": "archivo/esc-043-04.webp",
+    "archivo_id": "ARC-011838",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-esc-043-view-4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-043.",
+    "sha256": "238d43d7683f81bcb7eebab4bcae75f3c01808b5d8ad4f4f9761949027dbc421"
+  },
+  {
+    "asset": "archivo/esc-044-01.webp",
+    "archivo_id": "ARC-007134",
+    "original": "fotos/esc-044-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-044.",
+    "sha256": "f2d2ac9311b59a9dda1bbe65544a187938e1f3c498c2d8971f9562844f721614"
+  },
+  {
+    "asset": "archivo/esc-044-03.webp",
+    "archivo_id": "ARC-007141",
+    "original": "fotos/esc-044-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-044.",
+    "sha256": "8711cd10aade7bda9a7a204eaae38be51f364bf712c37461f09a9cabd66ea05b"
+  },
+  {
+    "asset": "archivo/esc-045-02.webp",
+    "archivo_id": "ARC-007161",
+    "original": "fotos/esc-045-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-045.",
+    "sha256": "0cfde2b011c769515972e6894388891c2c03ec84d89f3911519c0fe4f484995a"
+  },
+  {
+    "asset": "archivo/esc-047-01.webp",
+    "archivo_id": "ARC-014959",
+    "original": "fotos/esc-047-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-047.",
+    "sha256": "1d0d6bb670e4c983e080bd7da1e0455a349430b822dd1e1212f6487797036947"
+  },
+  {
+    "asset": "archivo/esc-047-02.webp",
+    "archivo_id": "ARC-014960",
+    "original": "fotos/esc-047-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-047.",
+    "sha256": "fae5ffcff95b274a04a08e60bef50a36393b9d05dd7f91d6add5fdee6f7605f5"
+  },
+  {
+    "asset": "archivo/esc-047-04.webp",
+    "archivo_id": "ARC-014963",
+    "original": "fotos/esc-047-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-047.",
+    "sha256": "c6f74b83e8ae46a3439ca97f65f3e617b3dc2f835537b10b5d22c352fcd25da8"
+  },
+  {
+    "asset": "archivo/esc-047-05.webp",
+    "archivo_id": "ARC-014965",
+    "original": "fotos/esc-047-arc5.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-047.",
+    "sha256": "442a24d609ae14e2e336cfeb9574866618c69e2395ced1cb1130d084a18cbb57"
+  },
+  {
+    "asset": "archivo/esc-047-07.webp",
+    "archivo_id": "ARC-014989",
+    "original": "fotos/esc-047-arc7.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-047.",
+    "sha256": "3d011a0541f553966185aac3c8da1a72f01f8afbd7b41e7244d18e9f90f5f6a9"
+  },
+  {
+    "asset": "archivo/esc-047-08.webp",
+    "archivo_id": "ARC-014991",
+    "original": "fotos/esc-047-arc8.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-047.",
+    "sha256": "b51ba8fc3b95af49151793381930a9f324c454e30bbf472fbaa35958c46685ef"
+  },
+  {
+    "asset": "archivo/esc-048-02.webp",
+    "archivo_id": "ARC-014970",
+    "original": "fotos/esc-048-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-048.",
+    "sha256": "07e9302e6deff6d06bd505acc776b4533660ebef063fd607c7c6956a2563847a"
+  },
+  {
+    "asset": "archivo/esc-049-02.webp",
+    "archivo_id": "ARC-014969",
+    "original": "fotos/esc-049-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-049.",
+    "sha256": "1914368bbf5482f8494d3736e3de8f919880f0f75c00742dc745ea419f768dfe"
+  },
+  {
+    "asset": "archivo/esc-049-03.webp",
+    "archivo_id": "ARC-014972",
+    "original": "fotos/esc-049-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-049.",
+    "sha256": "64ee6429c4f61e5b78066b120e8acba54b94c83a459d278fff04e167e8316863"
+  },
+  {
+    "asset": "archivo/esc-049-06.webp",
+    "archivo_id": "ARC-014995",
+    "original": "fotos/esc-049-arc6.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-049.",
+    "sha256": "e58de689b5ced16498967fc8b5cd47142f6082d42c411dff1ff2b17fd777adb0"
+  },
+  {
+    "asset": "archivo/esc-050-02.webp",
+    "archivo_id": "ARC-014979",
+    "original": "fotos/esc-050-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-050.",
+    "sha256": "6c758a9e5bfc29e892c3fe9069e3c9d259cfa19fe2b46642220aa8054c7f0c22"
+  },
+  {
+    "asset": "archivo/esc-050-03.webp",
+    "archivo_id": "ARC-014980",
+    "original": "fotos/esc-050-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-050.",
+    "sha256": "929f9f769874b4ce84b3f3901e411048a9e5856d4075a6733b5a1c744fdbe7d5"
+  },
+  {
+    "asset": "archivo/esc-050-05.webp",
+    "archivo_id": "ARC-014982",
+    "original": "fotos/esc-050-arc5.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-050.",
+    "sha256": "6c210ebbad395b2471a806b068d7b1eb91ca0b6ae3b2a3e82227ad90316c7b93"
+  },
+  {
+    "asset": "archivo/esc-050-08.webp",
+    "archivo_id": "ARC-014985",
+    "original": "fotos/esc-050-arc8.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-050.",
+    "sha256": "471c8daa66b9b5b8d0a0087beb1d7d0934bcb42cdcf467b793d9a27a970e575a"
+  },
+  {
+    "asset": "archivo/esc-050-10.webp",
+    "archivo_id": "ARC-014998",
+    "original": "fotos/esc-050-arc10.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-050.",
+    "sha256": "dbf4ac16b2ae5c33dbac9319d375e5aac7a99a8681a841d9491be892ddd86965"
+  },
+  {
+    "asset": "archivo/esc-051-01.webp",
+    "archivo_id": "ARC-015032",
+    "original": "fotos/esc-051-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-051.",
+    "sha256": "806285bea32c5c469b6bd238e41bed94d8531b7211cf903050bc73745ffc753b"
+  },
+  {
+    "asset": "archivo/esc-051-02.webp",
+    "archivo_id": "ARC-015033",
+    "original": "fotos/esc-051-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-051.",
+    "sha256": "6fe5b23a75c1147708b1dace037291d00229cc3c6c0c71d446a9dd95ce14bfb9"
+  },
+  {
+    "asset": "archivo/esc-052-02.webp",
+    "archivo_id": "ARC-015077",
+    "original": "fotos/esc-052-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-052.",
+    "sha256": "905ac5b2524d1d2b9f45307c14f96a52803d1bbc58eee10aba710d3189906af7"
+  },
+  {
+    "asset": "archivo/esc-053-01.webp",
+    "archivo_id": "ARC-008659",
+    "original": "fotos/esc-053-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-053.",
+    "sha256": "0f7b8a2fe8e90b45567b3436c6b9899e0693705d07769ecf3761b8a8ded7ebd5"
+  },
+  {
+    "asset": "archivo/esc-054-01.webp",
+    "archivo_id": "ARC-008704",
+    "original": "fotos/esc-054-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-054.",
+    "sha256": "13b3431afba42d8e5f0a644f6cc47fa66f356554eb432a170b0ed9f61e6a7d79"
+  },
+  {
+    "asset": "archivo/esc-054-02.webp",
+    "archivo_id": "ARC-008706",
+    "original": "fotos/esc-054-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-054.",
+    "sha256": "faecdb9cd45811e75ea8654c6163f979606f0ade14f0920795a5bdbc6cd10a2e"
+  },
+  {
+    "asset": "archivo/esc-054-03.webp",
+    "archivo_id": "ARC-008708",
+    "original": "fotos/esc-054-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-054.",
+    "sha256": "abdb5d2e3bc18701fa76b4484bcb3afd92639b1bf9c2e0cf88b39259c4600627"
+  },
+  {
+    "asset": "archivo/esc-054-04.webp",
+    "archivo_id": "ARC-008710",
+    "original": "fotos/esc-054-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-054.",
+    "sha256": "46630a14211cb46a72bb03dd5c49a366fe066f5d654a7c3ed42d20feefa2a51a"
+  },
+  {
+    "asset": "archivo/esc-054-06.webp",
+    "archivo_id": "ARC-008664",
+    "original": "fotos/esc-054-arc6.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-054.",
+    "sha256": "1a2347fafeab1b92123c2acbf4ca546e053dab43206699f8a218bde2efaed0c7"
+  },
+  {
+    "asset": "archivo/esc-055-01.webp",
+    "archivo_id": "ARC-009729",
+    "original": "fotos/esc-055-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-055.",
+    "sha256": "2ef938f26131f33052e4f4a5d88b7d7239404483e4c5cf9c2a04b06120c49abd"
+  },
+  {
+    "asset": "archivo/esc-055-02.webp",
+    "archivo_id": "ARC-009730",
+    "original": "fotos/esc-055-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-055.",
+    "sha256": "c73cf25a0e4916ca33ecd50a0c931d0a4f646fcdedd55871c1890f9a05a04830"
+  },
+  {
+    "asset": "archivo/esc-055-04.webp",
+    "archivo_id": "ARC-009734",
+    "original": "fotos/esc-055-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-055.",
+    "sha256": "278f6f22f363c6a78fc5ed24e34c644d3ffc35a1da11ade47ff3a0a92c9fd93b"
+  },
+  {
+    "asset": "archivo/esc-055-06.webp",
+    "archivo_id": "ARC-009713",
+    "original": "fotos/esc-055-arc6.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-055.",
+    "sha256": "4c1fed65a383186edee602420d7e5f6bea04ceba48c123119b5c427d338d3ccb"
+  },
+  {
+    "asset": "archivo/esc-055-07.webp",
+    "archivo_id": "ARC-009725",
+    "original": "fotos/esc-055-arc7.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de ESC-055.",
+    "sha256": "1d2f42f6f640646c199122ca93d28f865cbbcfa9f478c31dfe1671c42c9c2400"
+  },
+  {
+    "asset": "archivo/mov-001-01.webp",
+    "archivo_id": "ARC-014590",
+    "original": "fotos/mov-001-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-001.",
+    "sha256": "df0ac7454612e879618bb629cbbafa5d8498ffdaa7bb9204efc3a6d79f87176d"
+  },
+  {
+    "asset": "archivo/mov-001-02.webp",
+    "archivo_id": "ARC-014596",
+    "original": "fotos/mov-001-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-001.",
+    "sha256": "c9546c6daa6f88a13b944debfdb5dd6708c091a216813e2c5742794063b914bb"
+  },
+  {
+    "asset": "archivo/mov-001-03.webp",
+    "archivo_id": "ARC-014600",
+    "original": "fotos/mov-001-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-001.",
+    "sha256": "1c18bd757e134afbd77aff62f098bd114eddd382830513aa120d8ad535d1d07d"
+  },
+  {
+    "asset": "archivo/mov-002-01.webp",
+    "archivo_id": "ARC-014605",
+    "original": "fotos/mov-002-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-002.",
+    "sha256": "def1980766df04904ab103cfd439507c24663bd68c5257214a36d99f5d024033"
+  },
+  {
+    "asset": "archivo/mov-002-02.webp",
+    "archivo_id": "ARC-014608",
+    "original": "fotos/mov-002-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-002.",
+    "sha256": "b0019d5c445208abc1345bf2d9b222ba6a85e43d1d5d1a611c9a3a93223b42e7"
+  },
+  {
+    "asset": "archivo/mov-002-03.webp",
+    "archivo_id": "ARC-014613",
+    "original": "fotos/mov-002-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-002.",
+    "sha256": "2246448f2d9dcb7dfb6f09c6f865c7e5a0936c75e356c98a93b9e5f29ba4d8ce"
+  },
+  {
+    "asset": "archivo/mov-003-01.webp",
+    "archivo_id": "ARC-014616",
+    "original": "fotos/mov-003-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-003.",
+    "sha256": "924873afb5ec1eacd9eb51e427922bdb71dd3150059b3d2f1ba8737fbbbd11ce"
+  },
+  {
+    "asset": "archivo/mov-003-02.webp",
+    "archivo_id": "ARC-014619",
+    "original": "fotos/mov-003-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-003.",
+    "sha256": "d5c37cae7cbd2025538d66d44f401ffd6a9afb8c8e4d510225578c2c501d848d"
+  },
+  {
+    "asset": "archivo/mov-003-03.webp",
+    "archivo_id": "ARC-014622",
+    "original": "fotos/mov-003-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-003.",
+    "sha256": "c6fa1993683d575e78d88cf3b5f197bdb436d55641506e8ec5c81c08d315b68a"
+  },
+  {
+    "asset": "archivo/mov-004-01.webp",
+    "archivo_id": "ARC-014625",
+    "original": "fotos/mov-004-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-004.",
+    "sha256": "0af99d5874b1d47f7229a24834f49876faf75672035fc704cb84b206d7a1f20b"
+  },
+  {
+    "asset": "archivo/mov-004-02.webp",
+    "archivo_id": "ARC-014629",
+    "original": "fotos/mov-004-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-004.",
+    "sha256": "254f4c4d4f27eed9e7a5337ca1bc12b01c5c3cbf37850ba5ed97178934a75b29"
+  },
+  {
+    "asset": "archivo/mov-004-03.webp",
+    "archivo_id": "ARC-014633",
+    "original": "fotos/mov-004-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-004.",
+    "sha256": "d4d8d53e8e293e416cb81d1adc0ee73df384440a88b6360cedcfe7473894a833"
+  },
+  {
+    "asset": "archivo/mov-005-01.webp",
+    "archivo_id": "ARC-014646",
+    "original": "fotos/mov-005-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-005.",
+    "sha256": "9a799b895e0c25a9e78834246955a0046677d9b580fece488312a83de2609a7e"
+  },
+  {
+    "asset": "archivo/mov-005-02.webp",
+    "archivo_id": "ARC-014639",
+    "original": "fotos/mov-005-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-005.",
+    "sha256": "63d6d7d74bf1a610350fe238ebf5e1728a15f6702e3e0ea43ee931474dd43d63"
+  },
+  {
+    "asset": "archivo/mov-005-03.webp",
+    "archivo_id": "ARC-014650",
+    "original": "fotos/mov-005-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-005.",
+    "sha256": "f43da13ca6da11160adf5eb2f0adc7d4e1ef7e8d802c7b725fcb27a098c13437"
+  },
+  {
+    "asset": "archivo/mov-005-04.webp",
+    "archivo_id": "ARC-014656",
+    "original": "fotos/mov-005-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-005.",
+    "sha256": "2d8598fb5c83c32d673fc47f3d1a46e5b1c9a52ef07a845c32952d0424921cf4"
+  },
+  {
+    "asset": "archivo/mov-006-01.webp",
+    "archivo_id": "ARC-014666",
+    "original": "fotos/mov-006-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-006.",
+    "sha256": "35373f098b0e9421cb98fd4e9d4097eb9f9b041c3634402f9b9dd55864625da2"
+  },
+  {
+    "asset": "archivo/mov-007-01.webp",
+    "archivo_id": "ARC-014680",
+    "original": "fotos/mov-007-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-007.",
+    "sha256": "00fd67f92b67ff4152e19f58aaf51069899440efcfd83e0cf014444574a5495e"
+  },
+  {
+    "asset": "archivo/mov-007-02.webp",
+    "archivo_id": "ARC-014685",
+    "original": "fotos/mov-007-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-007.",
+    "sha256": "313730d71a3cf7a20370935cc5ef34b73a9f0c28bef334ca6062d5c67a4eda39"
+  },
+  {
+    "asset": "archivo/mov-008-01.webp",
+    "archivo_id": "ARC-014696",
+    "original": "fotos/mov-008-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-008.",
+    "sha256": "c24229139fdc6af71aed8decb1115c5b0dbf2f36da8416d69845023c122ab455"
+  },
+  {
+    "asset": "archivo/mov-008-02.webp",
+    "archivo_id": "ARC-014701",
+    "original": "fotos/mov-008-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-008.",
+    "sha256": "3514dacd2c6aa60334311b569daa09ba1afcd6f86d2c0604213f67a1fb710aa6"
+  },
+  {
+    "asset": "archivo/mov-008-03.webp",
+    "archivo_id": "ARC-014707",
+    "original": "fotos/mov-008-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-008.",
+    "sha256": "1208d51596ddbcb7f406b6c07533b143ce20eeda476cd1554dae41b264184f2c"
+  },
+  {
+    "asset": "archivo/mov-008-04.webp",
+    "archivo_id": "ARC-014712",
+    "original": "fotos/mov-008-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-008.",
+    "sha256": "f2a2be51dae558723153c2509914ef2210aee8687b77a24d892fe520de5e1dbb"
+  },
+  {
+    "asset": "archivo/mov-009-01.webp",
+    "archivo_id": "ARC-014715",
+    "original": "fotos/mov-009-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-009.",
+    "sha256": "c1f70fbefe1d8eb887ae3cab9c72d5c629ff0cee6ec26d32c4d4326df19ed195"
+  },
+  {
+    "asset": "archivo/mov-009-02.webp",
+    "archivo_id": "ARC-014718",
+    "original": "fotos/mov-009-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-009.",
+    "sha256": "c305ef58b6e7444c123229a50f55d7808306037434c1c912d6a0e2598d2eedaf"
+  },
+  {
+    "asset": "archivo/mov-010-01.webp",
+    "archivo_id": "ARC-014722",
+    "original": "fotos/mov-010-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-010.",
+    "sha256": "ad43b301b78ff41433f19c6258d53410f2eb046b888f091b0f3fc0c091a6b847"
+  },
+  {
+    "asset": "archivo/mov-010-02.webp",
+    "archivo_id": "ARC-014725",
+    "original": "fotos/mov-010-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-010.",
+    "sha256": "0f8f5e4cd23992fb3535da4b74d48c73aa0c278f95ed171c33e63d412d631498"
+  },
+  {
+    "asset": "archivo/mov-011-01.webp",
+    "archivo_id": "ARC-014728",
+    "original": "fotos/mov-011-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-011.",
+    "sha256": "0841f5776ab3366916abafad3c4f35fbd9f7781ac13a4e088458fc07bc1203be"
+  },
+  {
+    "asset": "archivo/mov-011-02.webp",
+    "archivo_id": "ARC-014734",
+    "original": "fotos/mov-011-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-011.",
+    "sha256": "f186dff42378fd364c29d1be1d9e8b79660ac945c2888ad3cbbdba6f9f0c3b34"
+  },
+  {
+    "asset": "archivo/mov-011-03.webp",
+    "archivo_id": "ARC-014740",
+    "original": "fotos/mov-011-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-011.",
+    "sha256": "9cb877f4a4ac706df1c3c426b8c33d0084e4e631fc872ce5108e3c10df672cb2"
+  },
+  {
+    "asset": "archivo/mov-011-04.webp",
+    "archivo_id": "ARC-014746",
+    "original": "fotos/mov-011-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-011.",
+    "sha256": "8b31029ae610eec0462531f4ecda7aa023a744fc82a5d0247ed4d6a813116614"
+  },
+  {
+    "asset": "archivo/mov-012-01.webp",
+    "archivo_id": "ARC-014750",
+    "original": "fotos/mov-012-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-012.",
+    "sha256": "8c775ef9f4b3b73dc0f1ec8eabae37d174b5093e1b858a2dd80342844dd8001b"
+  },
+  {
+    "asset": "archivo/mov-012-02.webp",
+    "archivo_id": "ARC-014755",
+    "original": "fotos/mov-012-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-012.",
+    "sha256": "56cc68d9474add3a445395016da66baf4e4fe92c1d370be084872420d74ba9d8"
+  },
+  {
+    "asset": "archivo/mov-012-03.webp",
+    "archivo_id": "ARC-014761",
+    "original": "fotos/mov-012-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-012.",
+    "sha256": "41001f5a1ce384ec9b7f79624b48b4618fcdbfa529b7392e2516d4004aaef84e"
+  },
+  {
+    "asset": "archivo/mov-013-01.webp",
+    "archivo_id": "ARC-014765",
+    "original": "fotos/mov-013-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-013.",
+    "sha256": "62e4f1f66bd73800260374d8b9923916b8187d69f149c0876512cd398f3d3fdd"
+  },
+  {
+    "asset": "archivo/mov-013-02.webp",
+    "archivo_id": "ARC-014768",
+    "original": "fotos/mov-013-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-013.",
+    "sha256": "8f95ebd831e0e892a265fdb8b8d633d562a7dd7cec02e97d140173372c06f1d2"
+  },
+  {
+    "asset": "archivo/mov-013-03.webp",
+    "archivo_id": "ARC-014771",
+    "original": "fotos/mov-013-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-013.",
+    "sha256": "6ad66b132331d9ac4cfeef5bf912df03cc1c1ed4a920b202c1fa1d371123af03"
+  },
+  {
+    "asset": "archivo/mov-014-01.webp",
+    "archivo_id": "ARC-014774",
+    "original": "fotos/mov-014-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-014.",
+    "sha256": "1e59a778671a4b9bd5302e12b466acbb8e98ededc4154c9f263771b2e0bde322"
+  },
+  {
+    "asset": "archivo/mov-015-03.webp",
+    "archivo_id": "ARC-014831",
+    "original": "fotos/mov-015-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-015.",
+    "sha256": "a8e1ecf9ef3e120c5cfa03e099f77ac376d709bdc5c31b8d45b896d12ab17891"
+  },
+  {
+    "asset": "archivo/mov-015-04.webp",
+    "archivo_id": "ARC-014837",
+    "original": "fotos/mov-015-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-015.",
+    "sha256": "88761481485729c81cb8252f3f344cd09b0a0476f21f39460f0c27493847e7d3"
+  },
+  {
+    "asset": "archivo/mov-016-01.webp",
+    "archivo_id": "ARC-014847",
+    "original": "fotos/mov-016-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-016.",
+    "sha256": "72107079486e762019f44289d46286e0afb82fcd1ba1c160382e13b507978e3b"
+  },
+  {
+    "asset": "archivo/mov-016-06.webp",
+    "archivo_id": "ARC-014932",
+    "original": "fotos/mov-016-arc6.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-016.",
+    "sha256": "dea723d268beac338caa21dfc898106e1348a0aecbb2f8f324e2ca40ec3d40a0"
+  },
+  {
+    "asset": "archivo/mov-016-07.webp",
+    "archivo_id": "ARC-014950",
+    "original": "fotos/mov-016-arc7.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-016.",
+    "sha256": "cfb038ad4f37a11db52559693de990b387229818abba8846c8be16e2cf34d112"
+  },
+  {
+    "asset": "archivo/mov-017-01.webp",
+    "archivo_id": "ARC-014851",
+    "original": "fotos/mov-017-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-017.",
+    "sha256": "8e3f826b8e790a8ebdf4f9b1ba35e2b89bac4b1764eca20ca58afd33f1f1b8df"
+  },
+  {
+    "asset": "archivo/mov-018-01.webp",
+    "archivo_id": "ARC-014880",
+    "original": "fotos/mov-018-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-018.",
+    "sha256": "c2e3d2da1062d207123ad7054b55e40ecf61b83bc82a1fe673c87e292708f393"
+  },
+  {
+    "asset": "archivo/mov-018-05.webp",
+    "archivo_id": "ARC-014935",
+    "original": "fotos/mov-018-arc5.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-018.",
+    "sha256": "b8d74258a8880c0d532d0f882ca60a1f472fc56317ad0d0feaeb78636da7991e"
+  },
+  {
+    "asset": "archivo/mov-018-07.webp",
+    "archivo_id": "ARC-014937",
+    "original": "fotos/mov-018-arc7.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-018.",
+    "sha256": "d1cfaa9b9276100a7b4798513f79373bad36e1cb554d366c78dd47267ffc0959"
+  },
+  {
+    "asset": "archivo/mov-018-09.webp",
+    "archivo_id": "ARC-014939",
+    "original": "fotos/mov-018-arc9.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-018.",
+    "sha256": "ca7a44eb4f9d3f46b38e7f1a679c865b419e5a15ac12c11ba9b4a0033c45c276"
+  },
+  {
+    "asset": "archivo/mov-019-03.webp",
+    "archivo_id": "ARC-014909",
+    "original": "fotos/mov-019-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-019.",
+    "sha256": "f760c51d883ded92ae736633794475dbb2988185d72ee8df5d78f7d24b36c46a"
+  },
+  {
+    "asset": "archivo/mov-019-04.webp",
+    "archivo_id": "ARC-014926",
+    "original": "fotos/mov-019-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-019.",
+    "sha256": "8c224440c5b5fbc8c525c22eb90e8fd933563bfb379dd7f11318a1380df1465e"
+  },
+  {
+    "asset": "archivo/mov-019-05.webp",
+    "archivo_id": "ARC-014927",
+    "original": "fotos/mov-019-arc5.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-019.",
+    "sha256": "61bc14f07892d3e60c64afbc49a7b373994268455e976657eff66135227079d0"
+  },
+  {
+    "asset": "archivo/mov-020-01.webp",
+    "archivo_id": "ARC-008941",
+    "original": "fotos/mov-020-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-020.",
+    "sha256": "a252cf8502f5644af855f8bd72d2129b17ab102eceb8e59c5432a0bafb178984"
+  },
+  {
+    "asset": "archivo/mov-020-03.webp",
+    "archivo_id": "ARC-008949",
+    "original": "fotos/mov-020-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-020.",
+    "sha256": "fb385636411408bfb25bf61119e3ebe9a25c92be3d8d1f1edbaf3e9968507f1c"
+  },
+  {
+    "asset": "archivo/mov-021-01.webp",
+    "archivo_id": "ARC-008954",
+    "original": "../ENRIC-SEGARRA-PORTFOLIO-ESCULTURA/dist/assets/gallery-008954-cool-neutral-v2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-021.",
+    "sha256": "1876dc72cd2428aa813a4929bf9c2a7c9009aa7200c5166a83fa5cc2da4a0a2b"
+  },
+  {
+    "asset": "archivo/mov-022-01.webp",
+    "archivo_id": "ARC-014955",
+    "original": "fotos/mov-022-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-022.",
+    "sha256": "fdf56eeb72d1584b3d379cee4023b52ee48f41d5423492d52bea835bd7c2ab3b"
+  },
+  {
+    "asset": "archivo/mov-022-03.webp",
+    "archivo_id": "ARC-014957",
+    "original": "fotos/mov-022-arc3.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-022.",
+    "sha256": "f79b1f2518aafdcb5dd888369eedb48ffb044483cde3dda2f494b4ad2a094f54"
+  },
+  {
+    "asset": "archivo/mov-022-04.webp",
+    "archivo_id": "ARC-014958",
+    "original": "fotos/mov-022-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-022.",
+    "sha256": "d8f3d582773e33098d88f98322905370b64a66f82e860be96860f820a64049c1"
+  },
+  {
+    "asset": "archivo/mov-023-01.webp",
+    "archivo_id": "ARC-014976",
+    "original": "fotos/mov-023-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-023.",
+    "sha256": "3af158466ece2f958219d15d5648fa439462c6ff245eb05e3e4a880113f525c5"
+  },
+  {
+    "asset": "archivo/mov-024-01.webp",
+    "archivo_id": "ARC-015000",
+    "original": "fotos/mov-024-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-024.",
+    "sha256": "3451090621951a88e11c30b90c4093c0db5a7e3ff428e31bf1ed2e7c89c6a812"
+  },
+  {
+    "asset": "archivo/mov-024-02.webp",
+    "archivo_id": "ARC-015000",
+    "original": "fotos/mov-024-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-024.",
+    "sha256": "c9f224aaa04d133da1bb19c498fbdda23b80b849fb729f66d5ccfced11c2054a"
+  },
+  {
+    "asset": "archivo/mov-025-01.webp",
+    "archivo_id": "ARC-015002",
+    "original": "fotos/mov-025-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-025.",
+    "sha256": "d7e53fc5f44765a57692e9e8982f3d2b4ee93fc027c72da3ccb7b0f265d15470"
+  },
+  {
+    "asset": "archivo/mov-026-01.webp",
+    "archivo_id": "ARC-015006",
+    "original": "fotos/mov-026-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-026.",
+    "sha256": "882e9d46d7fbe3feb1bc30039b1e6fd5a413b4be13a51255be6e63a44573066d"
+  },
+  {
+    "asset": "archivo/mov-026-02.webp",
+    "archivo_id": "ARC-015006",
+    "original": "fotos/mov-026-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-026.",
+    "sha256": "2760fbfdd4edac7cb1aaa0252ac69d0e38a65d3b2fccb90da72e6a32d1b205ef"
+  },
+  {
+    "asset": "archivo/mov-027-01.webp",
+    "archivo_id": "ARC-015011",
+    "original": "fotos/mov-027-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-027.",
+    "sha256": "b0930c0a99a4978ad33ce8c16e611b7d21069a616352dc96451bd0ebd90085f4"
+  },
+  {
+    "asset": "archivo/mov-027-04.webp",
+    "archivo_id": "ARC-015014",
+    "original": "fotos/mov-027-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-027.",
+    "sha256": "742bbe86c33a25f06774b5a6d4129e7325fa9a88034f2097d6ed7dab8218a44c"
+  },
+  {
+    "asset": "archivo/mov-027-07.webp",
+    "archivo_id": "ARC-015017",
+    "original": "fotos/mov-027-arc7.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-027.",
+    "sha256": "851c5b084b35dc77a9698661d0aa26f531aa450dc074995e07980cb8a7f069f9"
+  },
+  {
+    "asset": "archivo/mov-027-10.webp",
+    "archivo_id": "ARC-015020",
+    "original": "fotos/mov-027-arc10.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-027.",
+    "sha256": "f19f6ed7d6e1f4f40384ba71ca257519c5c8233248a430328f5da29115155c11"
+  },
+  {
+    "asset": "archivo/mov-028-01.webp",
+    "archivo_id": "ARC-015021",
+    "original": "fotos/mov-028-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-028.",
+    "sha256": "20d8a11a7977bb104aa547f540ffcbfbab2791b669733532b1a30279e1305286"
+  },
+  {
+    "asset": "archivo/mov-028-02.webp",
+    "archivo_id": "ARC-015022",
+    "original": "fotos/mov-028-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-028.",
+    "sha256": "2e97d5403e41b0a52059f19a32ead1fdbc75f9019b8b5ed0b8a33b2c9e583964"
+  },
+  {
+    "asset": "archivo/mov-028-06.webp",
+    "archivo_id": "ARC-015027",
+    "original": "fotos/mov-028-arc6.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-028.",
+    "sha256": "535a0584be66604b88246487ed085d5ca93dd133a10a0c1ba5e5a0351cd370ba"
+  },
+  {
+    "asset": "archivo/mov-029-01.webp",
+    "archivo_id": "ARC-015045",
+    "original": "fotos/mov-029-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-029.",
+    "sha256": "2090d8ec52b307f2866308d33cb0e5835818896fc4b09621959307d269b74b9c"
+  },
+  {
+    "asset": "archivo/mov-030-01.webp",
+    "archivo_id": "ARC-015051",
+    "original": "fotos/mov-030-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-030.",
+    "sha256": "3a5a40faf41b99e587e2d6c3693b9e116e9f845a38991440d9cf3aea460c97f8"
+  },
+  {
+    "asset": "archivo/mov-030-02.webp",
+    "archivo_id": "ARC-015052",
+    "original": "fotos/mov-030-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-030.",
+    "sha256": "5a828d91457221bdc4acc24b939710d468ff7e4ae7e01c2f0fff8136a66478c6"
+  },
+  {
+    "asset": "archivo/mov-031-01.webp",
+    "archivo_id": "ARC-015058",
+    "original": "fotos/mov-031-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-031.",
+    "sha256": "e8a8065fbc08fb75f0fd7c975ab5af283cfa4c16546ccbdd49529c4ee24035fa"
+  },
+  {
+    "asset": "archivo/mov-031-02.webp",
+    "archivo_id": "ARC-015059",
+    "original": "fotos/mov-031-arc2.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-031.",
+    "sha256": "d906a30d36cddb80d2cd040533c808a8bcd02ac10d1d14770d7d02f2f1de7f03"
+  },
+  {
+    "asset": "archivo/mov-032-01.webp",
+    "archivo_id": "ARC-015062",
+    "original": "fotos/mov-032-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-032.",
+    "sha256": "8af36074449f5e55c423aac2f72a07ebf8dc1b4018276832974eec5bdc2780d1"
+  },
+  {
+    "asset": "archivo/mov-032-04.webp",
+    "archivo_id": "ARC-015065",
+    "original": "fotos/mov-032-arc4.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-032.",
+    "sha256": "0b25c67ccda9e476a2afc4659396694d6bdbbd89fade65d5937c72c5d45765d3"
+  },
+  {
+    "asset": "archivo/mov-033-01.webp",
+    "archivo_id": "ARC-015067",
+    "original": "fotos/mov-033-arc1.webp",
+    "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-033.",
+    "sha256": "a8da15223faa4ac3e327e72fce22bab681e575eb49a1e7ae5aa5b1d0b315c64f"
   }
 ]

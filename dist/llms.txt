@@ -20,4 +20,4 @@
 - [Arte Infantil y Educación Artística](https://enricsegarraigaribo.com/arte-infantil.html): Proyecto pedagógico, talleres, formación docente y lecturas documentadas.
 - [Exposiciones](https://enricsegarraigaribo.com/exposiciones.html): Exposiciones individuales, muestras colectivas, salas virtuales 3D vinculadas y archivo de la Sala d’Exposicions de les Belles Arts de Valencia («Evolución 1984–2004»).
 - [Biografía, Trayectoria y Contacto](https://enricsegarraigaribo.com/biografia-enric-segarra.html): Recorrido biográfico en 6 etapas y contacto directo.
-- [Museo y Espacios en Movimiento 3D](https://enricsegarraigaribo.com/galeria-3d/): Siete espacios virtuales 3D navegables en WebGL.
+- [Museo y Espacios en Movimiento 3D](https://enricsegarraigaribo.com/entradas/ligera/Visita.html): Siete espacios virtuales 3D navegables en WebGL.

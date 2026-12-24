@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Obras en detalle · Enric Segarra i Garibo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="motor/luz-visor.css">
+<style>
+*{box-sizing:border-box}
+:root{color:#282a26;background:#f8f7f3;font:15px/1.45 "Segoe UI",sans-serif;--linea:#cecfc7;--suave:#575d51;--rojo:#934527}
+body,h1,p,figure{margin:0}
+body{max-width:1850px;margin:auto;padding:0 clamp(16px,3.8vw,72px) 25px}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+button,select{font:inherit;color:inherit;background:transparent;cursor:pointer;border:1px solid var(--linea);border-radius:4px;min-height:42px}
+button{min-width:42px;padding:0 12px}
+button:hover,select:hover{background:#e8e7df;border-color:#9b9d93}
+button:disabled{opacity:.5;pointer-events:none}
+:focus-visible{outline:3px solid #aa502d;outline-offset:3px}
+[hidden]{display:none!important}
+header,.fila,.controles,footer,figcaption,.grupo{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:68px;border-bottom:1px solid var(--linea)}
+.firma{font:clamp(19px,1.8vw,29px) Georgia,serif;text-decoration:none}
+header a:last-child,footer{font-size:14px}
+.fila{margin:24px 0;gap:22px}
+.sello{font-size:12px;font-weight:650;letter-spacing:.13em;text-transform:uppercase;color:var(--rojo)}
+h1{font:normal clamp(27px,2.4vw,43px)/1.13 Georgia,serif;letter-spacing:-.025em;margin-top:6px;text-wrap:balance}
+nav{display:flex;gap:6px;align-items:center}
+select{max-width:clamp(198px,21vw,360px);padding:0 8px;text-overflow:ellipsis}
+nav button,.signo{font-size:22px;line-height:1}
+.vistas{display:grid;grid-template-columns:1fr 1.18fr;gap:clamp(10px,1.55vw,28px)}
+figure{min-width:0}
+.panel{height:clamp(345px,calc(100svh - 383px),1030px);position:relative;background:#efece6;overflow:hidden}
+#archivo{padding:0;width:100%;border:none;border-radius:0;display:block;cursor:zoom-in}
+#archivo:hover{background:#efece6}
+img{display:block;width:100%;height:100%;object-fit:contain}
+.estudio{background:radial-gradient(ellipse at 42% 41%,#f6f4eb,#d6d3c7)}
+.estudio.oscuro{background:radial-gradient(ellipse at 42% 44%,#41484b,#1e2326);color:#fff}
+#modelo{position:absolute;inset:0}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#msg{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;text-align:center;padding:32px}
+figcaption{padding:12px 0;min-height:68px;border-bottom:1px solid var(--linea)}
+.grupo{gap:5px}
+figcaption strong{font-weight:550;font-size:15px}
+#cuenta,footer{color:var(--suave)}
+#cuenta{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.luz-obra{grid-template-columns:auto 1fr 1fr;border-bottom:1px solid var(--linea);padding:10px 0}
+footer{padding-top:14px;flex-wrap:wrap}
+footer a{white-space:nowrap}
+dialog{padding:0;max-width:98vw;max-height:97svh;background:#1a1b18;color:#fff;border:0}
+dialog::backdrop{background:#111c}
+dialog img{width:93vw;height:calc(94svh - 58px)}
+dialog form{display:flex;justify-content:end;padding:8px}
+dialog button:hover{background:#363732}
+@media(max-width:1030px){
+ .luz-obra{grid-template-columns:1fr 1fr}
+ .luz-modos{grid-column:1/-1}
+ .luz-modos [role=group]{max-width:84%}
+}
+@media(max-width:850px){
+ .fila{flex-wrap:wrap;gap:14px;margin:17px 0}
+ .vistas{grid-template-columns:1fr 1fr}
+ #selector{max-width:min(66vw,430px)}
+ .panel{height:clamp(290px,calc(100svh - 472px),720px)}
+ figcaption{flex-wrap:wrap}
+ footer{font-size:13px}
+}
+@media(max-width:650px){
+ body{padding:0 15px 20px}
+ header{height:55px}
+ header a:last-child{font-size:13px}
+ h1{font-size:25px}
+ nav{width:100%}
+ #selector{flex:1;min-width:0;max-width:none}
+ .vistas{grid-template-columns:1fr;gap:16px}
+ .panel{height:clamp(245px,39svh,465px)}
+ #archivo{height:clamp(178px,28svh,374px)}
+ figcaption{padding:7px 0;min-height:54px}
+ figcaption strong,button,select{font-size:14px}
+ figcaption button{min-width:39px;padding:0 8px}
+ .sello{font-size:11px}
+ .luz-obra{grid-template-columns:1fr;gap:0}
+ .luz-obra .luz-modos{gap:6px;margin-bottom:4px}
+ .luz-modos [role=group]{max-width:none}
+ .luz-obra button{padding:0 6px;font-size:13px}
+}
+</style>
+<script src="motor/datos.js"></script>
+<script src="motor/acabados.js"></script>
+<script src="motor/escultura.js"></script>
+<script defer src="motor/descargas.js"></script>
+</head>
+<body>
+<header><a class="firma" href="index.html">Enric Segarra i Garibo</a><a href="Abrir.html#obras">Ver catálogo</a></header>
+<main>
+ <div class="fila">
+  <div aria-live="polite"><p class="sello" id="ref"></p><h1 id="titulo">Obras en detalle</h1></div>
+  <nav aria-label="Cambiar obra">
+   <button id="anterior" aria-label="Obra anterior">←</button>
+   <select id="selector" aria-label="Elegir una obra"></select>
+   <button id="siguiente" aria-label="Obra siguiente">→</button>
+  </nav>
+ </div>
+ <div class="vistas">
+  <figure>
+   <button id="archivo" class="panel" aria-label="Ampliar la fotografía de archivo"><img id="foto" alt=""></button>
+   <figcaption><strong>Fotografía de archivo</strong><div class="grupo" id="fotos">
+    <button id="atras" class="signo" aria-label="Foto anterior">‹</button>
+    <span id="cuenta" aria-live="polite"></span>
+    <button id="adelante" class="signo" aria-label="Foto siguiente">›</button>
+   </div></figcaption>
+  </figure>
+  <figure>
+   <div class="panel estudio"><div id="modelo"></div><div id="msg" role="status"></div></div>
+   <figcaption><strong>Modelo 3D</strong><div class="grupo" id="zoom">
+    <button class="signo" id="menos" aria-label="Alejar">−</button>
+    <button class="signo" id="mas" aria-label="Acercar">+</button>
+    <button id="centrar">Centrar</button>
+   </div></figcaption>
+  </figure>
+ </div>
+ <div class="luz-obra" role="group" aria-label="Iluminación del modelo" hidden></div>
+ <footer>
+  <p>Toca la foto para ampliarla. Arrastra el modelo para girarlo y usa dos dedos o los botones para acercarte.</p>
+  <div class="controles"><a id="ficha">Ver ficha</a><a id="bajar" download>Descargar 3D ↓</a></div>
+ </footer>
+</main>
+<dialog id="visor" aria-label="Fotografía de archivo ampliada"><form method="dialog"><button>Cerrar ×</button></form><img id="grande" alt=""></dialog>
+<script>
+'use strict'
+const el=id=>document.getElementById(id)
+const obras=window.museo.obras,ids=Object.keys(obras).sort()
+let obra,numero=0,turno=0
+for(const [grupo,prefijo] of [['Esculturas','esc-'],['Móviles','mov-']]){
+  const opciones=document.createElement('optgroup')
+  opciones.label=grupo
+  for(const id of ids.filter(i=>i.startsWith(prefijo)))opciones.append(new Option(id.toUpperCase()+' · '+obras[id].titulo,id))
+  el('selector').append(opciones)
+}
+function foto(i,inicial=false){
+  const n=obra.fotos.length
+  numero=(n+i)%n
+  el('foto').alt=obra.titulo+' · Fotografía '+(numero+1)
+  el('foto').src=obra.fotos[numero]
+  obra.direccionFoto=obra.camaras.find(c=>c.src===obra.fotos[numero])?.R[2]
+  if(!inicial&&obra.direccionFoto)escultura.reset()
+  el('cuenta').textContent=(numero+1)+' / '+n
+  el('fotos').hidden=n<=1
+}
+async function abrir(){
+  const actual=++turno,clave=location.hash.slice(1)
+  const id=ids.includes(clave)?clave:'mov-029'
+  obra={...obras[id]}
+  el('selector').value=id
+  el('titulo').textContent=obra.titulo
+  el('ref').textContent=(id.startsWith('mov')?'Móviles':'Escultura')+' · '+id.toUpperCase()
+  el('ficha').href='Abrir.html#obra/'+id
+  el('bajar').href='obras/'+id+'.glb'
+  document.title=obra.titulo+' · Enric Segarra i Garibo'
+  // En algunas intervenciones la primera foto del archivo muestra el reverso.
+  const frente={'esc-031':2,'esc-050':10,'esc-051':1,'mov-016':7,'mov-028':2}
+  const primera=obra.fotos.findIndex(f=>f.endsWith('-'+String(frente[id]).padStart(2,'0')+'.webp'))
+  foto(Math.max(0,primera),true)
+  const mensaje=el('msg'),modelo=el('modelo')
+  modelo.parentElement.classList.toggle('oscuro',['mov-002','mov-003','mov-004','mov-005','mov-006','mov-012','mov-014','mov-015','mov-020'].includes(id))
+  mensaje.textContent='Cargando modelo…'
+  const luces=document.querySelector('.luz-obra')
+  luces.hidden=true
+  const botones=el('zoom').querySelectorAll('button')
+  botones.forEach(b=>b.disabled=true)
+  try{
+    await window.escultura.show(modelo,obra)
+    if(actual!==turno)return
+    escultura.panelLuz(luces)
+    mensaje.textContent=''
+    botones.forEach(b=>b.disabled=false)
+  }catch(e){
+    if(actual!==turno)return
+    mensaje.textContent='No se pudo abrir la vista 3D. Puedes descargar el modelo o ver las imágenes en su ficha.'
+    console.error(e)
+  }
+}
+function pasar(delta){location.hash=ids[(ids.indexOf(obra.id)+delta+ids.length)%ids.length]}
+el('selector').onchange=e=>{location.hash=e.target.value}
+el('anterior').onclick=()=>pasar(-1)
+el('siguiente').onclick=()=>pasar(1)
+el('atras').onclick=()=>foto(numero-1)
+el('adelante').onclick=()=>foto(numero+1)
+el('mas').onclick=()=>escultura.zoom(1.3)
+el('menos').onclick=()=>escultura.zoom(1/1.3)
+el('centrar').onclick=()=>escultura.reset()
+el('archivo').onclick=()=>{
+  el('grande').src=el('foto').src
+  el('grande').alt=el('foto').alt
+  el('visor').showModal()
+}
+el('grande').onclick=()=>el('visor').close()
+window.addEventListener('hashchange',abrir)
+abrir()
+</script>
+</body>
+</html>

@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="es">
+<head>
+<base href="../../">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef"><meta name="description" content="Siete salas virtuales 3D de Enric Segarra i Garibo: Galería Blanca, Jardín de las Salamandras, Sala de Pintura, Sala de Dibujo, Formas orgánicas, Planos curvos y Móviles 3D.">
+<title>Enric Segarra i Garibo · Salas 3D</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%23242a23'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='38' font-family='Georgia' fill='%23eeeade'%3Ee%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="recorrido/visita.css">
+<link rel="stylesheet" href="entradas/visor.css">
+<style>
+@media(pointer:coarse){
+ body.entered:not(.accompanied) #movement{right:max(14px,env(safe-area-inset-right,0px));left:auto;bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+ #joystick-knob{background:#465441}
+ body.entered #walk-hint{bottom:calc(165px + env(safe-area-inset-bottom,0px));max-width:92vw;font-size:12px}
+}
+@media(pointer:coarse) and (max-height:490px){
+ body.entered:not(.accompanied) #movement{bottom:calc(11px + env(safe-area-inset-bottom,0px))}
+ body.entered #walk-hint{display:none}
+}
+</style><script defer src="motor/descargas.js"></script>
+</head>
+<body>
+<section class="alternativa" id="fallback" hidden aria-labelledby="alternativa-titulo">
+ <div class="itinerario">
+  <div class="cubierta-alternativa" role="img" aria-label="Móviles de colores bajo los olivos del jardín"></div>
+  <div class="visitas">
+   <p class="firma">Enric Segarra i Garibo</p>
+   <h1 id="alternativa-titulo">La visita en imágenes</h1>
+   <p>La vista 3D no está disponible en este momento. Puedes recargar la página o explorar la exposición en fotografías y vídeo.</p>
+   <nav aria-label="Visitas en imágenes">
+    <a class="portada-album" href="Jardin.html">Álbum del jardín y de la fauna <span aria-hidden="true">→</span></a>
+    <a href="Abrir.html#obras">Esculturas y móviles <span>68 obras</span></a>
+    <a href="Jardin.mp4">Paseo por el jardín <span>Vídeo · 1:06</span></a>
+    <a href="salas/panoramas/Ventanas.mp4">Desde los ventanales <span>Vídeo · 0:30</span></a>
+   </nav>
+   <a class="inicio-museo" href="index.html">← Volver al catálogo</a>
+  </div>
+ </div>
+</section>
+<noscript>
+ <style>body>header,body>main,body>.skip{display:none!important}</style>
+ <section class="alternativa" aria-labelledby="sin-js-titulo">
+  <div class="itinerario">
+   <div class="cubierta-alternativa" role="img" aria-label="Móviles bajo los olivos"></div>
+   <div class="visitas">
+    <p class="firma">Enric Segarra i Garibo</p>
+    <h1 id="sin-js-titulo">La visita en imágenes</h1>
+    <p>Activa JavaScript para recorrer las salas en 3D. También puedes abrir estos archivos directamente.</p>
+    <nav aria-label="Imágenes y vídeos">
+     <a class="portada-album" href="Jardin.mp4">Paseo por el jardín <span>1:06</span></a>
+     <a href="salas/panoramas/Ventanas.mp4">Desde los ventanales <span>Vídeo · 0:30</span></a>
+     <a href="Abrir.html#obras">Esculturas y móviles <span>68 obras</span></a>
+    </nav>
+   </div>
+  </div>
+ </section>
+</noscript>
+
+
+<a class="skip" href="entradas/ligera/Visita.html#collection">Ir a las obras</a>
+<header class="topbar">
+ <div class="topbar-left">
+  <a class="web-return-pill" id="web-return-work" href="index.html#/" target="_top" title="Volver al catálogo web">← Catálogo</a>
+  <a class="brand" id="brand-web-link" href="index.html#/" target="_top" aria-label="Enric Segarra, ir a la web principal">ENRIC SEGARRA</a>
+ </div>
+ <div class="space-picker">
+  <label class="sr-only" for="space-select">Elegir sala 3D</label>
+  <select id="space-select" class="space-select" aria-label="Elegir sala 3D">
+   <option value="gallery">Galería</option>
+   <option value="garden">Jardín</option>
+   <option value="paintings">Pintura</option>
+   <option value="drawings">Dibujo</option>
+   <option value="organic">Orgánicas</option>
+   <option value="curvos">Curvos</option>
+   <option value="mobiles">Móviles</option>
+  </select>
+  <nav class="spaces" aria-label="Elegir sala 3D">
+   <button class="space active" data-space="gallery" aria-pressed="true"><span class="nav-number">01</span>Galería</button>
+   <button class="space" data-space="garden" aria-pressed="false"><span class="nav-number">02</span>Jardín</button>
+   <button class="space" data-space="paintings" aria-pressed="false"><span class="nav-number">03</span>Pintura</button>
+   <button class="space" data-space="drawings" aria-pressed="false"><span class="nav-number">04</span>Dibujo</button>
+   <button class="space" data-space="organic" aria-pressed="false"><span class="nav-number">05</span>Orgánicas</button>
+   <button class="space" data-space="curvos" aria-pressed="false"><span class="nav-number">06</span>Planos curvos</button>
+   <button class="space" data-space="mobiles" aria-pressed="false"><span class="nav-number">07</span>Móviles</button>
+  </nav>
+ </div>
+ <div class="topbar-actions"><button class="top-pill" type="button" id="ver-espacios" aria-haspopup="dialog">Salas</button>
+  <button class="top-pill" id="collection-open" type="button" commandfor="collection" command="show-modal" aria-haspopup="dialog">Obras <span id="work-count">06</span></button>
+  <button class="top-pill top-pill-settings" id="options-open" type="button" commandfor="options" command="show-modal" aria-haspopup="dialog" aria-controls="options"><span aria-hidden="true">⚙</span> Ajustes</button>
+ </div>
+</header>
+<main id="experience">
+ <div id="viewport" role="region" aria-label="Espacio 3D interactivo" tabindex="0"></div>
+ <div class="scene-shade" aria-hidden="true"></div>
+ <section class="intro" id="intro">
+  <p class="eyebrow" id="intro-eyebrow">SALA 01 · GALERÍA BLANCA</p>
+  <h1 id="scene-title">La forma<br>del aire<span>.</span></h1>
+  <p class="intro-copy" id="scene-copy">Escultura, relieves, pintura y móviles en el espacio.</p>
+  <div class="intro-visit-picker" role="group" aria-label="Elegir cómo recorrer la galería">
+   <div class="stage-picker-head">
+    <p class="intro-picker-label">🎬 Escena en vivo · ¿Cómo quieres ser guiado?</p>
+    <button type="button" class="stage-reel-toggle" id="intro-stage-reel-btn" aria-pressed="true" title="Pausar o reanudar la presentación animada de guías">Ⅱ Animática</button>
+   </div>
+   <p class="stage-live-quote" id="intro-stage-quote" aria-live="polite">«¡Hola! Soy Enric, y aquí está Floki. Elige con quién recorrer la sala.»</p>
+   <div class="intro-visit-grid">
+    <button type="button" class="intro-visit-card" data-entry-visit="avatar" aria-pressed="false">
+     <span class="visit-cast-icon" aria-hidden="true">👥</span>
+     <strong>Con Enric y Floki</strong>
+     <span>Mi padre y el perro</span>
+    </button>
+    <button type="button" class="intro-visit-card" data-entry-visit="enric" aria-pressed="false">
+     <span class="visit-cast-icon" aria-hidden="true">🧔</span>
+     <strong>Solo con Enric</strong>
+     <span>El artista como anfitrión</span>
+    </button>
+    <button type="button" class="intro-visit-card" data-entry-visit="floki" aria-pressed="false">
+     <span class="visit-cast-icon" aria-hidden="true">🐕</span>
+     <strong>Solo con Floki</strong>
+     <span>A ras de suelo con el perro</span>
+    </button>
+    <button type="button" class="intro-visit-card" data-entry-visit="mute" aria-pressed="true">
+     <span class="visit-cast-icon" aria-hidden="true">👁</span>
+     <strong>Por tu cuenta</strong>
+     <span>Visión libre sin personajes</span>
+    </button>
+    <button type="button" class="intro-visit-card visit-card-wide" data-entry-visit="guided" aria-pressed="false">
+     <span class="visit-cast-icon" aria-hidden="true">✦</span>
+     <strong>Visita guiada comentada</strong>
+     <span>Recorrido parada a parada con Enric y Floki</span>
+    </button>
+   </div>
+  </div>
+  <div class="intro-actions">
+   <button class="primary" id="enter" type="button">Entrar a la sala <span>↗</span></button>
+   <button class="intro-quiet-btn" id="intro-animatica" type="button">▷ Paseo cinematográfico</button>
+  </div>
+  <p class="intro-settings-hint">Arriba tienes siempre visibles <strong>Compañía</strong>, <strong>Música</strong>, <strong>Luces</strong> y <strong>⚙ Ajustes</strong>.</p>
+ </section>
+ <aside class="entry-companion-card guide-stage-dock" id="entry-companion-card" hidden aria-label="Presentación animada del modo de guía">
+  <div class="stage-live-banner">
+   <span class="stage-live-badge" id="stage-live-badge">EN ESCENA · ENRIC Y FLOKI</span>
+   <p class="stage-live-speech" id="stage-live-quote" aria-live="polite">«¡Bienvenido! Pasa el cursor o pulsa cada modo para vernos en escena antes de empezar.»</p>
+  </div>
+  <div class="entry-card-head">
+   <div>
+    <p class="eyebrow">ANIMÁTICA INTERACTIVA EN 3D · MODO DE GUÍA</p>
+    <h2>¿Cómo quieres recorrer la exposición?</h2>
+   </div>
+   <div class="stage-head-controls">
+    <button type="button" class="stage-reel-toggle" id="stage-reel-pause" aria-pressed="true" title="Pausar o reanudar presentación automática">Ⅱ Pausar escena</button>
+    <button type="button" class="entry-card-close" id="entry-card-close" aria-label="Continuar con la vista actual">×</button>
+   </div>
+  </div>
+  <div class="stage-cast-strip" role="group" aria-label="Elegir compañía o modo de visita">
+   <button type="button" class="stage-cast-card" data-stage-visit="avatar" aria-pressed="false">
+    <span class="cast-avatar-pill" aria-hidden="true">👥</span>
+    <strong>Enric y Floki</strong>
+    <span>Con mi padre y el perro</span>
+   </button>
+   <button type="button" class="stage-cast-card" data-stage-visit="enric" aria-pressed="false">
+    <span class="cast-avatar-pill" aria-hidden="true">🧔</span>
+    <strong>Solo Enric</strong>
+    <span>Paseo con mi padre</span>
+   </button>
+   <button type="button" class="stage-cast-card" data-stage-visit="floki" aria-pressed="false">
+    <span class="cast-avatar-pill" aria-hidden="true">🐕</span>
+    <strong>Solo Floki</strong>
+    <span>Con el perro por la sala</span>
+   </button>
+   <button type="button" class="stage-cast-card" data-stage-visit="mute" aria-pressed="true">
+    <span class="cast-avatar-pill" aria-hidden="true">👁</span>
+    <strong>Por tu cuenta</strong>
+    <span>Primera persona libre</span>
+   </button>
+   <button type="button" class="stage-cast-card" data-stage-visit="guided" aria-pressed="false">
+    <span class="cast-avatar-pill" aria-hidden="true">✦</span>
+    <strong>Visita guiada</strong>
+    <span>Recorrido comentado</span>
+   </button>
+  </div>
+  <div class="entry-card-footer">
+   <button type="button" class="primary stage-confirm-btn" id="stage-confirm-btn">Comenzar recorrido <span>↗</span></button>
+   <button type="button" class="entry-mini-pill" id="entry-music-toggle" aria-pressed="false">♪ Activar música</button>
+   <button type="button" class="entry-mini-pill" id="entry-light-toggle">☀ Luz: <span id="entry-light-label">Día</span></button>
+   <button type="button" class="entry-mini-pill" id="entry-open-options">⚙ Ajustes</button>
+  </div>
+ </aside>
+ <div class="quick-env-wrap" id="quick-env-wrap" hidden>
+  <div class="quick-env-bar" role="toolbar" aria-label="Accesos rápidos de visita, música, luz y ajustes">
+   <button type="button" class="quick-env-btn" id="quick-visit-btn" aria-expanded="false" aria-controls="quick-visit-menu" title="Cambiar compañía o modo de visión">
+    <span aria-hidden="true" id="quick-visit-icon">👁</span>
+    <span id="quick-visit-label">Visión sola</span>
+    <span class="quick-caret" aria-hidden="true">▾</span>
+   </button>
+   <span class="quick-sep" aria-hidden="true"></span>
+   <button type="button" class="quick-env-btn" id="quick-music-btn" aria-pressed="false" title="Activar o pausar música ambiental">
+    <span aria-hidden="true">♪</span>
+    <span id="quick-music-label">Música</span>
+   </button>
+   <span class="quick-sep" aria-hidden="true"></span>
+   <button type="button" class="quick-env-btn" id="quick-light-btn" title="Cambiar iluminación: Día, Atardecer, Noche o Ciclo">
+    <span aria-hidden="true" id="quick-light-icon">☀</span>
+    <span id="quick-light-label">Día</span>
+   </button>
+   <span class="quick-sep" aria-hidden="true"></span>
+   <button type="button" class="quick-env-btn quick-env-fs" id="quick-fullscreen-btn" aria-pressed="false" title="Pantalla completa o vista inmersiva sin barras" aria-label="Pantalla completa">
+    <span aria-hidden="true" id="quick-fs-icon">⛶</span>
+    <span class="quick-fs-label" id="quick-fs-label">Amplia</span>
+   </button>
+   <span class="quick-sep" aria-hidden="true"></span>
+   <button type="button" class="quick-env-btn quick-env-settings" id="quick-options-btn" title="Abrir todos los ajustes de la galería">
+    <span aria-hidden="true">⚙</span>
+    <span>Ajustes</span>
+   </button>
+  </div>
+  <div class="quick-visit-menu" id="quick-visit-menu" hidden role="group" aria-label="Seleccionar compañía">
+   <button type="button" id="open-guide-stage-btn" class="quick-stage-trigger">🎬 Escena 3D: elegir guía <small>Animática</small></button>
+   <button type="button" data-quick-visit="mute" aria-pressed="true">👁 Por tu cuenta <small>Primera persona</small></button>
+   <button type="button" data-quick-visit="avatar" aria-pressed="false">👥 Con Enric y Floki <small>Padre y perro</small></button>
+   <button type="button" data-quick-visit="enric" aria-pressed="false">🧔 Solo con Enric <small>Solo mi padre</small></button>
+   <button type="button" data-quick-visit="floki" aria-pressed="false">🐕 Solo con Floki <small>Solo el perro</small></button>
+   <button type="button" data-quick-visit="guided" aria-pressed="false">✦ Visita guiada <small>Recorrido comentado</small></button>
+  </div>
+ </div>
+ <div class="scene-caption" hidden><span id="scene-location">GALERÍA BLANCA</span><span class="caption-line"></span><span id="scene-subtitle">SALA 01</span></div>
+ <div class="mobiles-quick-bar" id="mobiles-quick-bar" hidden aria-label="Altura en sala de móviles">
+  <button type="button" data-elev="0" aria-pressed="true">1,7 m</button>
+  <button type="button" data-elev="1" aria-pressed="false">2,8 m</button>
+  <button type="button" data-elev="2" aria-pressed="false">3,6 m</button>
+  <button type="button" id="mg-breeze">Brisa</button>
+ </div>
+ <div id="cinematic-hud" class="cinematic-hud" hidden aria-live="polite">
+  <div class="cinematic-bar-bottom">
+   <div class="cinematic-meta" id="cinematic-meta">
+    <div class="cinematic-progress" aria-hidden="true"><div class="cinematic-progress-fill" id="cinematic-progress-fill"></div></div>
+    <div class="cinematic-caption-row" id="cinematic-work-pill">
+     <span class="cinematic-tag" id="cinematic-tag">01 / 07</span>
+     <strong id="cinematic-title">Galería blanca</strong>
+    </div>
+    <small id="cinematic-sub" hidden></small>
+    <div class="cinematic-controls" role="group" aria-label="Controles del paseo automático">
+     <button type="button" id="cin-prev" aria-label="Obra anterior">←</button>
+     <button type="button" id="cin-pause" aria-pressed="false">Ⅱ Pausar</button>
+     <button type="button" id="cin-next" aria-label="Obra siguiente">→</button>
+     <button type="button" id="cin-inspect">Ver 360°</button>
+     <a id="cin-bottom-web" class="cin-web-cta" href="index.html#/" target="_top">Ficha ↗</a>
+     <button type="button" id="cin-exit" aria-label="Salir del paseo">Cerrar ×</button>
+    </div>
+   </div>
+  </div>
+ </div>
+ <aside id="companion-panel" class="companion-panel" hidden aria-label="Visita acompañada">
+  <p id="cita"></p><p id="companion-message" aria-live="polite">Enric y Floki te acompañan por la sala.</p>
+  <div>
+   <button type="button" id="guide-prev" hidden title="Parada anterior" aria-label="Parada anterior">←</button><button id="guide-next" type="button" hidden>Siguiente →</button>
+   <button id="guide-work" type="button" hidden>Ver obra</button>
+   <button id="wave-father" type="button">Saludar</button>
+   <button id="pet-dog" type="button">Floki</button>
+   <button id="meet-father" type="button" hidden>Enric</button>
+   <button id="meet-dog" type="button" hidden>Perro</button>
+  </div>
+  <button id="ver-entorno" class="puerta" type="button" hidden></button></aside>
+ <button type="button" id="exit-immersive-btn" class="exit-immersive-btn" hidden aria-label="Mostrar barra superior">↙ Mostrar barra</button>
+ <aside id="nearby-work" class="nearby-work" hidden aria-label="Obra cercana">
+  <div class="artwork-panel-bar">
+   <span class="panel-state-pill">Obra cercana</span>
+   <div class="inspect-work-nav" role="group" aria-label="Cambiar de obra en la sala">
+    <button type="button" id="nearby-prev" aria-label="Obra anterior">←</button>
+    <span class="inspect-work-pos" id="nearby-pos">01 / 06</span>
+    <button type="button" id="nearby-next" aria-label="Obra siguiente">→</button>
+   </div>
+   <button id="nearby-close" type="button" class="inspect-close-btn nearby-close-btn" aria-label="Ocultar tarjeta de obra cercana" title="Ocultar tarjeta">×</button>
+  </div>
+  <div class="nearby-main">
+   <div class="nearby-photo-card" id="nearby-photo-card">
+    <button type="button" class="nearby-thumb-wrap" id="nearby-thumb-wrap" aria-label="Ampliar fotografía original de la obra">
+     <img id="nearby-image" alt="">
+     <span class="thumb-zoom-badge">Ampliar foto</span>
+    </button>
+    <div id="nearby-angles" class="angle-pills" hidden></div>
+   </div>
+   <div class="nearby-copy" id="nearby-card-tap">
+    <p class="eyebrow" id="nearby-code"></p>
+    <p class="artwork-series-tag" id="nearby-series" hidden></p>
+    <h2 id="nearby-title"></h2>
+    <p class="nearby-description" id="nearby-description"></p>
+   </div>
+  </div>
+  <div id="nearby-scmode" class="sculpture-modes" role="group" aria-label="Versión de visualización">
+   <span class="modes-label">VERSIÓN EN SALA</span>
+   <div class="modes-row">
+    <button type="button" data-scmode="ai3d" aria-pressed="true">Volumen 3D</button>
+    <button type="button" data-scmode="billboard" aria-pressed="false">Silueta</button>
+   </div>
+  </div>
+  <div class="nearby-btns">
+   <button id="nearby-explore" type="button" class="btn-dark">Inspeccionar</button>
+   <button id="nearby-open" type="button" class="nearby-sec-btn">Ampliar foto</button>
+   <a id="nearby-catalog" class="nearby-sec-btn btn-link" href="#" target="_top" title="Ver ficha completa en el catálogo web">Ficha web ↗</a>
+  </div>
+ </aside>
+ <div id="loading" class="loading" role="status"><span></span> Cargando sala…</div>
+ 
+ <button id="hover-label" class="hover-label" type="button" hidden>Ver obra <span>↗</span></button>
+ <div id="walk-hint" class="walk-hint" hidden>Arrastra para mirar · Pellizca para zoom · Toca el suelo o una obra</div>
+ <aside id="inspection" class="inspection" hidden aria-label="Obra seleccionada">
+  <div class="sheet-grabber" id="inspect-grabber" aria-hidden="true"></div>
+  <div class="inspect-top-bar" id="inspect-top-bar">
+   <span class="panel-state-pill is-inspecting" id="inspect-pill-label">En inspección</span>
+   <div class="inspect-work-nav" role="group" aria-label="Cambiar de obra">
+    <button type="button" id="inspect-prev-work" aria-label="Obra anterior">←</button>
+    <span class="inspect-work-pos" id="inspect-work-pos">01 / 06</span>
+    <button type="button" id="inspect-next-work" aria-label="Obra siguiente">→</button>
+   </div>
+   <div class="inspect-bar-btns">
+    <button id="inspect-sheet-toggle" type="button" class="sheet-toggle-btn" aria-expanded="true" aria-label="Plegar o desplegar ficha para ver mejor la obra" title="Plegar o desplegar ficha">▾</button>
+    <button id="inspect-close" type="button" class="inspect-close-btn" aria-label="Seguir recorriendo la sala">×</button>
+   </div>
+  </div>
+  <div class="inspect-collapsed-title" id="inspect-collapsed-title" hidden></div>
+  <div class="inspect-body" id="inspect-body">
+   <div class="inspect-main">
+    <div id="inspect-photo-card" class="inspect-photo-card">
+     <button type="button" class="inspect-thumb-box" id="inspect-thumb-box" aria-label="Ampliar fotografía original de la obra"><img id="inspect-thumb" alt=""><span class="thumb-zoom-badge">Ampliar foto</span></button>
+     <div id="inspect-angles" class="angle-pills" hidden></div>
+    </div>
+    <div class="inspect-text">
+     <p class="eyebrow" id="inspect-code">OBRA</p>
+     <p class="artwork-series-tag" id="inspect-series" hidden></p>
+     <h2 id="inspect-title"></h2>
+     <p id="inspect-description"></p>
+    </div>
+   </div>
+   <div id="sculpture-modes" class="sculpture-modes" role="group" aria-label="Versión de visualización">
+    <span class="modes-label">VERSIÓN EN SALA</span>
+    <div class="modes-row">
+     <button type="button" data-scmode="ai3d" aria-pressed="true">Volumen 3D</button>
+     <button type="button" data-scmode="billboard" aria-pressed="false">Silueta</button>
+    </div>
+   </div>
+   <div id="enlaces-estudio" hidden><button type="button" id="ver-ambiente">Visitar la sala</button><button type="button" id="ver-detalle">Vistas y fotos</button></div><div class="inspect-actions">
+    <a id="inspect-catalog" class="primary-cta" href="#" target="_top">Ficha completa ↗</a>
+    <button type="button" id="original" class="secondary-cta-btn">Ampliar foto</button>
+    <button type="button" id="impulse" class="secondary-cta-btn">Impulso</button>
+    <a id="inspect-series-link" class="quiet-inline-link" href="#" target="_top" hidden>Serie ↗</a>
+   </div>
+   <div class="orbit-tools">
+    <button id="orbit-left" type="button" aria-label="Girar a la izquierda">↶</button>
+    <span>360°</span>
+    <button id="orbit-right" type="button" aria-label="Girar a la derecha">↷</button>
+    <button id="orbit-auto" type="button" aria-pressed="false" aria-label="Giro automático suave" title="Giro continuo 360°">↻</button>
+    <button id="zoom-in" type="button" aria-label="Acercar">+</button>
+    <button id="zoom-out" type="button" aria-label="Alejar">−</button>
+    <button id="orbit-reset" type="button" aria-label="Centrar encuadre" title="Centrar encuadre">⟲</button>
+   </div>
+   <p class="small-note" id="inspect-note" hidden></p>
+  </div>
+ </aside>
+ <aside class="minimap" id="minimap" hidden aria-label="Plano de la sala">
+  <div class="map-header"><span>PLANO</span><button id="map-toggle" type="button" aria-expanded="true" aria-label="Cerrar plano">×</button></div>
+  <div id="map-body"><svg viewBox="0 0 170 162" role="group" aria-label="Posición en la sala"><path id="map-boundary" d="M15 10H155V150H15Z"/><path id="map-path" d="M85 135L48 80L112 43L45 28"/><g id="map-dots"></g><g id="map-user"><path d="M0 -8L5 5L0 3L-5 5Z"/></g></svg></div>
+ </aside>
+ <div class="movement" id="movement" aria-label="Control táctil para caminar" hidden>
+  <div class="joystick-pad" id="joystick-pad" title="Arrastra para caminar"><div class="joystick-knob" id="joystick-knob"></div></div>
+ </div>
+ <div class="tourbar" id="tourbar">
+  <button id="prev-stop" type="button" class="tour-step-btn" aria-label="Obra anterior">←</button>
+  <button id="stop-inspect-btn" type="button" class="stop-info" title="Ver obra seleccionada">
+   <span id="stop-number">01 / 06</span>
+   <span id="stop-title">Galería blanca</span>
+  </button>
+  <button id="next-stop" type="button" class="tour-step-btn" aria-label="Obra siguiente">→</button>
+  <div class="tour-divider"></div>
+  <button class="tour-play" id="tour-toggle" type="button" aria-pressed="false"><span id="play-symbol">▷</span><span id="tour-label">Paseo</span></button>
+ </div>
+<section class="ruta" id="ruta" aria-label="Visita guiada">
+ <button class="guia" type="button" id="controles-guia" aria-haspopup="dialog" title="Guías, gestos y reproducción">
+  <span class="retratos"><img src="entradas/ligera/enric.webp" alt=""><img src="entradas/ligera/floki.webp" alt=""></span>
+  <span>Enric y Floki</span>
+ </button>
+ <div class="paso" aria-live="polite">
+  <div class="contexto"><button type="button" id="indice-ruta" aria-haspopup="dialog">Salas</button><span id="cuenta-ruta"></span></div>
+  <h2 id="titulo-ruta"></h2>
+  <p id="comentario-ruta"></p>
+ </div>
+ <button id="ritmo" type="button" aria-pressed="false" aria-label="Iniciar paseo automático" title="Iniciar paseo automático">
+  <svg width="32" height="32" viewBox="0 0 36 36" aria-hidden="true">
+   <circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="1" opacity=".28" fill="none"/>
+   <circle id="tiempo" cx="18" cy="18" r="16" pathLength="100" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="100 100" stroke-dashoffset="100" transform="rotate(-90 18 18)"/>
+   <path id="simbolo-ritmo" d="M14 11.5 L25 18 14 24.5Z" fill="currentColor"/>
+  </svg>
+  <span id="accion-ritmo">Paseo automático</span>
+ </button>
+ <div class="mandos">
+  <button type="button" id="previa" aria-label="Volver a la parada anterior" title="Anterior">←</button>
+  <button type="button" id="ver-obra">Ver obra</button>
+  <button type="button" id="seguir">Siguiente →</button>
+ </div>
+</section>
+<div id="llamadas" aria-label="Elegir una obra"></div>
+<button type="button" id="volver-visita" hidden>← Volver a la sala</button>
+<dialog id="anfitriones" closedby="any" aria-labelledby="sobre-guias">
+ <div class="dialog-head"><div><p class="eyebrow">Visita guiada</p><h2 id="sobre-guias">Enric y Floki</h2></div>
+ <button class="close" type="button" data-close aria-label="Cerrar guías">×</button></div>
+ <div class="duo">
+  <button type="button" data-pedir="saludar"><img src="entradas/ligera/enric.webp" alt="">Saludar a Enric</button>
+  <button type="button" data-pedir="perro"><img src="entradas/ligera/floki.webp" alt="">Acariciar a Floki</button>
+ </div>
+ <div class="alternativas">
+  <button type="button" data-pedir="automatico" id="continuo">Paseo automático</button>
+  <label class="espera">Tiempo en cada parada <select id="intervalo"><option value="7">7 segundos</option><option value="12" selected>12 segundos</option><option value="20">20 segundos</option></select></label>
+  <button type="button" data-pedir="companeros">Cambiar de guía</button>
+  <button type="button" data-pedir="libre">Pasear por mi cuenta</button>
+  <button type="button" data-pedir="ajustes">Luz, música y ajustes</button>
+ </div>
+</dialog>
+<button id="siguiente-sala" type="button" hidden>Ir a la sala siguiente</button>
+<div id="andar" role="group" aria-label="Caminar por la galería">
+ <button type="button" data-pisar="forward" aria-label="Avanzar" title="Avanzar · W o ↑">↑</button>
+ <button type="button" data-pisar="izquierda" aria-label="Mirar a la izquierda" title="Girar a la izquierda · ←">↶</button>
+ <button type="button" data-pisar="derecha" aria-label="Mirar a la derecha" title="Girar a la derecha · →">↷</button>
+ <button type="button" data-pisar="back" aria-label="Retroceder" title="Retroceder · S o ↓">↓</button>
+</div>
+
+<div id="luz-visita">
+ <button type="button" id="abrir-luz" aria-controls="panel-luz" aria-expanded="false" aria-label="Luz de la sala">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+   <circle cx="12" cy="12" r="4.25"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+  </svg>
+  <span>Luz</span><span id="estado-luz">Día</span>
+ </button>
+ <section id="panel-luz" hidden aria-labelledby="nombre-panel-luz">
+  <div class="cab-luz"><h2 id="nombre-panel-luz">Iluminación</h2>
+   <button id="cerrar-luz" type="button" aria-label="Cerrar iluminación">×</button></div>
+  <div class="horas-luz" role="group" aria-label="Hora del día">
+   <button type="button" data-hora-arte="day" aria-pressed="true">Día</button>
+   <button type="button" data-hora-arte="sunset" aria-pressed="false">Atardecer</button>
+   <button type="button" data-hora-arte="night" aria-pressed="false">Noche</button>
+   <button type="button" data-hora-arte="cycle" aria-pressed="false">Ciclo</button>
+  </div>
+  <label for="intensidad-obras">Focos de las obras <output id="valor-focos" for="intensidad-obras">100 %</output></label>
+  <input id="intensidad-obras" type="range" min="0" max="180" step="5" value="100">
+  <label for="angulo-obras">Dirección <output id="valor-angulo" for="angulo-obras">0°</output></label>
+  <input id="angulo-obras" type="range" min="-120" max="120" step="5" value="0">
+  <div class="calidad-luz"><label for="calidad-salas">Imagen</label>
+   <select id="calidad-salas"><option value="auto">Automática</option><option value="alta">Más detalle</option><option value="fluida">Más fluidez</option></select>
+  </div>
+  <button type="button" id="reset-luz">Restablecer ajustes</button>
+ </section>
+</div>
+
+</main>
+<dialog id="options" class="options-dialog" closedby="any" aria-labelledby="options-title">
+ <div class="dialog-head">
+  <div><p class="eyebrow">SALA VIRTUAL 3D</p><h2 id="options-title">Ajustes de visita</h2></div>
+  <button class="close" type="button" data-close aria-label="Cerrar ajustes">×</button>
+ </div>
+ <div class="options-sections">
+  <section class="opt-group">
+   <h3>Compañía y punto de vista</h3>
+   <div class="opt-grid-2" role="group" aria-label="Perspectiva de la visita">
+    <button type="button" id="mode-mute" aria-pressed="true">Tu visión sola</button>
+    <button type="button" id="mode-avatar" aria-pressed="false">Enric y Floki</button>
+    <button type="button" id="mode-enric" aria-pressed="false">Solo Enric</button>
+    <button type="button" id="mode-floki" aria-pressed="false">Solo Floki</button>
+    <button type="button" id="mode-guided" class="opt-span-2" aria-pressed="false">✦ Visita guiada comentada (Enric y Floki)</button>
+   </div>
+  </section>
+  <section class="opt-group">
+   <h3>Música, luces y recorrido</h3>
+   <div class="opt-grid-2">
+    <button type="button" id="music-btn" aria-pressed="false">♪ <span id="music-label">Sonido ambiental</span></button>
+    <button type="button" id="cinematic-btn" aria-pressed="false">▷ <span id="cinematic-label">Paseo automático</span></button>
+   </div>
+   <div class="opt-sublabel">Iluminación de la sala / jardín</div>
+   <div class="opt-grid-4" role="group" aria-label="Iluminación">
+    <button type="button" data-tod="day" aria-pressed="true">☀ Día</button>
+    <button type="button" data-tod="sunset" aria-pressed="false">◐ Atardecer</button>
+    <button type="button" data-tod="night" aria-pressed="false">☾ Noche</button>
+    <button type="button" data-tod="cycle" aria-pressed="false">↻ Ciclo</button>
+   </div>
+   <div id="grupo-paisaje" hidden>
+    <div class="opt-sublabel">
+     <label id="rotulo-patio" for="paisaje-patio">Paisaje exterior</label>
+     <button id="mirar-patio" type="button" aria-controls="vista-patio" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M1.5 12C4.8 6.8 8.3 5.2 12 5.2s7.2 1.6 10.5 6.8c-3.3 5.2-6.8 6.8-10.5 6.8S4.8 17.2 1.5 12Z"/><circle cx="12" cy="12" r="3.3"/></svg><span id="texto-patio">Ver ventana</span></button>
+     <button id="sol-patio" type="button" title="Cambiar la luz de la sala"></button>
+     <button id="fin-patio" type="button">Volver a la sala</button>
+    </div>
+    <span id="estado-paisaje" role="status" aria-live="polite"></span>
+    <div class="elegir-patio">
+     <img id="muestra-patio" width="91" height="44" alt="">
+     <select id="paisaje-patio">
+      <option value="algarrobos">Algarrobos</option>
+      <option value="primavera">Almendros en flor</option>
+      <option value="pinar">Pinar</option>
+      <option value="huerta">Huerta</option>
+      <option value="olivar">Olivar</option>
+      <option value="vergel">Vergel</option>
+     </select>
+     <button id="anterior-patio" type="button" aria-label="Paisaje anterior" title="Paisaje anterior"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+     <button id="otro-patio" type="button" aria-label="Paisaje siguiente" title="Paisaje siguiente"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+   </div>
+
+   <button type="button" id="day-night-btn" hidden><span id="day-night-label">Día</span></button>
+  </section>
+  <section class="opt-group" id="opt-room-controls">
+   <h3>Vista y espacio</h3>
+   <div class="opt-grid-2">
+    <button type="button" id="sculpture-mode-btn">Versión: <span id="sculpture-mode-label">Volumen 3D</span></button>
+    <button type="button" id="breeze-btn"><span id="breeze-label">Soplar brisa</span></button>
+    <button type="button" id="motion" aria-pressed="true">Ⅱ <span>Movimiento</span></button>
+    <button type="button" id="minimap-open-btn" aria-pressed="false">Plano de sala</button>
+    <button type="button" id="fullscreen">Pantalla completa</button>
+    <button type="button" id="tour-step-mode" data-mode="works">Paso: Obra a obra</button>
+   </div>
+   <div class="mg-slider-row" id="mobile-game-panel" hidden>
+    <label for="cam-height-slider" id="mg-level-label">Altura · 1,60 m</label>
+    <input type="range" id="cam-height-slider" min="0.8" max="5.6" step="0.05" value="1.60">
+   </div>
+  </section>
+  <section class="opt-group">
+   <h3>Catálogo e información</h3>
+   <div class="opt-links">
+    <a id="web-section-link" href="index.html#/escultura" target="_top">Ver apartado en el catálogo web ↗</a>
+    <a id="bottom-web-link" href="index.html#/" target="_top">Portada del catálogo web ↗</a>
+    <a href="Abrir.html#enric-y-floki">Modelos 3D de Enric y Floki ↗</a>
+    <div class="opt-inline-btns">
+     <button type="button" id="help-open">Controles de movimiento</button>
+     <button type="button" id="about-open">Sobre esta recreación</button>
+    </div>
+   </div>
+  </section>
+ </div>
+</dialog>
+<dialog id="collection" class="collection-dialog" closedby="any" aria-labelledby="collection-title">
+ <div class="filtros"><div class="dialog-head">
+  <div><p id="numero-indice" aria-live="polite" class="eyebrow">Obras</p><h2 id="collection-title">Obras del espacio</h2></div>
+  <button class="close" type="button" data-close aria-label="Cerrar obras">×</button>
+ </div>
+
+  <div class="barra-indice"><div role="group" id="ambito-indice" aria-label="Buscar en"></div>
+  <input id="buscar-obra" type="search" autocorrect="off" autocomplete="off" placeholder="Título, serie o referencia…" aria-label="Buscar una obra"></div>
+  <button id="resultados-restantes" type="button" hidden></button></div>
+  <div class="work-grid" id="work-grid"></div><div id="collection-exhibitions" class="room-exhibitions-box" hidden></div>
+</dialog>
+<dialog id="photo" class="photo-dialog" closedby="any" aria-labelledby="photo-title">
+ <button class="close" type="button" data-close aria-label="Cerrar fotografía">×</button>
+ <div class="photo-stage" id="photo-stage">
+  <div class="photo-zoom-viewport" id="photo-zoom-viewport">
+   <img id="photo-image" alt="" draggable="false">
+  </div>
+  <div class="photo-zoom-tools" role="group" aria-label="Zoom de fotografía">
+   <button type="button" id="photo-zoom-out" aria-label="Alejar fotografía">−</button>
+   <button type="button" id="photo-zoom-reset" aria-label="Restablecer zoom al 100%">100%</button>
+   <button type="button" id="photo-zoom-in" aria-label="Acercar fotografía">+</button>
+  </div>
+  <div id="photo-angles" class="angle-pills photo-dialog-angles" hidden></div>
+ </div>
+ <div class="photo-meta">
+  <div class="inspect-work-nav photo-work-nav" id="photo-work-nav">
+   <button type="button" id="photo-prev-work" aria-label="Obra anterior">←</button>
+   <span class="inspect-work-pos" id="photo-work-pos">01 / 06</span>
+   <button type="button" id="photo-next-work" aria-label="Obra siguiente">→</button>
+  </div>
+  <p class="eyebrow" id="photo-code"></p>
+  <h2 id="photo-title"></h2>
+  <p id="photo-caption">Fotografía del archivo del artista.</p>
+  <div class="photo-dialog-actions">
+   <button type="button" id="photo-focus-3d" class="secondary-cta-btn">Ver en la sala 3D</button>
+   <a id="photo-catalog" class="primary-cta" href="#" target="_top">Ficha en la página web ↗</a>
+   <a id="photo-series" class="quiet-inline-link" href="#" target="_top" hidden>Serie ↗</a>
+  </div>
+ </div>
+</dialog>
+<dialog id="help" class="help-dialog" closedby="any" aria-labelledby="help-title">
+ <button class="close" type="button" data-close aria-label="Cerrar ayuda">×</button>
+ <p class="eyebrow">NAVEGACIÓN Y GESTOS TÁCTILES</p>
+ <h2 id="help-title">Cómo recorrer la sala</h2>
+ <div class="help-row"><b>01</b><p><strong>Caminar y mirar</strong>Toca el suelo o usa el mando para caminar. Arrastra para mirar, pellizca para acercarte y desliza dos dedos en vertical para cambiar de altura. En Plano puedes elegir una obra.</p></div>
+ <div class="help-row"><b>02</b><p><strong>Mirar una obra</strong>Tócala para ver su ficha. Arrastra para girar una escultura o desplazar una imagen ampliada. Con dos toques puedes acercarte al detalle.</p></div>
+ <div class="help-row"><b>03</b><p><strong>Compañía y luz</strong>Puedes caminar a solas o con Enric y Floki. En Ajustes, elige la hora, regula los focos de las obras y ajusta la calidad de imagen. Pulsa «Ver ventana» para elegir el paisaje de esa sala.</p></div>
+ <div class="help-row"><b>04</b><p><strong>Fauna del jardín</strong>En el jardín, pulsa Fauna para seguir a una lagartija o ver volar un pájaro. Usa las flechas para cambiar de animal. Puedes girar, acercarte y pausar el movimiento. Al cerrar, volverás a tu sitio.</p></div>
+ <button class="primary" type="button" data-close>Continuar</button>
+</dialog>
+<dialog id="about" class="help-dialog" closedby="any" aria-labelledby="about-title">
+ <button class="close" type="button" data-close aria-label="Cerrar información">×</button>
+ <p class="eyebrow">ARQUITECTURA VIRTUAL</p>
+ <h2 id="about-title">Siete espacios vinculados al archivo</h2>
+ <p>Las siete galerías reúnen 217 obras de Enric Segarra i Garibo. En 68 de ellas puedes recorrer el volumen reconstruido a partir del archivo fotográfico. La escala y las caras ocultas son aproximaciones.</p>
+ <p>En el Jardín de las Salamandras encontrarás 17 obras al aire libre. Esta interpretación se inspira en las fotografías del Jardín de las Lagartijas de Náquera.</p>
+ <div class="source-links">
+  <a href="Jardin.html" target="_blank" rel="noopener">Álbum del jardín y de la fauna ↗</a>
+  <a href="recorrido/jardin-animado.glb" download="jardin-animado.glb">Descargar el jardín animado · GLB · 171 MB ↓</a>
+  <a href="Jardin.mp4" target="_blank" rel="noopener">Ver el paseo por el jardín en vídeo ↗</a>
+  <a href="salas/panoramas/Ventanas.mp4" target="_blank" rel="noopener">Vídeo de los ventanales de las seis salas ↗</a>
+  <a href="recorrido/parcela-jardin-lagartijas.glb" download="parcela-jardin-lagartijas.glb">Descargar la parcela de referencia · GLB · 4 MB ↓</a>
+  <a href="index.html#/exposiciones" target="_top">Exposiciones vinculadas ↗</a>
+  <a href="index.html#/" target="_top">Volver al catálogo general ↗</a>
+ </div>
+</dialog>
+<div id="status" class="sr-only" aria-live="polite"></div>
+<button id="ver-plano" type="button" aria-haspopup="dialog" aria-label="Plano de la sala" title="Ver el plano y elegir adónde ir">
+ <svg viewBox="0 0 32 32" width="31" height="31" fill="none" aria-hidden="true">
+  <path d="M7 5h18v22H7zM7 12h5m8 7h5M7 20h3m12-8h3" stroke="currentColor" stroke-width="1.15"/>
+  <path id="flecha-plano" d="M16 10l4 11-4-2-4 2z" fill="#46634b"/>
+ </svg><span>Plano</span>
+</button>
+<dialog id="plano" aria-labelledby="nombre-plano" closedby="any">
+ <div class="dialog-head">
+  <div><p class="eyebrow" id="leyenda-plano">Plano de la sala</p><h2 id="nombre-plano">Recorrido</h2></div>
+  <button class="close" type="button" data-close aria-label="Cerrar el plano">×</button>
+ </div>
+ <div class="cuerpo-plano">
+  <section class="situacion" aria-label="Ubicación de las obras">
+   <button type="button" id="mapa-siguiente"></button>
+   <div id="dibujo-plano"><canvas id="lienzo-plano" aria-hidden="true"></canvas></div>
+   <button type="button" id="mapa-anterior"></button>
+  </section>
+  <section class="lista-plano" aria-label="Elegir destino">
+   <div class="leyenda-plano"><span class="aqui">Estás aquí</span><span class="pieza">Obra</span><span class="destino">Destino</span></div>
+   <p>Elige una obra en el plano o en la lista.</p>
+   <div id="filas-plano"></div>
+  </section>
+ </div>
+ <div class="elegida-plano">
+  <div><small id="ref-plano"></small><strong id="obra-plano"></strong></div>
+  <button type="button" id="ir-plano">Ir directo</button>
+  <button type="button" id="andar-plano">Caminar hasta allí →</button>
+ </div>
+</dialog>
+<div id="en-camino" hidden>
+ <button type="button" id="detener">Detenerme</button>
+ <button type="button" id="llegar">Ir directo →</button>
+</div>
+
+<button id="mirar-fauna" aria-haspopup="dialog" type="button" aria-label="Observar la fauna del jardín" title="Observar lagartijas, salamandras y aves de cerca">
+ <svg viewBox="0 0 32 32" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <path d="M3 23c8-1 6-7 12-10 4-2 2-7 7-7 2 0 3 2 4 3l4 2-5 1c-1 9-6 10-13 9l-8 5m15-5-1 4m-3 0h6M8 19c4 1 11-2 12-5"/><circle cx="22" cy="9.5" r=".65" fill="currentColor"/>
+ </svg>
+ <span>Fauna</span>
+</button>
+<dialog id="campo-fauna" aria-labelledby="nombre-animal">
+ <div class="objetivo-fauna" id="objetivo-fauna" aria-label="Arrastra para girar la vista" role="img"></div>
+ <div class="botonera-fauna">
+  <div class="quien-fauna"><p id="cuenta-fauna"></p><h2 id="nombre-animal" aria-live="polite"></h2></div>
+  <div class="controles-fauna">
+   <button id="fauna-anterior" type="button" aria-label="Animal anterior">←</button>
+   <button id="pausa-fauna" type="button"></button>
+   <button id="fauna-siguiente" type="button" aria-label="Animal siguiente">→</button>
+  </div>
+  <button id="volver-fauna" type="button">Volver al jardín</button>
+ </div>
+</dialog>
+
+<dialog id="salas" closedby="any" aria-labelledby="espacios-titulo">
+ <div class="dialog-head"><div><p class="eyebrow">Exposición 3D</p><h2 id="espacios-titulo">Salas de la exposición</h2></div>
+ <button class="close" type="button" data-close aria-label="Cerrar salas">×</button></div>
+ <div id="alas"></div>
+ <div id="ambientes"></div>
+ <footer><span>Enric Segarra i Garibo</span><a href="Abrir.html#obras">Ver todos los renders ↗</a></footer>
+</dialog>
+<dialog id="vistas" aria-label="Vistas de la obra">
+ <button class="volver-sala" type="button" data-close>← Volver a la sala</button>
+ <div id="detalle-estudio"></div>
+</dialog>
+
+
+<script defer src="motor/datos.js"></script>
+<script defer src="motor/acabados.js"></script>
+<script defer src="motor/escultura.js"></script>
+<script defer src="entradas/base3d.js"></script>
+<script defer src="entradas/ligera/tres.js"></script>
+<script defer src="entradas/ligera/pareja.js"></script>
+<script defer src="entradas/ligera/fotos-obra.js"></script>
+<script defer src="entradas/ligera/salas.js"></script>
+</body></html>

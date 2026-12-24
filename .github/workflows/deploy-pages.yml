@@ -32,10 +32,13 @@ jobs:
         with:
           enablement: true
 
+      - name: Comprobar y preparar el catálogo y el museo
+        run: node scripts/preparar-publicacion.mjs
+
       - name: Preparar exclusivamente la web pública
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: .local/publicacion
 
       - name: Publicar
         id: deployment

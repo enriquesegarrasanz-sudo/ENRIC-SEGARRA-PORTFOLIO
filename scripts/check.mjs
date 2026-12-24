@@ -108,7 +108,7 @@ const manifest = JSON.parse(
 for (const m of manifest) await access(new URL("dist/" + m.asset, root));
 const assets = await readdir(new URL("dist/assets/", root));
 assert(
-  assets.length >= manifest.length,
+  assets.length >= manifest.filter(m => m.asset.startsWith("assets/")).length,
   "Faltan recursos de imagen respecto a la trazabilidad",
 );
 const app = await readFile(new URL("dist/app.js", root), "utf8");
@@ -147,7 +147,7 @@ for (const match of app.matchAll(/['"]((?:thumb|arc)-\d{6})['"]/g))
   await access(new URL(`dist/assets/${match[1]}.webp`, root));
 assert(!/https?:\/\//.test(app), "Revisar llamadas o enlaces externos nuevos");
 console.log(
-  `Correcto: ${works.length} fichas, ${chapters.length} capítulos, ${albums.length} álbumes, ${assets.length} archivos de imagen trazables (incluyen miniaturas).`,
+  `Correcto: ${works.length} fichas, ${chapters.length} capítulos, ${albums.length} álbumes, ${manifest.length} archivos de imagen trazables (incluyen miniaturas).`,
 );
 console.log(
   "Relaciones, recursos, política de seguridad y estado de revisión comprobados.",

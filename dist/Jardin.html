@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f7f2">
+<meta name="description" content="El Jardín de las Salamandras de Enric Segarra i Garibo. Tres rincones a distintas horas, ocho animales y un recorrido en vídeo.">
+<title>Jardín de las Salamandras · Enric Segarra i Garibo</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 46'%3E%3Cpath fill='%23435241' fill-rule='evenodd' d='M26 1Q54 18 23 44L14 44Q-3 26 6 20L20 4Q22 1 26 1M16 17Q7 24 17 31Q21 23 16 17M28 8a3.4 3.4 0 1 0 .1 0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="motor/jardin.css">
+<script defer src="motor/jardin.js"></script>
+<script defer src="motor/descargas.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" focusable="false" style="display:none">
+ <symbol id="descarga" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+ <symbol id="flecha" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+ <symbol id="cruz" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+ <symbol id="ampliar" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+ <symbol id="camara" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4z" stroke-width="1"/></symbol>
+ <symbol id="day" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+ <symbol id="sunset" viewBox="0 0 24 24"><path d="M2 16h20M6 20h12M7 16a5 5 0 1 1 10 0M12 4v3M5 8l2 2m10 0 2-2"/></symbol>
+ <symbol id="night" viewBox="0 0 24 24"><path d="M20.9 14.2A9.1 9.1 0 0 1 9.8 3.1a9.1 9.1 0 1 0 11.1 11.1Z"/></symbol>
+</svg>
+<header><div class="ancho cabecera">
+ <a class="firma" href="index.html"><svg aria-hidden="true" viewBox="0 0 42 46">
+  <path fill="currentColor" fill-rule="evenodd" stroke="none" d="M25 1C32 0 41 13 40 23C39 31 29 40 24 44Q18 45 14 44C10 43 2 28 3 23C4 18 13 12 18 6Q22 1 25 1M17 16C14 17 10 23 11 25C12 28 16 31 18 31Q21 23 17 16M28 8a3.7 3.7 0 1 0 .1 0"/>
+ </svg><span>Enric Segarra <span>i Garibo</span></span></a>
+ <nav aria-label="Jardín"><a href="#fauna">Fauna</a><a href="Abrir.html#obras">Obras</a><a href="index.html#/exposicion-3d">Exposición 3D</a></nav>
+</div></header>
+<main class="ancho">
+ <div class="inicio">
+  <div class="titulo">
+   <p class="rotulo">Náquera <span>·</span> 17 obras al aire libre</p>
+   <h1>Jardín de las Salamandras</h1>
+  </div>
+  <div class="acciones">
+   <a class="ver" href="Jardin.mp4" data-video="olivos"> <svg aria-hidden="true" focusable="false"><use href="#camara"></use></svg> Ver el paseo <span>1:06</span></a>
+   <a class="entrar" data-entrada href="Visita.html#jardin">Entrar en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a>
+  </div>
+ </div>
+ <section aria-label="La luz del jardín">
+  <div class="panorama">
+   <button id="mirar" type="button" aria-label="Ampliar la vista del jardín">
+    <img id="paisaje" fetchpriority="high" src="motor/jardin/00-day.webp" width="2640" height="1650" alt="Móviles de colores y disco azul suspendidos entre las ramas de un olivo">
+    <span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span>
+   </button>
+  </div>
+  <div class="mandos">
+   <div class="vista">
+    <button class="prev" type="button" aria-label="Vista anterior"> <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></button>
+    <p aria-live="polite" aria-atomic="true"><span id="cuenta">01 / 03</span> <span id="lugar">Entre olivos</span></p>
+    <button class="next" type="button" aria-label="Vista siguiente"> <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></button>
+   </div>
+   <div class="horas" role="group" aria-label="Hora del día">
+    <button type="button" data-hora="day" aria-pressed="true"> <svg aria-hidden="true" focusable="false"><use href="#day"></use></svg> Día</button>
+    <button type="button" data-hora="sunset" aria-pressed="false"> <svg aria-hidden="true" focusable="false"><use href="#sunset"></use></svg> Atardecer</button>
+    <button type="button" data-hora="night" aria-pressed="false"> <svg aria-hidden="true" focusable="false"><use href="#night"></use></svg> Noche</button>
+   </div>
+  </div>
+ </section>
+ <section id="fauna" aria-labelledby="fauna-titulo">
+  <div class="fila">
+   <div><p class="rotulo">Fauna del jardín</p><h2 id="fauna-titulo">A ras de tierra y en vuelo</h2></div>
+   <p>Amplía una imagen o sigue al animal en 3D. Puedes acercarte, girar la cámara y detener el movimiento.</p>
+  </div>
+  <div class="album">
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Lagartija" data-fauna="0"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/lagartija-mini.webp" alt="Lagartija de escamas verdes en el camino de grava"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Lagartija</h3><a href="Visita.html?fauna=lagartija#jardin" aria-label="Seguir en 3D · Lagartija">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Petirrojo" data-fauna="1"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/petirrojo-mini.webp" alt="Petirrojo de pecho anaranjado posado en una rama"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Petirrojo</h3><a href="Visita.html?fauna=petirrojo#jardin" aria-label="Seguir en 3D · Petirrojo">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Salamandra" data-fauna="2"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/salamandra-mini.webp" alt="Salamandra negra con manchas amarillas en el camino de grava"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Salamandra</h3><a href="Visita.html?fauna=salamandra#jardin" aria-label="Seguir en 3D · Salamandra">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Herrerillo" data-fauna="3"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/herrerillo-mini.webp" alt="Herrerillo de plumaje azul y amarillo sobre una piedra"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Herrerillo</h3><a href="Visita.html?fauna=herrerillo#jardin" aria-label="Seguir en 3D · Herrerillo">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Mirlo" data-fauna="4"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/mirlo-mini.webp" alt="Mirlo negro de pico anaranjado en el jardín"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Mirlo</h3><a href="Visita.html?fauna=mirlo#jardin" aria-label="Seguir en 3D · Mirlo">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Golondrina" data-fauna="5"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/golondrina-mini.webp" alt="Golondrina con las alas abiertas en pleno vuelo"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Golondrina</h3><a href="Visita.html?fauna=golondrina#jardin" aria-label="Seguir en 3D · Golondrina">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Ardilla roja" data-fauna="6"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/ardilla-mini.webp" alt="Ardilla de cola rojiza erguida en el sendero"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Ardilla roja</h3><a href="Visita.html?fauna=ardilla#jardin" aria-label="Seguir en 3D · Ardilla roja">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Macaón" data-fauna="7"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/macaon-mini.webp" alt="Mariposa macaón de alas amarillas ribeteadas de negro"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Macaón</h3><a href="Visita.html?fauna=macaon#jardin" aria-label="Seguir en 3D · Macaón">Seguir en 3D  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a></div>
+   </article></div>
+ </section>
+ <section id="estudio" aria-labelledby="estudio-titulo">
+  <div class="fila">
+   <div><p class="rotulo">Vistas de estudio</p><h2 id="estudio-titulo">Del olivo a la alberca</h2></div>
+   <p>Amplía las imágenes para ver los detalles o descárgalas en formato PNG a 2.640 × 1.650 píxeles.</p>
+  </div>
+  <div class="album">
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · Entre olivos" data-lamina="0"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/00-entre-olivos-mini.webp" alt="Tres móviles sobre el sendero rodeado de olivos y arbustos"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>Entre olivos</h3><a href="salas/jardin/00-entre-olivos.png" download aria-label="Descargar PNG · Entre olivos">PNG  <svg aria-hidden="true" focusable="false"><use href="#descarga"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · El almendro" data-lamina="1"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/01-el-almendro-mini.webp" alt="Anillos de formas y colores entrelazados delante del almendro"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>El almendro</h3><a href="salas/jardin/01-el-almendro.png" download aria-label="Descargar PNG · El almendro">PNG  <svg aria-hidden="true" focusable="false"><use href="#descarga"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · La alberca" data-lamina="2"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/02-alberca-mini.webp" alt="Reflejos del jardín en el agua entre los nenúfares"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>La alberca</h3><a href="salas/jardin/02-alberca.png" download aria-label="Descargar PNG · La alberca">PNG  <svg aria-hidden="true" focusable="false"><use href="#descarga"></use></svg></a></div>
+   </article>
+   <article>
+    <button class="retrato" type="button" aria-label="Ampliar · El encuentro" data-lamina="3"><img width="736" height="460" loading="lazy" decoding="async" src="motor/jardin/04-encuentro-mini.webp" alt="Un petirrojo y una lagartija frente a frente sobre el borde de piedra"><span class="grande"> <svg aria-hidden="true" focusable="false"><use href="#ampliar"></use></svg></span></button>
+    <div><h3>El encuentro</h3><a href="salas/jardin/04-encuentro.png" download aria-label="Descargar PNG · El encuentro">PNG  <svg aria-hidden="true" focusable="false"><use href="#descarga"></use></svg></a></div>
+   </article></div>
+ </section>
+</main>
+<footer class="ancho">
+ <p>Interpretación en 3D del <a href="index.html#/jardin">Jardín de las Lagartijas</a> de Náquera a partir del archivo de Enric Segarra i Garibo.</p>
+ <a href="recorrido/jardin-animado.glb" download>Descargar jardín animado <span>GLB · 171 MB ↓</span></a>
+</footer>
+<dialog id="visor" aria-label="Imagen ampliada">
+ <div class="panel">
+  <div class="barra"><p id="enunciado" aria-live="polite"></p>
+   <a id="guardar" download aria-label="Descargar imagen" title="Descargar imagen"> <svg aria-hidden="true" focusable="false"><use href="#descarga"></use></svg></a>
+   <button id="lente" type="button" aria-label="Acercar la imagen" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6"/><path class="mas" d="M10 7v6"/></svg></button>
+   <button class="cerrar" type="button" autofocus aria-label="Cerrar ampliación"> <svg aria-hidden="true" focusable="false"><use href="#cruz"></use></svg></button></div>
+  <div class="imagen" tabindex="0" role="group" aria-label="Pulsa o usa la rueda para ampliar. Arrastra para recorrer la imagen."><img alt="" id="original" draggable="false"></div>
+  <div class="herramientas">
+   <button type="button" class="prev" aria-label="Imagen anterior"> <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></button>
+   <button type="button" class="next" aria-label="Imagen siguiente"> <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></button>
+   <a id="movimiento" class="ver" href="Jardin.mp4"> <svg aria-hidden="true" focusable="false"><use href="#camara"></use></svg> <span>Ver en movimiento</span></a>
+   <a id="seguir" href="Visita.html#jardin"><span>Entrar en 3D</span>  <svg aria-hidden="true" focusable="false"><use href="#flecha"></use></svg></a>
+  </div>
+ </div>
+</dialog>
+<dialog id="cine" aria-label="Vídeo del paseo">
+ <div class="panel">
+  <div class="barra"><p>Jardín de las Salamandras</p><button class="cerrar" type="button" autofocus aria-label="Cerrar vídeo"> <svg aria-hidden="true" focusable="false"><use href="#cruz"></use></svg></button></div>
+  <video preload="none" playsinline controls src="Jardin.mp4" aria-label="Paseo por el jardín y las salas, sin sonido"></video>
+  <div class="capitulos"><button type="button" data-capitulo="olivos"><span>0:00</span> Jardín</button><button type="button" data-capitulo="lagartija"><span>0:04</span> Fauna</button><button type="button" data-capitulo="ventana"><span>0:37</span> Galería</button><button type="button" data-capitulo="jardin"><span>0:47</span> Atardecer</button><button type="button" data-capitulo="puesta"><span>0:57</span> Anochecer</button></div>
+ </div>
+</dialog>
+<script type="application/json" id="datos">{"horas":{"day":"Día","sunset":"Atardecer","night":"Noche"},"vistas":[{"lugar":"Entre olivos","alt":"Móviles de colores y disco azul suspendidos entre las ramas de un olivo","toma":"olivos","fotos":{"day":"motor/jardin/00-day.webp","sunset":"motor/jardin/00-sunset.webp","night":"motor/jardin/00-night.webp"},"rincon":"olivos"},{"lugar":"El almendro","alt":"Anillos blancos, azules y de colores en el árbol junto al pabellón","toma":"color","fotos":{"day":"motor/jardin/05-day.webp","sunset":"motor/jardin/05-sunset.webp","night":"motor/jardin/05-night.webp"},"rincon":"almendro"},{"lugar":"La alberca","alt":"Nenúfares en la alberca de piedra junto al banco del porche","toma":"agua","fotos":{"day":"motor/jardin/08-day.webp","sunset":"motor/jardin/08-sunset.webp","night":"motor/jardin/08-night.webp"},"rincon":"alberca"}],"fauna":[{"id":"lagartija","nombre":"Lagartija","toma":"lagartija","alt":"Lagartija de escamas verdes en el camino de grava","mini":"motor/jardin/lagartija-mini.webp","foto":"motor/jardin/lagartija.webp","archivo":"salas/jardin/10-lagartija.png","href":"Visita.html?fauna=lagartija#jardin"},{"id":"petirrojo","nombre":"Petirrojo","toma":"robin","alt":"Petirrojo de pecho anaranjado posado en una rama","mini":"motor/jardin/petirrojo-mini.webp","foto":"motor/jardin/petirrojo.webp","archivo":"salas/jardin/11-petirrojo.png","href":"Visita.html?fauna=petirrojo#jardin"},{"id":"salamandra","nombre":"Salamandra","toma":"salamandra","alt":"Salamandra negra con manchas amarillas en el camino de grava","mini":"motor/jardin/salamandra-mini.webp","foto":"motor/jardin/salamandra.webp","archivo":"salas/jardin/12-salamandra.png","href":"Visita.html?fauna=salamandra#jardin"},{"id":"herrerillo","nombre":"Herrerillo","toma":"herrerillo","alt":"Herrerillo de plumaje azul y amarillo sobre una piedra","mini":"motor/jardin/herrerillo-mini.webp","foto":"motor/jardin/herrerillo.webp","archivo":"salas/jardin/13-herrerillo.png","href":"Visita.html?fauna=herrerillo#jardin"},{"id":"mirlo","nombre":"Mirlo","toma":"mirlo","alt":"Mirlo negro de pico anaranjado en el jardín","mini":"motor/jardin/mirlo-mini.webp","foto":"motor/jardin/mirlo.webp","archivo":"salas/jardin/14-mirlo.png","href":"Visita.html?fauna=mirlo#jardin"},{"id":"golondrina","nombre":"Golondrina","toma":"golondrina","alt":"Golondrina con las alas abiertas en pleno vuelo","mini":"motor/jardin/golondrina-mini.webp","foto":"motor/jardin/golondrina.webp","archivo":"salas/jardin/15-golondrina.png","href":"Visita.html?fauna=golondrina#jardin"},{"id":"ardilla","nombre":"Ardilla roja","toma":"ardilla","alt":"Ardilla de cola rojiza erguida en el sendero","mini":"motor/jardin/ardilla-mini.webp","foto":"motor/jardin/ardilla.webp","archivo":"salas/jardin/16-ardilla-roja.png","href":"Visita.html?fauna=ardilla#jardin"},{"id":"macaon","nombre":"Macaón","toma":"macaon","alt":"Mariposa macaón de alas amarillas ribeteadas de negro","mini":"motor/jardin/macaon-mini.webp","foto":"motor/jardin/macaon.webp","archivo":"salas/jardin/17-macaon.png","href":"Visita.html?fauna=macaon#jardin"}],"estudio":[{"nombre":"Entre olivos","toma":"olivos","alt":"Tres móviles sobre el sendero rodeado de olivos y arbustos","archivo":"salas/jardin/00-entre-olivos.png","mini":"motor/jardin/00-entre-olivos-mini.webp","foto":"motor/jardin/00-entre-olivos.webp","href":"Visita.html?rincon=olivos#jardin"},{"nombre":"El almendro","toma":"color","alt":"Anillos de formas y colores entrelazados delante del almendro","archivo":"salas/jardin/01-el-almendro.png","mini":"motor/jardin/01-el-almendro-mini.webp","foto":"motor/jardin/01-el-almendro.webp","href":"Visita.html?rincon=almendro#jardin"},{"nombre":"La alberca","toma":"agua","alt":"Reflejos del jardín en el agua entre los nenúfares","archivo":"salas/jardin/02-alberca.png","mini":"motor/jardin/02-alberca-mini.webp","foto":"motor/jardin/02-alberca.webp","href":"Visita.html?rincon=alberca#jardin"},{"nombre":"El encuentro","toma":"agua","alt":"Un petirrojo y una lagartija frente a frente sobre el borde de piedra","archivo":"salas/jardin/04-encuentro.png","mini":"motor/jardin/04-encuentro-mini.webp","foto":"motor/jardin/04-encuentro.webp","href":"Visita.html?rincon=alberca#jardin"}],"salto":{"olivos":0,"lagartija":4.4,"robin":8.9,"golondrina":12.2,"color":15.9,"herrerillo":19.1,"agua":22.6,"salamandra":25.9,"porche":29.8,"ardilla":32.8,"ventana":37,"banco":40.6,"hierro":43.7,"jardin":47,"mirlo":50.1,"macaon":53.333333333333336,"puesta":57.2},"video":true}</script>
+</body>
+</html>

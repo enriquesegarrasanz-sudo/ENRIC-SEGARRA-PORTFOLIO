@@ -1,3 +1,11 @@
+## Edición web del 24 de diciembre de 2026
+
+La portada abre el vestíbulo de cinco puertas. «Salas 3D» muestra las siete galerías. El menú enlaza a las secciones del archivo, los modelos con luz regulable, las vistas de estudio, el jardín y el paseo. En conexiones lentas se puede activar la bienvenida desde el selector de compañía.
+
+La visita usa `dist/entradas/ligera/Visita.html`. La gestión de `Gestionar.html` es local al navegador y dispone de exportación e importación. Los cambios personales no se publican en el catálogo.
+
+Para validar, ejecutar `npm run check` y `node scripts/preparar-publicacion.mjs --check` después de incorporar los recursos al índice de Git. La publicación en main prepara una carpeta nueva en `.local/publicacion` con los WebP del archivo, las salas actuales y redirecciones de las rutas anteriores. Los modelos detallados y la descarga en dos partes del jardín se sirven bajo demanda desde versiones fijas del repositorio. La edición para uso sin conexión se mantiene por separado.
+
 # SEGARRA Y GARIBO — Obra y memoria
 
 Portfolio, catálogo visual y memoria artística. Reorganizado el 14 de octubre de 2026 según las indicaciones del artista.
@@ -7,10 +15,10 @@ El menú reúne Inicio, Móviles, Escultura, Jardín de las Lagartijas, Pintura,
 ## Qué contiene
 
 - Inicio con acceso directo a obra, arte infantil, exposiciones, archivo visual, artista y contacto.
-- Obra: 221 fichas, cuatro disciplinas, familias, búsqueda, cuadrícula, recorrido vertical y galerías por pieza.
+- Obra: 217 fichas, cuatro disciplinas, familias, búsqueda, cuadrícula, recorrido vertical y galerías por pieza.
 - Arte infantil: proyecto, obras infantiles, talleres, formación docente, exposiciones y textos.
 - Exposiciones reunidas en un apartado propio.
-- Trayectoria: siete capítulos visuales con navegación entre imágenes y documentos. El archivo reúne 27 álbumes.
+- Trayectoria: siete capítulos visuales con navegación entre imágenes y documentos. El archivo reúne 32 álbumes.
 - Artista y contacto pendiente de completar con datos profesionales aprobados.
 - Ampliación de imágenes, navegación móvil y enlaces entre obras, álbumes y contextos.
 
@@ -26,7 +34,7 @@ npm run dev
 
 Abrir `http://127.0.0.1:4173`. Para parar, usar Ctrl+C en esa terminal. El servidor sirve exclusivamente `dist/` y escucha solo en el equipo local.
 
-También puede alojarse `dist/` en un servidor de archivos estáticos. La navegación usa fragmentos (`#/obra`, `#/exposiciones`, `#/imagenes`), por lo que no requiere reglas especiales de redirección. Se mantiene `noindex` mientras se revisa.
+También puede alojarse `dist/` en un servidor de archivos estáticos. La navegación usa fragmentos (`#/obra`, `#/exposiciones`, `#/imagenes`), por lo que no requiere reglas especiales de redirección. La publicación permite la indexación de las páginas de catálogo.
 
 ## Dónde cambiar cada cosa
 

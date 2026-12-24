@@ -5054,3 +5054,7 @@ dialog#image-dialog[open] {
     min-height: 40px;
   }
 }
+
+.museo-enlaces { display:flex; flex-wrap:wrap; gap:.3rem 1.6rem; margin:0 0 1.5rem }
+.museo-enlaces a { display:inline-flex; align-items:center; min-height:44px; font-size:.96rem; border-bottom:1px solid currentColor }
+.museo-enlaces a:hover { color:#8a4228 }
