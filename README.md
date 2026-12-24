@@ -4,7 +4,7 @@ La portada abre el vestíbulo de cinco puertas. «Salas 3D» muestra las siete g
 
 La visita usa `dist/entradas/ligera/Visita.html`. La gestión de `Gestionar.html` es local al navegador y dispone de exportación e importación. Los cambios personales no se publican en el catálogo.
 
-Para validar, ejecutar `npm run check` y `node scripts/preparar-publicacion.mjs --check` después de incorporar los recursos al índice de Git. La publicación en main prepara una carpeta nueva en `.local/publicacion` con los WebP del archivo, las salas actuales y redirecciones de las rutas anteriores. Los modelos detallados y la descarga en dos partes del jardín se sirven bajo demanda desde versiones fijas del repositorio. La edición para uso sin conexión se mantiene por separado.
+Para validar, ejecutar `npm run check` y `node scripts/preparar-publicacion.mjs --check` después de incorporar los recursos al índice de Git. Cloudflare Pages publica el dominio oficial desde `dist`. La publicación de GitHub Pages en main prepara una carpeta nueva en `.local/publicacion` con los WebP del archivo, las salas actuales y redirecciones de las rutas anteriores. Los modelos detallados y la descarga en dos partes del jardín se sirven bajo demanda desde versiones fijas del repositorio. La edición para uso sin conexión se mantiene por separado.
 
 # SEGARRA Y GARIBO — Obra y memoria
 

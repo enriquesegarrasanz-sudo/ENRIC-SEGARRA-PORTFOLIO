@@ -4,6 +4,7 @@
 - Las 217 fichas conservan sus identificadores. Se enlazan las 68 reconstrucciones, el control de iluminación, las 25 vistas de estudio, el jardín, su fauna, los vídeos y los paisajes. Los modelos completos coinciden con la edición de texturas de f1f3034.
 - Gestión, notas y rótulos residen en el navegador de cada visitante. El intercambio es manual mediante copias. Las fotografías del museo conservan sus referencias ARC. Se excluyen el taller, las copias privadas y los originales de trabajo.
 - La preparación para GitHub Pages comprueba las rutas, el tamaño y los modelos antes de desplegar. Los enlaces de la galería anterior se mantienen mediante redirecciones. En los visores se requieren WebGL y un navegador moderno. El álbum fotográfico está disponible también sin WebGL.
+- Cloudflare Pages sirve el dominio oficial desde dist. GitHub Pages prepara su propia carpeta. Los vídeos se han ajustado al límite de 25 MiB por recurso. Ambos destinos mantienen las mismas redirecciones de salas antiguas.
 - Comprobadas las siete salas y las secciones del catálogo en Edge, con pruebas adicionales a 390 px de ancho para portada, galería, detalle, jardín, móviles y gestión.
 
 ## Obras en detalle en la web oficial

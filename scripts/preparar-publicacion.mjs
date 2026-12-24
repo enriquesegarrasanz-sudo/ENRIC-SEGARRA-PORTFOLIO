@@ -1,4 +1,4 @@
-import { readFile, mkdir, writeFile, copyFile, stat, rename } from "node:fs/promises";
+import { readFile, mkdir, copyFile, stat, rename } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, posix } from "node:path";
@@ -12,7 +12,8 @@ const files = execFileSync("git", ["ls-files", "-z", "--", "dist"], {
   encoding: "utf8", maxBuffer: 8 * 1024 * 1024
 }).split("\0").filter(Boolean).map(name => name.slice(5));
 const publicos = new Set(files.filter(name => {
-  if (/^(review\/|local-gallery\.json$|galeria-3d\/)/.test(name)) return false;
+  if (/^(review\/|local-gallery\.json$)/.test(name)) return false;
+  if (name.startsWith("galeria-3d/")) return name.endsWith(".html");
   if (name.startsWith("assets/")) return name.endsWith(".webp");
   return true;
 }));
@@ -74,25 +75,17 @@ const prueba = process.argv.includes("--check");
 const salida = ".local/publicacion";
 const temporal = salida + "-" + process.pid;
 let bytes = 0;
-async function preparar(name, html) {
+async function preparar(name) {
   const origen = join("dist", name);
-  bytes += html ? Buffer.byteLength(html) : (await stat(origen)).size;
+  const {size} = await stat(origen);
+  assert(size <= 25 * 1024 * 1024, "Archivo demasiado grande para Cloudflare Pages: " + name);
+  bytes += size;
   if (prueba) return;
   const destino = join(temporal, name);
   await mkdir(dirname(destino), {recursive:true});
-  if (html) await writeFile(destino, html);
-  else await copyFile(origen, destino);
+  await copyFile(origen, destino);
 }
 for (const name of publicos) await preparar(name);
-for (const name of files.filter(n => n.startsWith("galeria-3d/") && n.endsWith(".html"))) {
-  const guia = /personajes|floki|cartoon/.test(name);
-  const destino = guia ? "../Abrir.html#enric-y-floki" : "../entradas/ligera/Visita.html";
-  await preparar(name, `<!doctype html><html lang="es"><meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Museo de Enric Segarra i Garibo</title>
-  <script>location.replace("${destino}"${guia ? "" : "+location.search+location.hash"})</script>
-  <a href="${destino}">Entrar en el museo</a></html>`);
-}
 assert(bytes < 1_000_000_000, "Revisar el tamaño antes de publicar");
 if (!prueba) await rename(temporal, salida);
 console.log(coleccion.length, "fichas, 68 modelos y", museo.salas.length, "vistas de sala.", publicos.size, "archivos y accesos anteriores.", bytes, "bytes.");
