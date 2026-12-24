@@ -10,6 +10,33 @@ import { collections } from "./collections.js?v=20261026-gatos";
 import { journeyEntries } from "./journey.js";
 import { redirects } from "./catalogue.js?v=20261026-gatos";
 
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-modelo]");
+  if (!button) return;
+  const dialog = document.createElement("dialog");
+  dialog.style.cssText = "width:min(1240px,96vw);height:92dvh;max-width:none;max-height:none;padding:0;border:0;background:#f4f2eb;margin:auto";
+  const frame = document.createElement("iframe");
+  frame.title = button.textContent + " · " + button.dataset.modelo;
+  frame.src = "detalle-3d/index.html#" + button.dataset.modelo.toLowerCase();
+  frame.style.cssText = "width:100%;height:100%;border:0;display:block";
+  const close = () => dialog.close();
+  function message(e) {
+    if (e.source === frame.contentWindow && e.data === "cerrar-detalle") close();
+  }
+  window.addEventListener("message", message);
+  window.addEventListener("hashchange", close);
+  dialog.addEventListener("close", () => {
+    window.removeEventListener("message", message);
+    window.removeEventListener("hashchange", close);
+    dialog.remove();
+    button.focus({preventScroll:true});
+  });
+  dialog.onclick = close;
+  dialog.append(frame);
+  document.body.append(dialog);
+  dialog.showModal();
+});
+
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 import {
   buildPhotoIndex,
@@ -872,6 +899,7 @@ function workDetail(w) {
         `<p class="work-series">${a(seriesFilterPath, esc(sLabel) + " " + arrow)}</p>` +
         (w.text && w.text !== w.label + "." ? prose([w.text]) : "") +
         `<div class="work-actions-minimal">` +
+          (/^(?:MOV-(?:00[1-9]|0[12]\d|03[0-3])|ESC-(?:00[5-9]|01[0-5]|03[1-9]|04[0-57-9]|05[0-5]))$/.test(w.reference) ? `<button type="button" class="btn-minimal-3d" data-modelo="${esc(w.reference)}">Girar obra en 3D ↗</button>` : "") +
           `<a class="btn-minimal-3d" href="${direct3dUrl}">Ver en ${esc(info3d.roomLabel)} <span aria-hidden="true">↗</span></a>` +
           `<button type="button" class="btn-minimal-secondary" data-start-animatica="series" data-work-id="${esc(w.id)}">Presentación</button>` +
           (info3d.gardenAlso ? `<a class="quiet-3d-link" href="${garden3dUrl}">Jardín 3D ↗</a>` : "") +

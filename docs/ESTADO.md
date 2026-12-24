@@ -1,3 +1,7 @@
+## Obras en detalle en la web oficial
+
+Las 35 esculturas y los 33 móviles con modelo incorporan el botón «Girar obra en 3D» en su ficha. El visor de dist/detalle-3d carga solo la pieza solicitada desde modelos-v4 del repositorio público, fijada al commit f1f3034. Se mantienen los enlaces a las salas y las fotografías originales. Para actualizar los modelos hay que publicar primero los GLB comprimidos y actualizar el identificador de versión en motor/escultura.js del visor.
+
 ## 2026-11-13 — Perfeccionamiento integral de la «Versión fotografía» en las 7 salas 3D y montaje real de `MOV-017` (`release 1341cfa6b2`)
 
 - **183 recortes alfa regenerados con calados interiores y proporciones exactas (`dist/galeria-3d/assets/cut-*.webp`, `dist/galeria-3d/world.js`)**:

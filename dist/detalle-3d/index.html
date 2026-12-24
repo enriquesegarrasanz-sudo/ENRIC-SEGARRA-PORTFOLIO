@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Obra en 3D · SEGARRA Y GARIBO</title>
+<style>
+body{margin:0;display:grid;grid-template-rows:auto 1fr auto;height:100dvh;background:radial-gradient(ellipse at 42% 41%,#faf9f5,#dfdcd2);font:16px system-ui;color:#292b26}
+header,footer{display:flex;align-items:center;justify-content:space-between;padding:10px 3%;gap:8px}
+main{min-height:0;position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+button{color:inherit;background:#fff9;border:1px solid #0003;padding:0 14px;min-height:44px;min-width:44px;font:inherit;cursor:pointer;border-radius:4px}
+button:hover{background:white}
+#cerrar{white-space:nowrap}
+canvas:focus:not(:focus-visible){outline:none}
+footer{justify-content:center}small{margin-right:12px}
+#estado{position:absolute;inset:40% 8% auto;text-align:center}
+@media(max-width:580px){footer{flex-wrap:wrap}small{width:100%;text-align:center}header{font-size:14px}}
+</style>
+<header><strong id="titulo"></strong><button id="cerrar">Cerrar ×</button></header>
+<main><div role="status" id="estado">Cargando la obra en 3D…</div></main>
+<footer><small>Arrastra para girar · Usa dos dedos para ampliar</small><button id="menos" aria-label="Alejar">−</button><button id="centro">Centrar</button><button id="mas" aria-label="Acercar">+</button></footer>
+<script src="obras.js"></script>
+<script src="motor/acabados.js"></script>
+<script src="motor/escultura.js"></script>
+<script>
+const obra=window.obras[location.hash.slice(1)]
+const el=id=>document.getElementById(id)
+el('cerrar').onclick=()=>parent.postMessage('cerrar-detalle',location.origin)
+onkeydown=e=>{if(e.key==='Escape')el('cerrar').click()}
+el('titulo').textContent=obra.id.toUpperCase()+' · '+obra.titulo
+el('mas').onclick=()=>escultura.zoom(1.3)
+el('menos').onclick=()=>escultura.zoom(1/1.3)
+el('centro').onclick=()=>escultura.reset()
+escultura.show(document.querySelector('main'),obra).then(()=>{
+ el('estado')?.remove()
+ document.querySelector('canvas').focus()
+}).catch(e=>{
+ console.error(e)
+ el('estado').textContent='No se ha podido abrir el modelo. '
+ const retry=document.createElement('button')
+ retry.textContent='Reintentar'
+ retry.onclick=()=>location.reload()
+ el('estado').append(retry)
+})
+</script>
+</html>
