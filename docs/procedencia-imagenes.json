@@ -29736,5 +29736,21 @@
     "original": "fotos/mov-033-arc1.webp",
     "transformacion": "Copia WebP del museo para comparación con el modelo 3D de MOV-033.",
     "sha256": "a8da15223faa4ac3e327e72fce22bab681e575eb49a1e7ae5aa5b1d0b315c64f"
+  },
+  {
+    "asset": "entradas/ligera/texturas/arc-015122.js",
+    "archivo_id": "ARC-015122",
+    "original": "assets/arc-015122.webp",
+    "transformacion": "WebP idéntico en Base64 para la textura de PIN-014 al abrir la visita desde disco.",
+    "width": 1600,
+    "height": 1067
+  },
+  {
+    "asset": "entradas/ligera/texturas/arc-015202.js",
+    "archivo_id": "ARC-015202",
+    "original": "assets/arc-015202.webp",
+    "transformacion": "WebP idéntico en Base64 para la textura de PIN-060 al abrir la visita desde disco.",
+    "width": 1600,
+    "height": 1067
   }
 ]

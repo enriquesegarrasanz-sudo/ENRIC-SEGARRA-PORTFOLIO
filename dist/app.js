@@ -86,7 +86,7 @@ const sectionHead = (label, path, text = "Ver todo") =>
   `<div class="section-head"><h2>${esc(label)}</h2>${path ? a(path, esc(text) + " " + arrow) : ""}</div>`;
 const room3dUrl = (space, query = "") => {
   const base = "entradas/ligera/Visita.html";
-  return `${base}?v=paso6&general=1${query ? "&" + query : ""}#${space}`;
+  return `${base}?v=paso7&general=1${query ? "&" + query : ""}#${space}`;
 };
 const GARDEN_3D_REFS = new Set([
   "MOV-016", "MOV-017", "MOV-018", "MOV-019", "MOV-022", "MOV-023",

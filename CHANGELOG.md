@@ -1,3 +1,10 @@
+## 2026-12-24 — Materiales, luz y bancos en las seis galerías 3D
+
+- La Galería Blanca, Formas orgánicas, Planos curvos y Móviles tienen losas de caliza con juntas finas. Pintura y Dibujo tienen tarima de roble. Los reflejos cambian al andar y al variar la hora y la intensidad de los focos.
+- Los techos incorporan lucernarios con difusor y perfiles en relieve. Las paredes tienen un acabado mineral y sombras de contacto en los encuentros con vigas, rodapiés y mamparas.
+- Los bancos tienen tres tablas con cantos redondeados, bastidores de acero, tornillos de latón y apoyos de caucho. Se agrupan las piezas repetidas, las molduras de los marcos, los apliques y las fijaciones de los móviles para aligerar el dibujo.
+- Al abrir la visita desde disco, PIN-014 y PIN-060 se muestran con sus fotografías de archivo. La visita web mantiene la carga progresiva.
+
 ## 2026-12-24 — Cruce de puertas en tercera persona
 
 - Al pasar de una sala a otra, los dos guías conservan el paso y su posición relativa en el nuevo espacio. La cámara queda delante del fondo de la puerta exterior. Se ha probado la salida de la Galería Blanca al jardín con ambos personajes en pantalla vertical.

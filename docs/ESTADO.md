@@ -1,3 +1,10 @@
+## 2026-12-24 — Interiores de las seis galerías
+
+- `node scripts/ajustar-salas.cjs` integra `scripts/interiores.js` en la visita web a partir del visor del taller. Los acabados conservan las coordenadas del atlas de luz de Blender, la planta de las salas y las zonas de paso. El roble y la caliza se reutilizan entre salas. La iluminación satinada se calcula a partir de las ventanas y los lucernarios, en la misma pasada de dibujo. En pantallas táctiles se simplifica la capa de barniz y se reducen las muestras de textura.
+- El generador empaqueta además las tomas ARC-015122 y ARC-015202 para WebGL en disco. Solo se piden con `file:`. La prueba `node scripts/preparar-publicacion.mjs --check` comprueba su igualdad byte por byte con los WebP del archivo. Los enlaces y la precarga del visor usan `paso7`.
+- En Edge, comparando con `6697dbb` a 950 × 594 píxeles, de día y sin guías, la vista de Pintura desde [2.7, 1.62, 36.69] hacia [-1.17, 1.94, 30] con campo vertical de 48° pasó de 127 200 a 73 280 triángulos y de 956 a 623 llamadas de dibujo. En el primer plano del banco de la Galería Blanca se pasó de 33 651 a 24 103 triángulos. Son medidas de esos encuadres.
+- Se probó la apertura directa de `dist/entradas/ligera/Visita.html` y la selección de una pintura. Con pantalla táctil emulada de 390 × 844 se recorrieron los seis interiores, el jardín y el regreso a la Galería Blanca, incluidos los cambios de hora y de guía. Falta medir la fluidez en un teléfono físico.
+
 ## 2026-12-24 — Cruce de puertas en tercera persona
 
 - Al pasar de una sala a otra, los dos guías conservan el paso y su posición relativa en el nuevo espacio. La cámara queda delante del fondo de la puerta exterior. Se ha probado la salida de la Galería Blanca al jardín con ambos personajes en pantalla vertical.

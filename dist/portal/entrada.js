@@ -21,7 +21,7 @@
     enlace("stylesheet", "styles.css?v=paso5");
     const app = document.createElement("script");
     app.type = "module";
-    app.src = "app.js?v=paso6";
+    app.src = "app.js?v=paso7";
     document.addEventListener("DOMContentLoaded", () => document.head.append(app), {once:true});
     return;
   }
@@ -33,7 +33,7 @@
   enlace("stylesheet", "estilo.css?v=paso5");
   enlace("stylesheet", "vestibulo.css?v=paso5");
   const scripts = ["ligera/movil/catalogo.js?v=paso5", "ligera/movil/indice.js?v=paso5",
-    "galeria.js?v=paso5", "vestibulo.js?v=paso6", "accesos.js?v=paso6"];
+    "galeria.js?v=paso5", "vestibulo.js?v=paso7", "accesos.js?v=paso7"];
   for (const src of scripts) enlace("preload", src, { as:"script" });
   const red = navigator.connection;
   if (!matchMedia("(pointer:coarse), (max-width:760px)").matches &&

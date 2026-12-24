@@ -306,13 +306,22 @@ cambiar(antiguoPaso,[
  '  }'
 ].join('\n'))
 cambiar('c.dogWalk||0,distance>.08&&!selected?1:0','c.dogWalk||0,camina?1:0')
-// La cuadrícula del visor solo necesita las miniaturas mientras no se mira una obra.
+// En disco el navegador impide usar un WebP vecino directamente en WebGL.
+// Empaquetar las dos tomas de archivo como las demás texturas de la visita.
+// La web conserva sus miniaturas y solo descarga la foto al acercarse.
+for(const id of ['015122','015202']){
+ const url='assets/arc-'+id+'.webp'
+ const foto=fs.readFileSync(path.join('dist',url)).toString('base64')
+ fs.writeFileSync('dist/entradas/ligera/texturas/arc-'+id+'.js',
+  'window.recurso["'+url+'"]="data:image/webp;base64,'+foto+'";\n')
+}
 cambiar('if(formatosES.has(texturas[url])){',[
  "const fotoArchivo=/assets\\/arc-(015122|015202)\\.webp$/.test(url)",
- " if(fotoArchivo||formatosES.has(texturas[url])){"
+ " if(fotoArchivo&&location.protocol==='file:')texturas[url]='entradas/ligera/texturas/'+url.slice(7,-5)+'.js'",
+ " else if(fotoArchivo||formatosES.has(texturas[url])){"
 ].join('\n'))
 cambiar("if(location.protocol!=='file:'&&!formatosES.has(texturas[url]))im.src=url",
- "if(fotoArchivo)im.src=url.replace('/arc-','/thumb-')\n else if(location.protocol!=='file:'&&!formatosES.has(texturas[url]))im.src=url")
+ "if(fotoArchivo&&location.protocol!=='file:')im.src=url.replace('/arc-','/thumb-')\n else if(location.protocol!=='file:'&&!formatosES.has(texturas[url]))im.src=url")
 
 // Usar la posición del visitante. Mantener la foto como botón durante la
 // marcha y abrir la obra cuando se detiene a mirarla. Cerrar inhibe la reapertura.
@@ -449,6 +458,58 @@ cambiar("luz.position.set(-2.2,3.8,3.2).applyAxisAngle(THREE.Object3D.DEFAULT_UP
   "    luz.position.set(-2.2,3.8,3.2).applyAxisAngle(THREE.Object3D.DEFAULT_UP,ang*.38+Math.atan2(dir.y,dir.x))"
 ].join('\n'))
 cambiar("escena.environmentIntensity=.4","escena.environmentIntensity=.26+.14*dia")
+
+// Arquitectura de las seis naves. El suelo transitorio solo recibe sombras y
+// pulsaciones. Evitar crear seis lienzos de 1024² que el atlas sustituía.
+function sustituirTramo(inicio,fin,texto){
+ const a=fuente.indexOf(inicio),b=fuente.indexOf(fin,a+inicio.length)
+ if(a<0||b<=a)throw Error('Revisar el visor en '+inicio)
+ cambiar(fuente.slice(a,b),texto+'\n')
+}
+const interiores=fs.readFileSync(path.join(__dirname,'interiores.js'),'utf8').replaceAll('\r\n','\n')
+sustituirTramo('function addFramedMolding(','function enhanceIndoorArchitecture(','')
+sustituirTramo('function texturaSuelo(m,world){','function proyectarClaraboya(',interiores)
+sustituirTramo('function getTravertineFloorMaterial(','function getWallShadowTexture()',[
+ 'function getTravertineFloorMaterial(){return new THREE.MeshBasicMaterial({visible:false})}',
+ 'const getOakParquetFloorMaterial=getTravertineFloorMaterial'
+].join('\n'))
+cambiar('let travertineFloorCache=null,pedestalStoneMatCache=null,oakFloorCache=null,','let pedestalStoneMatCache=null,')
+cambiar("  if(k==='suelo')texturaSuelo(m,w)\n",'')
+cambiar(" const exterior=vistaPatio(plan.num)",[
+ " const exterior=vistaPatio(plan.num)",
+ " const piedra=plan.num>30?mapaInterior('caliza').catch(()=>null):null"
+].join('\n'))
+cambiar(' await Promise.all([...loads,amueblar(w)])',[
+ ' const [caliza]=await Promise.all([piedra,...loads,amueblar(w)])',
+ ' if(plan.num>30)revestirNave(w,grupo,caliza)'
+].join('\n'))
+// El dibujo se sigue agrupando por material en mallas instanciadas.
+sustituirTramo(" const madera=await imagenNatural('roble',true)",' // Cada material se dibuja',[
+ " const madera=await mapaInterior('roble')",
+ ' if(w.disposed){madera.dispose();return}',
+ ' const {roble,acero,metal,caucho}=materialesBanco(madera)'
+].join('\n'))
+sustituirTramo('  function banco(b){','  function taburete(',
+ '  const banco=b=>montarBanco(b,tablero,torno,roble,acero,metal,caucho)')
+// Un segmento para cada bisel y uno para el paño plano. Los vértices
+// duplicados en los cantos comparten normal y conservan la curva del reflejo.
+cambiar('new THREE.BoxGeometry(x,y,z,7,7,7)','new THREE.BoxGeometry(x,y,z,3,3,3)')
+cambiar('   const pasos=[0,.37,.73,1]\n','')
+sustituirTramo('     const ix=Math.round((1-Math.abs(u[k]/dims[k]))','    }\n    v.copy(u).clamp',
+ '     u[k]=Math.sign(u[k])*(dims[k]-(Math.abs(u[k])<dims[k]*.5?b:0))')
+cambiar('asiento,72,','asiento,36,')
+cambiar('r*.724,h-.045]],56,','r*.724,h-.045]],28,')
+cambiar('[0,l]],14,tono,v.normalize())','[0,l]],10,tono,v.normalize())')
+// La sombra rectangular de las peanas reemplaza los planos circulares.
+const sombraPeana='softShadow(world.scene,position[0],position[2],Math.max(1.18,Math.max(pedW,pedD)*2.08),.26);'
+cambiar(sombraPeana,"if(!naves[world.id]||effPedH<=0||opts.mount==='wood_stool')"+sombraPeana)
+cambiar("const data=k==='patio'?patioContinuo(raw):abrirHueco(",
+ "const data=k==='led'&&plan.num>30?frenteLentes(raw):k==='patio'?patioContinuo(raw):abrirHueco(")
+const cable=' rod(world.scene,[anchorPos[0],ceilingY,anchorPos[2]],anchorPos,'
+cambiar(cable," if(world.id==='mobiles')(world.suspensiones??=[]).push(anchorPos)\n else"+cable)
+cambiar("if(levelTag!=='branch'){const mount=", "if(world.id!=='mobiles'&&levelTag!=='branch'){const mount=")
+cambiar("   if(o.isLight&&o.shadow?.map){","   if(o.isInstancedMesh)o.dispose()\n   if(o.isLight&&o.shadow?.map){")
+
 new (require('node:vm').Script)(fuente)
 const js=zlib.gzipSync(Buffer.from(fuente),{level:9}).toString('base64')
 fs.writeFileSync('dist/entradas/ligera/salas.js',paquete.replace(datos,js))

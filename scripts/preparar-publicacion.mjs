@@ -65,6 +65,13 @@ for (const [ref, arc] of [["pin-014", "015122"], ["pin-060", "015202"]]) {
   assert.equal(entrada.foto, "../" + toma.src);
   assert.equal(mediosES.foto(ref), entrada.foto);
   assert.equal(mediosES.mini(ref), "../" + toma.mini);
+  const archivoLocal = "entradas/ligera/texturas/arc-" + arc + ".js";
+  comprobar(archivoLocal);
+  const recurso = {};
+  runInNewContext(await readFile("dist/" + archivoLocal, "utf8"), {window:{recurso}});
+  const original = await readFile("dist/" + toma.src, "base64");
+  assert.equal(recurso[toma.src] === "data:image/webp;base64," + original, true,
+    "La textura local debe conservar la fotografía completa de " + ref);
 }
 comprobar("entradas/color-obra.css");
 let acabados = 0;
