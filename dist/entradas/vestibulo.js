@@ -21,11 +21,11 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   ayuda.className='pista'
   ayuda.innerHTML='<span role="status"></span><button class="centrar" hidden>Volver al centro</button><button class="saltar" hidden>Saltar '+icon('ir',15)+'</button>'
   hero.append(ayuda)
-  let modo='personaje',empezado=false,escena=null,fallo=false,ultima='personaje',interrumpida=false,activa=true
+  let modo='sola',empezado=false,escena=null,fallo=false,ultima='personaje',interrumpida=false,activa=true
   const viaje=window.viajeES,medios=window.mediosES
   const ahorrarGuias=()=>navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
   let diferido=ahorrarGuias()||location.hash.includes('?sala=')
-  let bienvenida=!reduccion.matches&&!location.hash.includes('?sala=')
+  let bienvenida=!reduccion.matches&&!diferido
   try{
     if(sessionStorage.getItem('enric.bienvenida.paso5'))bienvenida=false
     const anterior=sessionStorage.getItem('enric.compania')
@@ -38,15 +38,9 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   lista.append(repetir)
   // La elección de compañía se hace dentro de cada sala.
   $('.atriotitulo',hero).hidden=true
-  let reloj
-  function anunciar(presentando){
-    clearTimeout(reloj)
-    if(presentando)reloj=setTimeout(omitir,8000)
-  }
   function fin(){
     bienvenida=false
     try{sessionStorage.setItem('enric.bienvenida.paso5','1')}catch{}
-    anunciar(false)
     pista()
   }
   function omitir(){
@@ -92,14 +86,23 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     lista.querySelectorAll('[data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===m)))
     desplegar(false)
     pista()
-    escena?.elegir(modo)
+    if(escena)aplicarModo()
+  }
+  async function aplicarModo(){
+    const elegido=modo
+    try{await escena.elegir(elegido)}
+    catch(error){
+      if(modo!==elegido)return
+      cambiar('sola')
+      $('.pista span').textContent='No se han podido cargar los personajes. Puedes entrar sin ellos.'
+      console.warn('Compañía no disponible',error)
+    }
   }
   cambiar(modo,false)
-  anunciar(bienvenida)
   repetir.onclick=()=>{
     cambiar('personaje')
     bienvenida=true
-    anunciar(true);pista()
+    pista()
     if(escena)presentar()
     else iniciar()
     saltar.focus({preventScroll:true})
@@ -247,7 +250,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     clearTimeout(arranque)
     if(!interrumpida&&activa&&!empezado&&!diferido){
       const comenzar=()=>{
-        if(ahorrarGuias()){diferido=true;pista();return}
+        if(ahorrarGuias()){diferido=true;fin();return}
         iniciar()
       }
       if(performance.now()<margen)arranque=setTimeout(comenzar,margen-performance.now())
@@ -262,7 +265,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   function adelantarVisita(){
     if(location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
 
-    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso9','../motor/datos.js','../motor/escultura.js']){
+    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso10','../motor/datos.js','../motor/escultura.js']){
       const l=document.createElement('link')
       l.rel='prefetch';l.as=src.endsWith('webp')?'image':'script';l.fetchPriority='low';l.href=src
       document.head.append(l)
@@ -276,9 +279,9 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     repetir.innerHTML='Repetir bienvenida '+icon('giro',19)
     pista()
     try{
-      await Promise.all([cargar('base3d.js?v=paso5'),cargar('sala.js?v=paso5')])
+      await Promise.all([cargar('base3d.js?v=paso10'),cargar('sala.js?v=paso10')])
       escena=await window.salaEnric({hero,reduccion})
-      escena.elegir(modo)
+      aplicarModo()
       if(bienvenida&&activa&&!interrumpida)presentar()
       else if(bienvenida)fin()
       setTimeout(adelantarVisita,1100)

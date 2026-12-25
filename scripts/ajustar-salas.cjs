@@ -57,22 +57,74 @@ cambiar('if(!detalleES.dibujar(ahora))renderer.render(world.scene,camera)', [
   '  if(!detalleES.dibujar(ahora))renderer.render(world.scene,camera)'
 ].join('\n'))
 
+// El paseo en primera persona no necesita ni las mallas ni los esqueletos.
+async function cargarGuiasES(){
+ if(figuras)return true
+ try{
+  cargaGuiasES??=window.baseES.personajes(THREE)
+  figuras=await cargaGuiasES
+  return true
+ }catch(error){
+  cargaGuiasES=null
+  console.warn('Guías no disponibles',error)
+  announce('No se han podido cargar los personajes. Puedes visitar la sala en modo espectador.')
+  return false
+ }
+}
+async function conGuiasES(accion){
+ const turno=++solicitudGuiasES,sala=world
+ announce('Preparando los personajes…')
+ if(await cargarGuiasES()&&turno===solicitudGuiasES&&sala===world)accion()
+}
+
+
+cambiar('const figuras=await window.baseES.personajes(THREE);','let figuras;')
+cambiar('const {createFather,createDog}=figuras;','')
+cambiar('guiaDeSala(createFather),dog=guiaDeSala(createDog)','guiaDeSala(figuras.createFather),dog=guiaDeSala(figuras.createDog)')
+cambiar('function prepararCompaniaES(){',[
+ 'let cargaGuiasES,solicitudGuiasES=0',cargarGuiasES.toString(),conGuiasES.toString(),
+ 'function prepararCompaniaES(){',' if(!figuras)return'
+].join('\n'))
+cambiar('function setVisitMode(mode){',[
+ 'function setVisitMode(mode){',
+ ' solicitudGuiasES++',
+ " if(mode!=='mute'&&!figuras)return conGuiasES(()=>setVisitMode(mode))"
+].join('\n'))
+cambiar('function openGuideStage(initialMode=null){','function openGuideStage(initialMode=null){\n if(!figuras)return conGuiasES(()=>openGuideStage(initialMode))')
+cambiar('function previewGuideStageMode(mode,instant=false){','function previewGuideStageMode(mode,instant=false){\n if(!figuras)return')
+for(const actor of ['father','dog']){
+ const accion='prepararCompaniaES();inspect(world.companions.'+actor+'.userData.work)'
+ cambiar("$('meet-"+actor+"').onclick=()=>{"+accion+'}',"$('meet-"+actor+"').onclick=()=>conGuiasES(()=>{"+accion+'})')
+}
 // La presentación reutiliza la cámara y la luz de la sala ya cargada.
 // Se dibuja con otra cámara para conservar la posición y los controles del paseo.
 function bienvenidaEnSala(){
- const panel=$('elegir-visita')
- let vista,inicio
+ const panel=$('elegir-visita'),ayuda=panel.querySelector('.ayuda-visita')
+ const duracion=8000
+ let vista,inicio,turno=0
  function mostrar(){
   if(!entered)enter()
   const titulos={gallery:'Galería Blanca',organic:'Formas orgánicas',curvos:'Planos curvos',mobiles:'Móviles',drawings:'Dibujo',paintings:'Pintura',garden:'Jardín'}
   panel.querySelector('.sala-actual').textContent=(titulos[world.id]||'Exposición')+' · Visita 3D'
   document.body.classList.add('presentando-sala')
+  panel.style.setProperty('--duracion-entrada',duracion+'ms')
   panel.showModal()
-  panel.querySelector('[data-recorrido="'+visitMode+'"]')?.focus({preventScroll:true})
-  inicio=0
+  inicio=null
   vista=camera.clone(false)
  }
- function elegir(modo){
+ async function elegir(modo){
+  const actual=++turno
+  if(modo!=='mute'&&!figuras){
+   panel.setAttribute('aria-busy','true')
+   ayuda.textContent='Preparando a Enric y Floki…'
+   const listo=await cargarGuiasES()
+   if(actual!==turno||!panel.open)return
+   panel.removeAttribute('aria-busy')
+   if(!listo){
+    ayuda.textContent='No se han podido cargar. Reintenta o entra como espectador.'
+    return
+   }
+  }
   panel.close()
   document.body.classList.remove('presentando-sala')
   commitGuideStageMode(modo)
@@ -82,22 +134,24 @@ function bienvenidaEnSala(){
   const boton=e.target.closest('[data-recorrido]')
   if(boton)elegir(boton.dataset.recorrido)
  })
- panel.addEventListener('cancel',e=>{e.preventDefault();elegir(visitMode)})
+ panel.addEventListener('cancel',e=>{e.preventDefault();elegir('mute')})
  panel.addEventListener('close',()=>{document.body.classList.remove('presentando-sala');vista=null})
  function camara(ahora){
   if(!panel.open||!vista)return camera
-  if(!inicio){inicio=ahora;panel.classList.add('en-escena')}
-  const t=reduced.matches?1:Math.min(1,(ahora-inicio)/6000)
-  const curva=t*t*(3-2*t)
+  if(inicio===null){inicio=ahora;panel.classList.add('en-escena')}
+  const t=reduced.matches?1:Math.min(1,(ahora-inicio)/duracion)
+  if(t===1)return camera
+  // Travelling lateral con un giro suave que termina en la vista real.
+  const curva=t*t*(3-2*t),avance=1-curva
   vista.copy(camera,false)
-  vista.translateX((1-curva)*.86)
-  vista.rotateY((1-curva)*.195)
-  vista.rotateX(-Math.min(.31,Math.max(.15,135/innerHeight)))
-  vista.fov=Math.min(94,camera.fov+12-9*curva)
+  vista.translateX(.72*avance-.36*Math.sin(Math.PI*curva))
+  vista.rotateY(.17*avance-.09*Math.sin(Math.PI*curva))
+  vista.rotateX(.055*Math.sin(Math.PI*curva))
+  vista.fov=Math.min(94,camera.fov+11*avance)
   vista.updateProjectionMatrix()
   return vista
  }
- return {mostrar,camara,activa:()=>panel.open}
+ return {mostrar,camara,activa:()=>panel.open,animando:t=>panel.open&&!reduced.matches&&(inicio===null||t-inicio<duracion)}
 }
 cambiar('async function init(){',bienvenidaEnSala.toString()+'\nconst entradaES=bienvenidaEnSala()\nasync function init(){')
 cambiar('const paused=hasDialog();if(paused&&fondoEnPausa(dt))','const paused=hasDialog()&&!entradaES.activa();if(paused&&fondoEnPausa(dt))')
@@ -107,7 +161,8 @@ cambiar("const requestedMode=params.get('visita')||params.get('visit')||'acompan
  "  const elegirAlEntrar=!guardada&&!obraParam&&!animParam&&!serieParam&&",
  "    !['gestion','modelos','fauna','ventana','nivel','rincon'].some(k=>params.has(k))&&",
  "    (params.has('elegir')||(!params.has('pruebas')&&!modoURL));",
- "  const requestedMode=modoURL||(elegirAlEntrar?'personaje':'acompanada');"
+ "  let requestedMode=elegirAlEntrar?'mute':(modoURL||'acompanada');",
+ "  if(!['mute','sola'].includes(requestedMode)&&!await cargarGuiasES())requestedMode='mute';"
 ].join('\n'))
 cambiar('finalizarEntrada(params);requestAnimationFrame(animate);',[
  'finalizarEntrada(params);',
@@ -203,7 +258,7 @@ function prepararVistas(w){
 }
 cambiar('api.ambientar(world);evictOldWorldsIfNeeded(cacheKey);','api.ambientar(world);prepararVistas(world);evictOldWorldsIfNeeded(cacheKey);')
 cambiar('async function prepararJardin(w,cam){',prepararVistas.toString()+'\nasync function prepararJardin(w,cam){')
-cambiar('    const fondo=w.ampliarES?.()', '    prepararCompaniaES()\n    const fondo=w.ampliarES?.()')
+cambiar('    const fondo=w.ampliarES?.()', '    if(visitMode!==\"mute\")prepararCompaniaES()\n    const fondo=w.ampliarES?.()')
 // Las sombras diminutas ya tienen un plano de contacto en el suelo. Reducir
 // el coste de las sombras lejanas y el ruido de textura menor que un píxel.
 cambiar("H=cv.height=ave?512:1024\n  const g=cv.getContext('2d',{alpha:false})",
@@ -227,7 +282,7 @@ async function prepararInterior(w,cam){
  if(w.interiorListo||!w.prepararVista)return
  w.preparandoDibujo=true
  try{
-  prepararCompaniaES()
+  if(visitMode!=="mute")prepararCompaniaES()
   api.elegirDistancia(w,cam,renderer.domElement.height,null)
   await w.prepararVista(w.scene)
   w.interiorListo=true
@@ -509,6 +564,86 @@ const cable=' rod(world.scene,[anchorPos[0],ceilingY,anchorPos[2]],anchorPos,'
 cambiar(cable," if(world.id==='mobiles')(world.suspensiones??=[]).push(anchorPos)\n else"+cable)
 cambiar("if(levelTag!=='branch'){const mount=", "if(world.id!=='mobiles'&&levelTag!=='branch'){const mount=")
 cambiar("   if(o.isLight&&o.shadow?.map){","   if(o.isInstancedMesh)o.dispose()\n   if(o.isLight&&o.shadow?.map){")
+
+// En las dos salas de obra plana las mamparas opacas atraviesan la nave.
+// Se descarta el grupo entero solo cuando la proyección de su caja (marco,
+// aplique y cartela incluidos) cabe en la zona sólida de una misma mampara.
+function dibujarNaveES(w,cam){
+ if(!w.tabiques||(w.id!=='paintings'&&w.id!=='drawings')||selected){
+  renderer.render(w.scene,cam)
+  return
+ }
+ if(!w.cajasES){
+  w.cajasES=[]
+  for(const obra of w.works){
+   if(!obra.isWallWork||!obra.object)continue
+   const caja=new THREE.Box3().setFromObject(obra.object)
+   if(!caja.isEmpty())w.cajasES.push({grupo:obra.object,caja})
+  }
+  w.ocultasES=[]
+ }
+ const p=cam.position,ocultas=w.ocultasES
+ try{
+  for(const {grupo,caja:{min,max}} of w.cajasES){
+   if(!grupo.visible)continue
+   for(const m of w.tabiques){
+    if(p.z<=m.z?min.z<=m.z+.01:max.z>=m.z-.01)continue
+    const a=(m.z-p.z)/(min.z-p.z),b=(m.z-p.z)/(max.z-p.z)
+    const izq=m.x-m.w*.5+.12,der=m.x+m.w*.5-.12
+    if(p.x+(min.x-p.x)*a<izq||p.x+(min.x-p.x)*b<izq||
+       p.x+(max.x-p.x)*a>der||p.x+(max.x-p.x)*b>der||
+       p.y+(min.y-p.y)*a<.16||p.y+(min.y-p.y)*b<.16||
+       p.y+(max.y-p.y)*a>3.45||p.y+(max.y-p.y)*b>3.45)continue
+    grupo.visible=false
+    ocultas.push(grupo)
+    break
+   }
+  }
+  renderer.render(w.scene,cam)
+ }finally{
+  for(const grupo of ocultas)grupo.visible=true
+  ocultas.length=0
+ }
+}
+cambiar('function dibujarPaseo(ahora){',dibujarNaveES.toString()+'\nfunction dibujarPaseo(ahora){')
+cambiar('renderer.render(world.scene,entradaES.camara(ahora))','dibujarNaveES(world,entradaES.camara(ahora))')
+// El travelling también cuenta como movimiento. No subir la resolución
+// de reposo ni cargar originales mientras se presenta la elección.
+cambiar('c.quietaES=ahora-c.reposoES>=520','c.quietaES=!entradaES.animando(ahora)&&ahora-c.reposoES>=520')
+cambiar('medirCadencia(c,ahora,entered&&!state.transition&&!document.hidden&&!hasDialog())',
+ 'medirCadencia(c,ahora,entered&&!state.transition&&!document.hidden&&(entradaES.activa()||!hasDialog()))')
+// Reaccionar antes a varios fotogramas lentos. Exigir margen sostenido
+// antes de recuperar detalle y conservar intactos los modos manuales.
+cambiar('c.media>38?ms:-1.7*ms','c.media>(c===cadencia?26:38)?ms:-1.7*ms')
+cambiar('c.media<24?ms:-3.2*ms','c.media<(c===cadencia?19:24)?ms:-3.2*ms')
+cambiar('c.media>55?570:1250','c.media>45?340:760')
+cambiar('renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);',
+ 'renderer.setDrawingBufferSize(width,height,ratio);')
+// La vista a través de una puerta se dibuja además de la sala actual.
+cambiar('const k=Math.min(1,1180/Math.max(v.res.x,v.res.y))',[
+ 'const techo=cadencia.modo==="alta"?1180:cadencia.nivel===2?640:movilES||cadencia.nivel===1?864:1180',
+ ' const k=Math.min(1,techo/Math.max(v.res.x,v.res.y))'
+].join('\n'))
+
+
+// El ResizeObserver mantiene las proporciones. Evitar lecturas de diseño
+// entre escrituras de la interfaz en cada fotograma.
+cambiar("function getViewportAspect(){", "function getViewportAspect(){\n if(camera&&cadencia.aspectoES)return cadencia.aspectoES")
+cambiar('renderer.setDrawingBufferSize(width,height,ratio);camera.aspect=width/height;',
+ 'renderer.setDrawingBufferSize(width,height,ratio);camera.aspect=cadencia.aspectoES=width/height;')
+cambiar("if(renderer&&camera&&!reduced.matches){\n const vpEl=$('viewport');",
+ "if(renderer&&camera&&!reduced.matches&&(state.viewOffsetX||state.viewOffsetY)){\n const vpEl=$('viewport');")
+cambiar(" $('ver-plano').hidden=!world?.completa",
+ " const plano=$('ver-plano');if(plano.hidden===Boolean(world?.completa))plano.hidden=!world?.completa")
+cambiar('!entered||selected||document.hidden||hasDialog()||!touring||cinematicActive',
+ '!touring||!entered||selected||document.hidden||hasDialog()||cinematicActive')
+// Una vez acabada la presentación solo queda animar el fondo del selector.
+// No atribuir esta pausa deliberada a falta de potencia del dispositivo.
+cambiar('world.preparandoDibujo)return;const dt=',[
+ 'world.preparandoDibujo)return;',
+ ' if(entradaES.activa()&&!entradaES.animando(now)&&now-state.lastFrame<31){cadencia.reloj=null;return}',
+ ' const dt='
+].join('\n'))
 
 new (require('node:vm').Script)(fuente)
 const js=zlib.gzipSync(Buffer.from(fuente),{level:9}).toString('base64')

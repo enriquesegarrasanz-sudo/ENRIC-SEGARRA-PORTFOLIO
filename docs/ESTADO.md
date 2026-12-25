@@ -1,3 +1,10 @@
+## 2026-12-25 — Visita 3D y portada, paso10
+
+- Regenerar el visor con `node scripts/ajustar-salas.cjs` desde la carpeta del proyecto. La animación de entrada usa una segunda cámara durante 8 s. Se puede omitir eligiendo un modo. Escape abre la visita sin guías. El ajuste de movimiento reducido omite el desplazamiento de cámara. Los enlaces a obras y recorridos concretos conservan su destino.
+- Los modelos se cargan al pedir compañía. El paquete ligero se usa en pantallas táctiles o estrechas, con memoria declarada de hasta 4 GB, ahorro de datos o red 3G o inferior. En una visita directa sin guías se evita solicitar pareja.js (13 262 363 bytes) o pareja-movil.js (3 174 299 bytes). El ahorro de transferencia depende de la caché y de la compresión del servidor.
+- Las mamparas de Pintura y Dibujo solo ocultan un grupo si la proyección de su caja completa cabe dentro de una misma mampara. Se restaura su visibilidad al terminar el dibujo. En Edge a 1250 × 800, desde [0, 1.6, 39] hacia [0, 1.7, 0], las llamadas de dibujo bajaron de 750 a 156 en Pintura y de 513 a 193 en Dibujo. En ocho posiciones por sala se comparó el mismo fotograma con y sin descarte. Ningún píxel superó una diferencia acumulada de cuatro niveles RGB.
+- Se probaron en Edge las seis galerías, el jardín y el regreso desde la portada a 1440 px y con perfiles táctiles de 390 y 820 px, giro de pantalla, movimiento reducido, fallo y reintento de descarga, cambio a espectador durante la carga, apertura desde disco y acceso a PIN-014. Las pruebas táctiles son emuladas. Queda por medir en dispositivos físicos.
+
 ## 2026-12-24 — Definición del pavimento y versión paso9
 
 - El acabado del suelo en `scripts/interiores.js` calcula por sala el tamaño de las losas de caliza y centra una pieza en el pasillo. El filtro trata los dos ejes de la junta por separado y atenúa el bisel y el contraste en perspectiva. La tarima tiene una junta más estrecha. Para regenerar el visor se ejecuta `node scripts/ajustar-salas.cjs`.

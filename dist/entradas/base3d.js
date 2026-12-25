@@ -15,12 +15,9 @@ window.baseES=(()=>{
   }
   // Selección previa a la descarga. El escenario y las obras usan el mismo motor.
   const movil=matchMedia('(pointer:coarse), (max-width:760px)').matches
-  const guias=movil?'pareja-movil.js?v=paso5':'pareja.js?v=paso5'
-  if(/\/ligera\/Visita(?:\.html)?$/i.test(location.pathname)){
-    const previo=document.createElement('link')
-    previo.rel='preload';previo.as='script';previo.href=new URL(guias,raiz).href
-    document.head.append(previo)
-  }
+  const red=navigator.connection
+  const ligeros=movil||(navigator.deviceMemory||8)<=4||red?.saveData||['slow-2g','2g','3g'].includes(red?.effectiveType)
+  const guias=ligeros?'pareja-movil.js?v=paso5':'pareja.js?v=paso5'
   window.miniES={}
   function script(ruta){
     if(ruta.startsWith('formas/'))ruta+='?v=paso5'
@@ -97,7 +94,7 @@ window.baseES=(()=>{
   async function personajes(T){
     if(!window.figurasES){
       try{await script(guias)}
-      catch(err){if(!movil)throw err;await script('pareja.js?v=paso5')}
+      catch(err){if(!ligeros||red?.saveData)throw err;await script('pareja.js?v=paso5')}
     }
     return window.figurasES(T)
   }

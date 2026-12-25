@@ -236,7 +236,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     lienzo.classList.add('enGiro')
     giro.innerHTML=icon('cerrar',16)+' Cancelar'
     try{
-      await Promise.all([window.baseES||viaje.cargar('base3d.js?v=paso5'),window.montarGiro||viaje.cargar('giro.js?v=paso5')])
+      await Promise.all([window.baseES||viaje.cargar('base3d.js?v=paso10'),window.montarGiro||viaje.cargar('giro.js?v=paso5')])
       if(turno===render)parar=window.montarGiro(lienzo,obra.ref)
     }catch{if(turno===render)falloGiro()}
   }

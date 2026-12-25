@@ -1,3 +1,9 @@
+## 2026-12-25 — Entrada de ocho segundos y rendimiento de las galerías 3D
+
+- El vestíbulo se abre sin descargar los guías por defecto. En las salas se puede elegir «Con personajes» o «Modo espectador» desde el primer instante. La cámara se detiene a los ocho segundos y la elección sigue disponible. El menú de compañía conserva los modos individuales y la visita guiada.
+- La resolución se adapta antes durante los desplazamientos. Pintura y Dibujo evitan dibujar obras que quedan completamente tapadas por las mamparas.
+- En el catálogo, la última miniatura pulsada tiene prioridad aunque las fotos terminen de cargarse en otro orden. Con ahorro de datos o red lenta se evita adelantar la foto siguiente.
+
 ## 2026-12-24 — Suelos de caliza y tarima en las galerías
 
 - Las losas de caliza se ajustan al ancho de cada sala. Los cantos recogen la luz y las juntas se distinguen al caminar, también de noche. El contraste baja gradualmente al fondo del pasillo.

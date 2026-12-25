@@ -86,7 +86,7 @@ const sectionHead = (label, path, text = "Ver todo") =>
   `<div class="section-head"><h2>${esc(label)}</h2>${path ? a(path, esc(text) + " " + arrow) : ""}</div>`;
 const room3dUrl = (space, query = "") => {
   const base = "entradas/ligera/Visita.html";
-  return `${base}?v=paso9&general=1${query ? "&" + query : ""}#${space}`;
+  return `${base}?v=paso10&general=1${query ? "&" + query : ""}#${space}`;
 };
 const GARDEN_3D_REFS = new Set([
   "MOV-016", "MOV-017", "MOV-018", "MOV-019", "MOV-022", "MOV-023",
@@ -2185,6 +2185,8 @@ main.addEventListener("click", (e) => {
         const pre = new Image();
         pre.src = nextSrc;
         const commit = () => {
+          // Una imagen lenta no debe reemplazar la última miniatura elegida.
+          if (!button.isConnected || Number(button.dataset.photo) !== i) return;
           if (prevSrc) {
             backImg.classList.remove("is-dissolving-out");
             backImg.src = prevSrc;
@@ -2218,6 +2220,8 @@ main.addEventListener("click", (e) => {
 });
 let lightboxTransitionToken = 0;
 function preloadNextLightboxAsset() {
+  const connection = navigator.connection;
+  if (connection?.saveData || ["slow-2g", "2g", "3g"].includes(connection?.effectiveType)) return;
   let nextP = null;
   if (selectedPhoto + 1 < currentGallery.length) {
     nextP = currentGallery[selectedPhoto + 1];
@@ -2227,6 +2231,7 @@ function preloadNextLightboxAsset() {
   }
   if (nextP) {
     const pre = new Image();
+    pre.fetchPriority = "low";
     pre.src = asset(nextP.image, nextP.local);
   }
 }

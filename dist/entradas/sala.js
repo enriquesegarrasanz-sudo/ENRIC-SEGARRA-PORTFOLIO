@@ -8,7 +8,6 @@ window.salaEnric=async function({hero,reduccion}){
   const puertas=[...m.querySelectorAll('.entrada')],inicio=hero.querySelector('.pista .centrar')
   const estrecho=matchMedia('(max-width:760px)')
   const carga=motor(),local=location.protocol==='file:'
-  const equipo=Promise.all([carga,script(window.baseES.guias).catch(()=>null)]).then(([T])=>window.baseES.personajes(T))
   const [T]=await Promise.all([carga,local?script('paredes.js'):Promise.resolve(),script('formas/esc-009.js'),script('formas/mov-023.js')])
   const loader=new T.TextureLoader()
   const fondos=local?window.paredesES:['ligera/umbral.webp','ligera/fondo.webp']
@@ -19,7 +18,7 @@ window.salaEnric=async function({hero,reduccion}){
     })
     esperar.observe(document.body,{attributes:true,subtree:true,attributeFilter:['open'],childList:true})
   })
-  const render=new T.WebGLRenderer({antialias:true,alpha:false,powerPreference:'low-power'})
+  const render=new T.WebGLRenderer({antialias:!window.baseES.movil||devicePixelRatio<2,alpha:false,powerPreference:'low-power'})
   const lienzo=render.domElement
   lienzo.setAttribute('aria-hidden','true')
   const mundo=new T.Scene(),cam=new T.PerspectiveCamera(2*Math.atan(.914625/2)*180/Math.PI,16/9,.05,60)
@@ -109,7 +108,7 @@ window.salaEnric=async function({hero,reduccion}){
   sombra(1.9,1.94).position.set(talla.position.x,.014,-.34)
   sombra(.93,.62).position.set(talla.position.x,.814,-.43)
   const objetosEntrada=mundo.children.slice(marcaObjetos)
-  const f=await equipo
+  let f,equipo,turno=0
   let modo='sola',t=0,anterior=0,raf=0,inactiva=false,sucia=true,enPantalla=false,angulo=.489
   let cx=0,cz=10,metaX=0,metaZ=10,arrastre=null,ignorar=0
   let posX=-1.24,posZ=1.98
@@ -136,7 +135,18 @@ window.salaEnric=async function({hero,reduccion}){
     }
     avisar()
   }
-  function elegir(valor){
+  async function elegir(valor){
+    const actual=++turno
+    if(valor!=='sola'&&!f){
+      try{
+        equipo??=window.baseES.personajes(T)
+        f=await equipo
+      }catch(error){
+        equipo=null
+        if(actual===turno)throw error
+      }
+      if(actual!==turno)return
+    }
     modo=valor
     if(valor!=='sola'&&!figuras.length){ponerFigura(false);ponerFigura(true)}
     if(posZ>metaZ-7.58)posZ=metaZ-7.58
@@ -245,7 +255,7 @@ window.salaEnric=async function({hero,reduccion}){
   }
   function presentarMovil(s){
     let activa=2
-    for(const [i,t0] of [[1,1.14],[3,2.95]]){
+    for(const [i,t0] of [[0,.25],[1,1.98],[3,3.71],[4,5.44]]){
       const o=vistas[i]
       if(!o)continue
       const u=s-t0
@@ -262,7 +272,7 @@ window.salaEnric=async function({hero,reduccion}){
     if(!intro)return
     if(intro.movil){
       vistaCentral(2)
-      for(const i of [1,3])if(vistas[i]){
+      for(const i of tramos)if(vistas[i]){
         vistas[i].position.set(xs[i]*1.029,1.96,-.48)
         vistas[i].scale.setScalar(1)
       }
@@ -296,12 +306,12 @@ window.salaEnric=async function({hero,reduccion}){
   function secuencia(ahora){
     if(intro.inicio==null)intro.inicio=ahora
     const s=(ahora-intro.inicio)/1000
-    const viaje=suave(s/2.1)*(1-suave((s-2.65)/2.8))
+    const viaje=suave(s/2.6)*(1-suave((s-3.6)/4.3))
     if(!estrecho.matches){
       metaZ=10-.52*viaje
       metaX=viaje*(-.28+.5*suave((s-1.6)/2.38))
     }
-    const inicios=[.25,.84,1.66,2.4,3.04]
+    const inicios=[.25,1.55,3.05,4.35,5.85]
     for(const [i,puerta] of puertas.entries()){
       const local=s-inicios[i]
       puerta.classList.toggle('invitada',!estrecho.matches&&local>0&&local<.9)
@@ -312,12 +322,12 @@ window.salaEnric=async function({hero,reduccion}){
       intro.saludo=true
       for(const a of figuras){a.desde=t;f.act(a.o,a.esPerro?'Escuchar':'Saludar')}
     }
-    if(!intro.elegir&&s>=3.65){
+    if(!intro.elegir&&s>=4.8){
       intro.elegir=true
       intro.invitar()
       for(const a of figuras){a.desde=t;f.act(a.o,a.esPerro?'Caricia':'Presentar')}
     }
-    if(s>=5.6){
+    if(s>=8){
       const fin=intro.fin
       terminarIntro();fin()
     }
@@ -333,8 +343,8 @@ window.salaEnric=async function({hero,reduccion}){
     const dif=ang-o.rotation.y
     o.rotation.y+=Math.atan2(Math.sin(dif),Math.cos(dif))*(reduccion.matches?1:1-Math.exp(-dt*12))
     s.position.x=o.position.x;s.position.z=o.position.z
-    const edad=(t-a.desde)*(intro?.elegir?3.2/1.95:intro?.saludo?3.2/1.68:1)
-    if(edad>3.2)f.act(o,'Reposo')
+    const edad=(t-a.desde)*(intro?.saludo&&!intro.elegir?3.2/2.83:1)
+    if(edad>3.2&&a.reposo!==a.desde){a.reposo=a.desde;f.act(o,'Reposo')}
     f.updateCharacter(o,reduccion.matches&&!intro?0:andar?t:edad%6,dt,andar,!reduccion.matches||!!intro)
     const l=cz-o.position.z
     b.style.left=(50+100*(o.position.x-cx)/(1.626*l))+'%'
@@ -346,7 +356,7 @@ window.salaEnric=async function({hero,reduccion}){
     raf=0
     if(inactiva)return
     const gente=modo!=='sola'
-    if(!sucia&&(ahora-anterior<(gente||arrastre?15:46))){raf=requestAnimationFrame(paso);return}
+    if(!sucia&&(ahora-anterior<(intro||gente||arrastre||teclas.size?14:31))){raf=requestAnimationFrame(paso);return}
     const dt=Math.min(intro?.24:.09,(ahora-anterior)/1000);anterior=ahora;t+=dt
     if(intro)secuencia(ahora)
     if(teclas.size){
@@ -367,8 +377,8 @@ window.salaEnric=async function({hero,reduccion}){
     })
     mobil.rotation.y=angulo+(reduccion.matches?0:.32*Math.sin(t*.61))
     mobil.rotation.z=reduccion.matches?0:.014*Math.sin(t*1.66)
-    figuras.forEach(a=>animar(a,dt))
     if(estrecho.matches)ventana()
+    figuras.forEach(a=>animar(a,dt))
     render.render(mundo,cam)
     if(!enPantalla){
       enPantalla=true;p.classList.add('viva');lienzo.classList.add('activa')
