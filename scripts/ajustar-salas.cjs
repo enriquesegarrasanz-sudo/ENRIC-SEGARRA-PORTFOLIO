@@ -61,8 +61,17 @@ cambiar('if(!detalleES.dibujar(ahora))renderer.render(world.scene,camera)', [
 async function cargarGuiasES(){
  if(figuras)return true
  try{
-  cargaGuiasES??=window.baseES.personajes(THREE)
-  figuras=await cargaGuiasES
+  cargaGuiasES??=(async()=>{
+   figuras=await window.baseES.personajes(THREE)
+   const sala=world
+   if(!sala||sala.disposed)return
+   prepararCompaniaES()
+   if(sala.prepararVista){
+    for(const actor of sala.companions.chars)renderer.compile(actor,camera,sala.scene)
+    await esperarProgramasES(sala)
+   }
+  })()
+  await cargaGuiasES
   return true
  }catch(error){
   cargaGuiasES=null
@@ -83,7 +92,8 @@ cambiar('const {createFather,createDog}=figuras;','')
 cambiar('guiaDeSala(createFather),dog=guiaDeSala(createDog)','guiaDeSala(figuras.createFather),dog=guiaDeSala(figuras.createDog)')
 cambiar('function prepararCompaniaES(){',[
  'let cargaGuiasES,solicitudGuiasES=0',cargarGuiasES.toString(),conGuiasES.toString(),
- 'function prepararCompaniaES(){',' if(!figuras)return'
+ 'function prepararCompaniaES(){return crearCompaniaES(world)}',
+ 'function crearCompaniaES(world){',' if(!figuras)return'
 ].join('\n'))
 cambiar('function setVisitMode(mode){',[
  'function setVisitMode(mode){',
@@ -115,10 +125,13 @@ function bienvenidaEnSala(){
  async function elegir(modo){
   const actual=++turno
   if(modo!=='mute'&&!figuras){
+   const boton=panel.querySelector('[data-recorrido="avatar"]')
+   boton.disabled=true
    panel.setAttribute('aria-busy','true')
    ayuda.textContent='Preparando a Enric y Floki…'
    const listo=await cargarGuiasES()
    if(actual!==turno||!panel.open)return
+   boton.disabled=false
    panel.removeAttribute('aria-busy')
    if(!listo){
     ayuda.textContent='No se han podido cargar. Reintenta o entra como espectador.'
@@ -208,32 +221,121 @@ cambiar(poblar,[
  '     while(w.poblarES.length&&!w.disposed){',
  '       await new Promise(resolve=>requestAnimationFrame(resolve))',
  '       if(w.disposed)return',
- '       w.poblarES.shift()()',
+ '       await w.poblarES.shift()()',
  '     }',
  '   }'
 ].join('\n'))
+// Esperar por programa, no por el último material de cada malla. La misma
+// pieza puede tener variantes para la pantalla y el fondo de la puerta.
+async function esperarProgramasES(w){
+ const gl=renderer.getContext()
+ const cola=new Set(renderer.info.programs||[])
+ const limite=performance.now()+4000
+ gl.flush()
+ while(cola.size&&!w.disposed&&!gl.isContextLost()&&performance.now()<limite){
+  const hasta=performance.now()+5
+  for(const p of cola){
+   if(!p.program||!p.isReady){cola.delete(p);continue}
+   if(!p.isReady())continue
+   p.getUniforms?.()
+   p.getAttributes?.()
+   cola.delete(p)
+   if(performance.now()>hasta)break
+  }
+  if(cola.size)await new Promise(r=>requestAnimationFrame(r))
+ }
+}
+// Dar margen al paseo entre las transferencias grandes a la tarjeta gráfica.
+async function subirTexturasES(w,imagenes){
+ if(!renderer.initTexture)return
+ const gl=renderer.getContext()
+ let hasta=performance.now()+3,n=0
+ for(const imagen of imagenes){
+  if(w.disposed||gl.isContextLost())return
+  if(!imagen?.isTexture||!imagen.image)continue
+  renderer.initTexture(imagen)
+  if(++n===2||performance.now()>=hasta){
+   await new Promise(r=>requestAnimationFrame(r))
+   hasta=performance.now()+3
+   n=0
+  }
+ }
+}
+// El mapa de sombras usa profundidad lineal, sin niebla. Basta un ejemplo
+// por tipo de geometría, silueta y cara visible para preparar su programa.
+function anticiparSombrasES(w,cam){
+ if(!renderer.shadowMap.enabled||w.sombrasES)return
+ const grupo=new THREE.Group(),claves=new Set()
+ const caras=[THREE.BackSide,THREE.FrontSide,THREE.DoubleSide]
+ w.sombrasES=[]
+ w.scene.traverse(o=>{
+  if(!o.isMesh||!o.castShadow||o.isInstancedMesh||!o.material||Array.isArray(o.material))return
+  const m=o.material,side=m.shadowSide??caras[m.side]
+  const alphaTest=m.alphaToCoverage?.5:m.alphaTest
+  const clave=[!!o.isSkinnedMesh,!!m.map,side,!!alphaTest,!!o.geometry.morphAttributes.position].join('-')
+  if(claves.has(clave))return
+  claves.add(clave)
+  const mat=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side,map:m.map||null,alphaTest})
+  w.sombrasES.push(mat)
+  grupo.add(o.isSkinnedMesh?new THREE.SkinnedMesh(o.geometry,mat):new THREE.Mesh(o.geometry,mat))
+ })
+ const niebla=w.scene.fog
+ try{w.scene.fog=null;renderer.compile(grupo,cam,w.scene)}
+ finally{w.scene.fog=niebla}
+}
 async function prepararJardin(w,cam){
  if(w.id!=='garden'||w.jardinListo)return
  if(w.calentando)return w.calentando
  w.preparandoDibujo=true
- w.calentando=(async()=>{
+ w.calentando=Promise.resolve().then(async()=>{
    try{
+    if(w.disposed)return
+    prepararEntornoES(w)
+    if(visitMode!=="mute")crearCompaniaES(w)
     const fondo=w.ampliarES?.()
     w.ampliarES=null
     api.elegirDistancia(w,cam,innerHeight,null)
-    const paralelo=renderer.compileAsync&&renderer.extensions.has('KHR_parallel_shader_compile')
-    if(paralelo)renderer.compile(w.scene,cam)
-    await Promise.all([w.iniciarFauna?.(),Promise.race([fondo,new Promise(r=>setTimeout(r,2200))])])
-    if(w.disposed||world!==w)return
-    if(paralelo)await renderer.compileAsync(w.scene,cam)
-    else renderer.compile(w.scene,cam)
+    const puerta=w.salidas?.find(p=>p.exterior)
+    if(puerta?.fondo){
+     const fondoPuerta=new THREE.Mesh(puerta.fondo.geometry,marcoJardinES().mat)
+     renderer.compile(fondoPuerta,cam,w.scene)
+     if(w!==world&&world)renderer.compile(fondoPuerta,cam,world.scene)
+    }
+    renderer.compile(w.scene,cam)
+    await Promise.all([
+     w.iniciarFauna?.(),
+     subirTexturasES(w,w.naturaleza?.imagenes||[]),
+     Promise.race([fondo,new Promise(r=>setTimeout(r,2200))])
+    ])
+    if(w.disposed)return
+    const pieles=new Set()
+    w.scene.traverse(o=>{if(o.isSkinnedMesh&&o.userData.critter)pieles.add(o.material.map)})
+    const subidas=subirTexturasES(w,pieles)
+    // El fondo de la puerta usa un destino lineal y la visita directa
+    // usa la pantalla. Compilar las dos variantes antes de abrir las hojas.
+    renderer.compile(w.scene,cam)
+    if(w!==world||renderer.shadowMap.enabled){
+     const previo=renderer.getRenderTarget()
+     const destino=new THREE.WebGLRenderTarget(1,1)
+     try{
+      renderer.setRenderTarget(destino)
+      if(w!==world)renderer.compile(w.scene,cam)
+      anticiparSombrasES(w,cam)
+     }finally{
+      renderer.setRenderTarget(previo)
+      destino.dispose()
+     }
+    }
+    await Promise.all([subidas,esperarProgramasES(w)])
     w.jardinListo=true
    }catch(error){console.warn('Preparación del jardín',error)}
    finally{w.preparandoDibujo=false;w.calentando=null}
- })()
+ })
  return w.calentando
 }
-cambiar('async function switchSpace(id,opts={}){',prepararJardin.toString()+'\nasync function switchSpace(id,opts={}){')
+cambiar('async function switchSpace(id,opts={}){',[esperarProgramasES.toString(),subirTexturasES.toString(),anticiparSombrasES.toString(),prepararJardin.toString(),'async function switchSpace(id,opts={}){'].join('\n'))
+cambiar(' world.ventanal?.cancelar?.();faunaJardin.liberar(world);',
+ ' for(const mat of world.sombrasES||[])mat.dispose()\n world.ventanal?.cancelar?.();faunaJardin.liberar(world);')
 cambiar('  drawMap();resize();renderer.shadowMap.needsUpdate=true;terminarLlegada(token);',[
  '  drawMap();resize();renderer.shadowMap.needsUpdate=true;',
  '  if(id==="garden"){await prepararJardin(world,camera);if(token!==cambioActual)return}',
@@ -258,7 +360,6 @@ function prepararVistas(w){
 }
 cambiar('api.ambientar(world);evictOldWorldsIfNeeded(cacheKey);','api.ambientar(world);prepararVistas(world);evictOldWorldsIfNeeded(cacheKey);')
 cambiar('async function prepararJardin(w,cam){',prepararVistas.toString()+'\nasync function prepararJardin(w,cam){')
-cambiar('    const fondo=w.ampliarES?.()', '    if(visitMode!==\"mute\")prepararCompaniaES()\n    const fondo=w.ampliarES?.()')
 // Las sombras diminutas ya tienen un plano de contacto en el suelo. Reducir
 // el coste de las sombras lejanas y el ruido de textura menor que un píxel.
 cambiar("H=cv.height=ave?512:1024\n  const g=cv.getContext('2d',{alpha:false})",
@@ -273,9 +374,22 @@ cambiar('alphaTest:.29,alphaToCoverage:true','alphaTest:.29,alphaToCoverage:!win
 // mover la cámara. No descargar la sala contigua por un vistazo de paso.
 cambiar('setTimeout(()=>{if(!w.disposed)faunaJardin.patio(w,n,margen,largoExterior)},2450)',
  'if(!w.disposed)faunaJardin.patio(w,n,margen,largoExterior)')
+// Preparar el jardín sin detener el dibujo ni los controles del interior.
+cambiar('   evictOldWorldsIfNeeded(world.id)\n  }\n }).catch(e=>{p.intentar=',[
+ '   evictOldWorldsIfNeeded(world.id)',
+ '   if(nueva.id==="garden"){',
+ '    const cam=camera.clone(false),q=nueva.salidas.find(x=>x.ala===world.id)',
+ '    if(q)cam.position.set(q.x,q.y+1.6,q.z)',
+ '    prepararJardin(nueva,cam)',
+ '   }',
+ '  }',
+ ' }).catch(e=>{p.intentar='
+].join('\n'))
+cambiar('  const meta=d<3.96||depth>-.01&&enfrente?1:0',
+ '  const meta=!unionActiva.vecina.calentando&&(d<3.96||depth>-.01&&enfrente)?1:0')
 cambiar(' const p=cerca\n prepararConexion(p)',[
  ' const p=cerca',
- ' if(!movilES||d<3.8||solicitudPaso===p)prepararConexion(p)'
+ ' if(!movilES||d<(p.ala==="garden"?6.2:3.8)||solicitudPaso===p)prepararConexion(p)'
 ].join('\n'))
 cambiar('if(d<5.5&&worlds[p.ala]&&!unionActiva)', 'if(d<(movilES?3.7:5.5)&&worlds[p.ala]&&!unionActiva)')
 async function prepararInterior(w,cam){
@@ -619,6 +733,15 @@ cambiar('c.media<24?ms:-3.2*ms','c.media<(c===cadencia?19:24)?ms:-3.2*ms')
 cambiar('c.media>55?570:1250','c.media>45?340:760')
 cambiar('renderer.setPixelRatio(ratio);renderer.setSize(width,height,false);',
  'renderer.setDrawingBufferSize(width,height,ratio);')
+// Preparar los reflejos con la misma textura de entorno que recibirá
+// el visitante al cruzar. Así Three.js no genera dos versiones de la luz.
+const inicioEntorno=fuente.indexOf('  if(world.scene.environment&&!world.scene.userData.pmremApplied&&renderer){')
+const finEntorno=fuente.indexOf('  if(setGardenTimeOfDay)setGardenTimeOfDay(world,timeOfDayMode,true);',inicioEntorno)
+if(inicioEntorno<0||finEntorno<=inicioEntorno)throw Error('Revisar el entorno de la sala')
+const entornoES=fuente.slice(inicioEntorno,finEntorno)
+cambiar(entornoES,'  prepararEntornoES(world)\n')
+cambiar('async function esperarProgramasES(w){','function prepararEntornoES(world){\n'+entornoES+'}\nasync function esperarProgramasES(w){')
+
 // La vista a través de una puerta se dibuja además de la sala actual.
 cambiar('const k=Math.min(1,1180/Math.max(v.res.x,v.res.y))',[
  'const techo=cadencia.modo==="alta"?1180:cadencia.nivel===2?640:movilES||cadencia.nivel===1?864:1180',
@@ -630,7 +753,7 @@ cambiar('const k=Math.min(1,1180/Math.max(v.res.x,v.res.y))',[
 // entre escrituras de la interfaz en cada fotograma.
 cambiar("function getViewportAspect(){", "function getViewportAspect(){\n if(camera&&cadencia.aspectoES)return cadencia.aspectoES")
 cambiar('renderer.setDrawingBufferSize(width,height,ratio);camera.aspect=width/height;',
- 'renderer.setDrawingBufferSize(width,height,ratio);camera.aspect=cadencia.aspectoES=width/height;')
+ 'const lienzo=renderer.getSize(cadencia.tamanoES??=new THREE.Vector2());if(lienzo.x!==width||lienzo.y!==height||renderer.getPixelRatio()!==ratio)renderer.setDrawingBufferSize(width,height,ratio);camera.aspect=cadencia.aspectoES=width/height;')
 cambiar("if(renderer&&camera&&!reduced.matches){\n const vpEl=$('viewport');",
  "if(renderer&&camera&&!reduced.matches&&(state.viewOffsetX||state.viewOffsetY)){\n const vpEl=$('viewport');")
 cambiar(" $('ver-plano').hidden=!world?.completa",
@@ -644,6 +767,242 @@ cambiar('world.preparandoDibujo)return;const dt=',[
  ' if(entradaES.activa()&&!entradaES.animando(now)&&now-state.lastFrame<31){cadencia.reloj=null;return}',
  ' const dt='
 ].join('\n'))
+
+// Los cuatro acabados del umbral son idénticos en todas las naves.
+cambiar('function texturaUmbral(k){',[
+ 'const mapasUmbralES=new Map()',
+ 'function texturaUmbral(k){',
+ ' if(mapasUmbralES.has(k))return mapasUmbralES.get(k)'
+].join('\n'))
+cambiar(" const map=new THREE.CanvasTexture(can);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4\n return map",
+ " const map=new THREE.CanvasTexture(can);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4\n mapasUmbralES.set(k,map)\n return map")
+cambiar('const texs=new Set([','const texs=new Set([...mapasUmbralES.values(),')
+
+// Solo hay una puerta al exterior activa. Conservar su programa al pasar
+// de un lado al otro y soltar el búfer grande al alejarse.
+cambiar('function prepararVentana(u){\n const {p,q,vecina,ocultos}=u\n const derecha=p.fondo',[
+ 'let marcoES',
+ 'function marcoJardinES(){',
+ ' if(marcoES)return marcoES'
+].join('\n'))
+cambiar(' u.ventana={camera:new THREE.PerspectiveCamera(),mat,res,target,normal:derecha.material}',[
+ ' return marcoES={camera:new THREE.PerspectiveCamera(),mat,res,target}',
+ '}',
+ 'function prepararVentana(u){',
+ ' const {p,q,vecina,ocultos}=u,derecha=p.fondo',
+ ' const {mat}=u.ventana={...marcoJardinES(),normal:derecha.material}'
+].join('\n'))
+cambiar(' v.target.dispose();v.mat.dispose()',' v.target.setSize(1,1)')
+
+// Proyectar las ocho esquinas del fondo de la puerta. Si la cámara entra
+// en el marco, conservar todo el encuadre para evitar cortes en el cruce.
+function recortarPasoES(u,cam,ancho,alto){
+ const p=u.p
+ const z=p.z+p.s*(p.l+.01)
+ if((cam.position.z-z)*p.s>=-.12)return true
+ const punto=u.puntoES??=new THREE.Vector4()
+ cam.updateMatrixWorld(true)
+ let izq=1,der=-1,abajo=1,arriba=-1,detras=0
+ for(let i=0;i<8;i++){
+  punto.set(p.x+(i&1?1:-1)*(p.r+.1),p.y+(i&2?p.h+.12:-.12),z+(i&4?.06:-.06),1)
+  punto.applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix)
+  if(punto.w<=0){detras++;continue}
+  const x=punto.x/punto.w,y=punto.y/punto.w
+  izq=Math.min(izq,x);der=Math.max(der,x)
+  abajo=Math.min(abajo,y);arriba=Math.max(arriba,y)
+ }
+ if(detras)return detras!==8
+ if(izq>=1||der<=-1||arriba<=-1||abajo>=1)return false
+ const t=u.ventana.target
+ const x=Math.max(0,Math.floor((1+izq)*.5*ancho)-3)
+ const y=Math.max(0,Math.floor((1+abajo)*.5*alto)-3)
+ const finX=Math.min(ancho,Math.ceil((1+der)*.5*ancho)+3)
+ const finY=Math.min(alto,Math.ceil((1+arriba)*.5*alto)+3)
+ t.scissor.set(x,y,finX-x,finY-y)
+ t.scissorTest=true
+ return true
+}
+cambiar('function mirarPorUmbral(){',recortarPasoES.toString()+'\nfunction mirarPorUmbral(){')
+cambiar(' const cam=v.camera\n cam.copy(camera,false);cam.position.sub(offset)',[
+ ' v.target.scissorTest=false',
+ ' if(!recortarPasoES(u,camera,ancho,alto))return',
+ ' const cam=v.camera',
+ ' cam.copy(camera,false);cam.position.sub(offset)'
+].join('\n'))
+
+
+// La trama de las plumas usa la misma semilla para todas las aves.
+// Las escamas de cada reptil, en cambio, siguen teniendo su propio dibujo.
+cambiar('const faunaJardin=(()=>{','let plumajeES\nconst faunaJardin=(()=>{')
+cambiar('const texs=new Set([...mapasUmbralES.values(),','const texs=new Set([plumajeES,...mapasUmbralES.values(),')
+cambiar(' function atlas(tipo,semilla){',[
+ ' function atlas(tipo,semilla,lienzo){',
+ '  if(typeof tipo==="string"&&plumajeES)return plumajeES'
+].join('\n'))
+cambiar("const cv=document.createElement('canvas'),W=cv.width=512,H=cv.height=ave?512:1024",
+ "const cv=lienzo||document.createElement('canvas'),W=cv.width=512,H=cv.height=ave?512:1024")
+cambiar('  if(!ave)escudos(g,sala,tipo,ale)',[
+ '  if(!ave)escudos(g,sala,tipo,ale)',
+ '  if(lienzo)return g.getImageData(0,0,W,H)',
+ '  return texturaPielES(cv,tipo)',
+ ' }',
+ ' function texturaPielES(cv,tipo){',
+ '  const ave=typeof tipo==="string",sala=tipo>=2'
+].join('\n'))
+cambiar("  mapa.name=ave?'Plumaje':sala?'Manchas':'Escamas'",
+ "  if(ave)plumajeES=mapa\n  mapa.name=ave?'Plumaje':sala?'Manchas':'Escamas'")
+
+// Usar las mismas semillas, pinceles y dimensiones en ambos hilos.
+cambiar("function escamasAla(tipo){\n const cv=document.createElement('canvas'),N=cv.width=cv.height=768",
+ "function dibujarAlaES(tipo,cv){\n const N=cv.width=cv.height=768")
+cambiar(" const tex=new T.CanvasTexture(cv)\n tex.name='Escamas alares'",[
+ ' return cv',
+ '}',
+ 'function escamasAla(w,tipo){',
+ " const cv=lienzoFaunaES(w,'ala'+tipo)||dibujarAlaES(tipo,document.createElement('canvas'))",
+ ' const tex=new T.CanvasTexture(cv)',
+ " tex.name='Escamas alares'"
+].join('\n'))
+cambiar('function mariposa(tipo){','function mariposa(w,tipo){')
+cambiar('cerrar(escamasAla(tipo),','cerrar(escamasAla(w,tipo),')
+cambiar('||=mariposa(especie)','||=mariposa(w,especie)')
+cambiar("function pelaje(){\n const cv=document.createElement('canvas'),n=cv.width=cv.height=512,ctx=cv.getContext('2d')",
+ "function dibujarPelajeES(cv){\n const n=cv.width=cv.height=512,ctx=cv.getContext('2d')")
+cambiar(" const tex=new T.CanvasTexture(cv)\n tex.name='Pelaje y pinceles de las orejas'",[
+ ' return cv',
+ '}',
+ 'function pelaje(w){',
+ " const cv=lienzoFaunaES(w,'pelo')||dibujarPelajeES(document.createElement('canvas'))",
+ ' const tex=new T.CanvasTexture(cv)',
+ " tex.name='Pelaje y pinceles de las orejas'"
+].join('\n'))
+cambiar(' const rig=ardilla()',' const rig=ardilla(false,pelaje(w))')
+
+// Empezar al pedir la parcela, antes de que llegue la geometría del jardín.
+async function dibujarEnHiloES(w){
+ if(!window.Worker||!window.OffscreenCanvas)return
+ let url,hilo,reloj
+ try{
+  const fuente=[
+   'const pi=Math.PI,tau=2*pi,s=Math.sin,c=Math.cos,lim=x=>Math.max(0,Math.min(1,x))',
+   'const lerp=(x,y,t)=>x+(y-x)*t,window={baseES:{movil:'+window.baseES.movil+'}}',
+   rng.toString(),escudos.toString(),atlas.toString(),dibujarAlaES.toString(),dibujarPelajeES.toString(),
+   'const fotos={},cv=new OffscreenCanvas(512,1024)',
+   'const leer=c=>c.getContext("2d").getImageData(0,0,c.width,c.height)',
+   'for(let i=0;i<4;i++)fotos[i]=atlas(i,i,cv)',
+   'for(let i=0;i<4;i++)fotos["ala"+i]=leer(dibujarAlaES(i,cv))',
+   'fotos.pelo=leer(dibujarPelajeES(new OffscreenCanvas(512,512)))',
+   'self.postMessage(fotos,Object.values(fotos).map(f=>f.data.buffer))'
+  ].join('\n')
+  url=URL.createObjectURL(new Blob([fuente],{type:'text/javascript'}))
+  hilo=new Worker(url,{name:'Fauna del jardín'})
+  w.cancelarPielES=null
+  const fotos=await new Promise(ok=>{
+   w.cancelarPielES=()=>ok(null)
+   hilo.onmessage=e=>ok(e.data)
+   hilo.onerror=e=>{e.preventDefault();ok(null)}
+   hilo.onmessageerror=w.cancelarPielES
+   reloj=setTimeout(w.cancelarPielES,5000)
+  })
+  if(fotos&&!w.disposed)w.texturasFaunaES=fotos
+ }catch{/* Se preparan por turnos en la página. */}
+ finally{
+  clearTimeout(reloj)
+  w.cancelarPielES=null
+  hilo?.terminate()
+  if(url)URL.revokeObjectURL(url)
+ }
+}
+async function prepararTexturasFaunaES(w){
+ await dibujarEnHiloES(w)
+ if(w.disposed||w.texturasFaunaES)return
+ // Sin lienzo en segundo plano, repartir los nueve dibujos entre fotogramas.
+ const fotos=w.texturasFaunaES={}
+ for(const clave of [0,1,2,3,'pelo','ala0','ala1','ala2','ala3']){
+  await new Promise(r=>requestAnimationFrame(r))
+  if(w.disposed)return
+  const cv=document.createElement('canvas')
+  if(typeof clave==='number')fotos[clave]=atlas(clave,clave,cv)
+  else fotos[clave]=clave==='pelo'?dibujarPelajeES(cv):dibujarAlaES(Number(clave.at(-1)),cv)
+ }
+}
+function lienzoFaunaES(w,clave){
+ const imagen=w?.texturasFaunaES?.[clave]
+ if(!imagen)return
+ w.texturasFaunaES[clave]=null
+ if(imagen.getContext)return imagen
+ const cv=document.createElement('canvas')
+ cv.width=imagen.width;cv.height=imagen.height
+ cv.getContext('2d',{alpha:false}).putImageData(imagen,0,0)
+ return cv
+}
+function pielES(w,tipo){
+ if(typeof tipo==='string')return ave(tipo)
+ const cv=lienzoFaunaES(w,tipo)
+ return reptil(tipo,false,cv?texturaPielES(cv,tipo):null)
+}
+cambiar(' function provisiones(w,tipo){',[dibujarEnHiloES.toString(),prepararTexturasFaunaES.toString(),lienzoFaunaES.toString(),pielES.toString(),' function provisiones(w,tipo){'].join('\n'))
+cambiar("mem.set(tipo,typeof tipo==='string'?ave(tipo):reptil(tipo))",'mem.set(tipo,pielES(w,tipo))')
+cambiar(' return {suelo,senda,cielo,patio,apoyar,animar,detalle,liberar,ardillas,prado}',
+ ' return {suelo,senda,cielo,patio,apoyar,animar,detalle,liberar,ardillas,prado,prepararTexturasFaunaES}')
+cambiar('  w.pieles?.clear()','  w.cancelarPielES?.();w.texturasFaunaES=null;w.pieles?.clear()')
+cambiar(' buildWoodenCaseta(world);',[
+ ' const texturasFauna=faunaJardin.prepararTexturasFaunaES(world)',
+ ' world.poblarES=[()=>addGardenBirds(world),()=>texturasFauna]',
+ ' buildWoodenCaseta(world);'
+].join('\n'))
+// La caseta y el brocal comparten la primera de las cuatro pieles.
+cambiar('const addLizard=(...args)=>faunaJardin.suelo(...args);',
+ 'const addLizard=(parent,pos,giro,escala,w)=>w.poblarES.push(()=>faunaJardin.suelo(parent,pos,giro,escala,w))')
+cambiar(' world.poblarES=[\n  ()=>addGardenBirds(world),',' world.poblarES.push(')
+cambiar('faunaJardin.prado(world)','')
+cambiar('  ()=>addGardenAtmosphere(world)\n ]','  ()=>faunaJardin.prado(world),\n  ()=>addGardenAtmosphere(world)\n )')
+
+// Las 144 consultas de altura de cada recorrido solo pueden tocar las
+// piedras de su tramo. Mantener el raycaster original para el apoyo exacto.
+function tramoMuroES(rocas,puntos){
+ const zona=new T.Box3().setFromPoints(puntos).expandByScalar(.001)
+ const candidatas=[]
+ for(const roca of rocas){
+  const {geometry:g,matrixWorld}=roca
+  if(!g.index){candidatas.push(roca);continue}
+  const limites=zona.clone()
+  limites.min.y=-100;limites.max.y=100
+  const {min,max}=limites.applyMatrix4(matrixWorld.clone().invert())
+  const p=g.attributes.position.array,indices=g.index.array,tramo=[]
+  for(let i=0;i<indices.length;i+=3){
+   const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
+   if(Math.min(p[a],p[b],p[c])>max.x||Math.max(p[a],p[b],p[c])<min.x||
+      Math.min(p[a+2],p[b+2],p[c+2])>max.z||Math.max(p[a+2],p[b+2],p[c+2])<min.z)continue
+   tramo.push(indices[i],indices[i+1],indices[i+2])
+  }
+  if(!tramo.length)continue
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',g.attributes.position)
+  geo.setIndex(tramo)
+  geo.boundingSphere=g.boundingSphere
+  const m=new T.Mesh(geo,roca.material)
+  m.matrixWorld.copy(matrixWorld)
+  candidatas.push(m)
+ }
+ return candidatas
+}
+cambiar(' function apoyar(w,grupo){',tramoMuroES.toString()+'\n function apoyar(w,grupo){')
+cambiar('  function altura(x,z,ini,fin){','  function altura(tramo,x,z,ini,fin){')
+cambiar('ray.intersectObjects(rocas,false)','ray.intersectObjects(tramo,false)')
+cambiar('   const crudo=Array.from({length:144},(_,i)=>{\n    const {x,z}=r.ruta.getPointAt(i/144),y=parcelaHeightAt(x,z)',[
+ '   const puntos=Array.from({length:144},(_,i)=>r.ruta.getPointAt(i/144))',
+ '   const tramo=tramoMuroES(rocas,puntos)',
+ '   const crudo=puntos.map(({x,z})=>{',
+ '    const y=parcelaHeightAt(x,z)'
+].join('\n'))
+cambiar('altura(x,z,y+.7,y+.27)','altura(tramo,x,z,y+.7,y+.27)')
+cambiar(' const campo=new THREE.DataTexture(Uint8Array.from(mapa,u=>Math.min(255,Math.round(148*Math.sqrt(u)))),nx,nz,THREE.RedFormat)',[
+ ' const niveles=new Uint8Array(mapa.length)',
+ ' for(let i=0;i<mapa.length;i++)niveles[i]=Math.min(255,Math.round(148*Math.sqrt(mapa[i])))',
+ ' const campo=new THREE.DataTexture(niveles,nx,nz,THREE.RedFormat)'
+].join('\n'))
+
 
 new (require('node:vm').Script)(fuente)
 const js=zlib.gzipSync(Buffer.from(fuente),{level:9}).toString('base64')

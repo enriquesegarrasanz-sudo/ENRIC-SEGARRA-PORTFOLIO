@@ -1,3 +1,9 @@
+## 2026-12-25 — Paseo con Enric y Floki y entrada al jardín
+
+- El visor prepara los personajes en segundo plano al elegirlos y reparte la preparación del jardín durante el paseo hacia la puerta. Las pantallas sin procesamiento auxiliar conservan el constructor local.
+- El jardín reutiliza el material de la puerta, prepara las sombras y los reflejos antes del cruce y dibuja solo el área visible del fondo exterior. Los animales conservan sus texturas y recorridos.
+- En la visita directa, la presentación de ocho segundos ocupa toda la altura disponible. Se puede entrar en cualquier momento y cambiar de modo después.
+
 ## 2026-12-25 — Entrada de ocho segundos y rendimiento de las galerías 3D
 
 - El vestíbulo se abre sin descargar los guías por defecto. En las salas se puede elegir «Con personajes» o «Modo espectador» desde el primer instante. La cámara se detiene a los ocho segundos y la elección sigue disponible. El menú de compañía conserva los modos individuales y la visita guiada.

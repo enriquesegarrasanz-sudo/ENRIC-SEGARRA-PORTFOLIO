@@ -184,7 +184,9 @@ body.entered:has(#panel-luz:not([hidden])) #mirar-fauna{visibility:hidden}
 body.entered #luz-visita:has(#panel-luz:not([hidden])){z-index:32}
 
 /* Entrada. El encuadre del paseo sigue a la vista durante la elección. */
-body.presentando-sala #experience>:not(#viewport),body.presentando-sala>header,
+body.presentando-sala .topbar{display:none}
+body.presentando-sala #experience{height:100dvh}
+body.presentando-sala #experience>:not(#viewport),
 body.presentando-sala #ver-plano,body.presentando-sala #mirar-fauna,body.presentando-sala #viewport>:not(canvas){visibility:hidden!important}
 #elegir-visita:not([open]){display:none}
 #elegir-visita{

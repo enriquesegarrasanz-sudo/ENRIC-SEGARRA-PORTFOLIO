@@ -1,7 +1,6 @@
 window.figurasES=function(T){
 // Enric y Floki. Figuras de taller. Los perfiles se describen en milímetros de maqueta.
 const {PI,sin,cos,sqrt,exp,abs,max,min}=Math,tau=2*PI,V=(...a)=>new T.Vector3(...a),C=c=>new T.Color(c);
-const rand=s=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
 const paraCycles=false
 const clay=new Map()
 function mat(kind='barro'){
@@ -14,13 +13,17 @@ function mat(kind='barro'){
 function group(parent,name,p=[0,0,0],rot=[0,0,0]){
  let g=new T.Group();g.name=name;g.position.set(...p);g.rotation.set(...rot);parent?.add(g);return g
 }
+// La misma función construye las mallas en el worker y en el visor local.
+function taller(T){
+const {PI,sin,cos}=Math
+const rand=s=>()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
 // Atlas generado localmente. Cada una de las dieciséis guías tiene su propio corte y un haz de filamentos.
 let cartaDePelo;
-function texturaHilos(){
+function texturaHilos(atlas){
  if(cartaDePelo)return cartaDePelo;
- const U=128,V=160,W=U*4,H=V*4,L=W*H*4,bytes=new Uint8Array(L),rnd=rand(731749);
+ const U=128,V=160,W=U*4,H=V*4,L=W*H*4,bytes=atlas||new Uint8Array(L),rnd=rand(731749);
  const clamp=x=>Math.min(1,Math.max(0,x));
- for(let id=0;id<16;id++){
+ if(!atlas)for(let id=0;id<16;id++){
    const x0=(id%4)*U,y0=(id>>2)*V,esc=id%3===0?1.13:.92,count=id%2?9:7;
    const shift=(rnd()-.5)*.069,whirl=2*PI*rnd();
    const strands=Array.from({length:count},(_,i)=>{
@@ -69,12 +72,16 @@ function uvsHilos(g){
 
 
 // Las posiciones se expanden directamente en la geometría compartida. Los recortes de las fotos quedan fuera de la visita.
-const geometrias = new Map(), acabados = new Map();
+const geometrias = new Map();
 const lineal=Float32Array.from({length:256},(_,c)=>c<11?c/3294.6:Math.pow((c/255+.055)/1.055,2.4));
 function mallaTaller(nombre,datos,parpado,normalOct){
  if (geometrias.has(nombre))return geometrias.get(nombre);
- const str=atob(datos),buf=new Uint8Array(str.length);
- for(let i=0;i<buf.length;++i)buf[i]=str.charCodeAt(i);
+ let buf
+ if(Uint8Array.fromBase64)buf=Uint8Array.fromBase64(datos)
+ else{
+  const str=atob(datos);buf=new Uint8Array(str.length)
+  for(let i=0;i<buf.length;++i)buf[i]=str.charCodeAt(i)
+ }
  const [n,t]=new Uint32Array(buf.buffer,0,2),[ox,oy,oz,sx,sy,sz]=new Float32Array(buf.buffer,8,6);
  const v=new Uint16Array(buf.buffer,32,3*n),c=new Uint8Array(buf.buffer,32+6*n,3*n);
  const xyz=new Float32Array(3*n),rgb=new Float32Array(3*n);
@@ -105,8 +112,9 @@ function mallaTaller(nombre,datos,parpado,normalOct){
  geo.setAttribute('position',new T.BufferAttribute(xyz,3));
  geo.setAttribute('color',new T.BufferAttribute(rgb,3));
  geo.setIndex(new T.BufferAttribute(faces,1));
- geo.computeVertexNormals();
- if(normalOct){
+ if(!normalOct)geo.computeVertexNormals();
+ else{
+   geo.setAttribute('normal',new T.BufferAttribute(new Float32Array(xyz.length),3));
    const b=atob(normalOct),v=geo.attributes.normal;
    if(2*v.count!==b.length)throw Error('Falta una normal de '+nombre);
    for(let j=0;j<v.count;j++){
@@ -136,6 +144,10 @@ function mallaTaller(nombre,datos,parpado,normalOct){
  geometrias.set(nombre,geo);
  return geo;
 }
+return {geometrias,mallaTaller,uvsHilos,texturaHilos}
+}
+const {geometrias,mallaTaller,uvsHilos,texturaHilos}=taller(T)
+const acabados=new Map()
 function materialTaller(key,dos,pelo){
  const id=key+'/'+dos+'/'+Number(pelo);
  if(acabados.has(id))return acabados.get(id);
@@ -322,6 +334,28 @@ function pata(c,i){
  return {front,s,f,w,z,y,lift,flex,off,tilt};
 }
 // Se reparte la rotación entre muslo, rodilla y tejido. Siempre se parte del patrón de reposo.
+// Las rodillas y las perneras usan triángulos indexados y posiciones XYZ
+// contiguas. Acumular las normales por área en el mismo orden que Three.js
+// sin pasar cada componente de cada triángulo por los métodos de Vector3.
+function normalesPrenda(g){
+ const v=g.attributes.position.array,n=g.attributes.normal.array,indices=g.index.array
+ n.fill(0)
+ for(let i=0;i<indices.length;i+=3){
+  const a=indices[i]*3,b=indices[i+1]*3,c=indices[i+2]*3
+  const ux=v[c]-v[b],uy=v[c+1]-v[b+1],uz=v[c+2]-v[b+2]
+  const vx=v[a]-v[b],vy=v[a+1]-v[b+1],vz=v[a+2]-v[b+2]
+  const x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx
+  n[a]+=x;n[a+1]+=y;n[a+2]+=z
+  n[b]+=x;n[b+1]+=y;n[b+2]+=z
+  n[c]+=x;n[c+1]+=y;n[c+2]+=z
+ }
+ for(let j=0;j<n.length;j+=3){
+  const x=n[j],y=n[j+1],z=n[j+2]
+  const f=1/(Math.sqrt(x*x+y*y+z*z)||1)
+  n[j]=x*f;n[j+1]=y*f;n[j+2]=z*f
+ }
+ g.attributes.normal.needsUpdate=true
+}
 function prendas(enric){
  const {sin,cos,exp,max,min}=Math;
  const su=(x,a,b)=>{x=max(0,min(1,(x-a)/b));return x*x*(3-2*x)}
@@ -361,7 +395,7 @@ function prendas(enric){
     }
    }
    att.needsUpdate=true
-   if(clase!==2)g.computeVertexNormals()
+   if(clase!==2)normalesPrenda(g)
   }
  }
  const torso=toma('cuerpo_lino',2,0),piernas=[-1,1].map(s=>[toma('rodilla_'+s+'_barro',0,s),toma('pierna_'+s+'_lino',1,s)])
@@ -380,6 +414,10 @@ function prendas(enric){
   function reservar(mesh){
    // Solo se copia la geometría deformable y solo al comenzar a andar.
    const origen=mesh.geometry,copia=origen.clone()
+   // Conservar la copia incluso al volver al reposo para liberarla al salir de la sala.
+   mesh.userData.geometriaPaseo=copia
+   copia.attributes.position.setUsage(T.DynamicDrawUsage)
+   if(rig.arms)copia.attributes.normal.setUsage(T.DynamicDrawUsage)
    activo.push({mesh,origen,copia})
    mesh.geometry=copia
   }
@@ -555,5 +593,5 @@ function updateCharacter(root,t,dt,walk=false,animate=true){
   a.n.quaternion.slerp(a.q,1-peso)
  }
 }
-return {createFather,createDog,act,updateCharacter}
+return {createFather,createDog,act,updateCharacter,taller,geometrias,texturaHilos,piezas:[...guiasEnric.piezas,...guiasFloki.piezas]}
 }

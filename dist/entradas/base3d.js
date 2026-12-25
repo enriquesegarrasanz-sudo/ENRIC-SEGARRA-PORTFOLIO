@@ -17,7 +17,7 @@ window.baseES=(()=>{
   const movil=matchMedia('(pointer:coarse), (max-width:760px)').matches
   const red=navigator.connection
   const ligeros=movil||(navigator.deviceMemory||8)<=4||red?.saveData||['slow-2g','2g','3g'].includes(red?.effectiveType)
-  const guias=ligeros?'pareja-movil.js?v=paso5':'pareja.js?v=paso5'
+  const guias=ligeros?'pareja-movil.js?v=paso11':'pareja.js?v=paso11'
   window.miniES={}
   function script(ruta){
     if(ruta.startsWith('formas/'))ruta+='?v=paso5'
@@ -33,9 +33,12 @@ window.baseES=(()=>{
     const b=Uint8Array.fromBase64?Uint8Array.fromBase64(s):Uint8Array.from(atob(s),x=>x.charCodeAt(0))
     return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip')))
   }
+  let codigoNucleo
   async function fuentes(){
     if(!window.modulosES)await script('tres.js')
-    return (await descomprimir(window.modulosES)).json()
+    const f=await (await descomprimir(window.modulosES)).json()
+    codigoNucleo=f['three.core.min.js']
+    return f
   }
   async function motor(){
     const f=await fuentes(),urls={}
@@ -91,12 +94,66 @@ window.baseES=(()=>{
     }
     return grupo
   }
+  // Las matrices viajan al hilo de dibujo una sola vez, sin copiar sus buffers.
+  function construirGuias(T,taller,piezas){
+    const {mallaTaller,uvsHilos,texturaHilos}=taller(T)
+    const buffers=[],mallas=[]
+    const atributo=a=>{buffers.push(a.array.buffer);return [a.array,a.itemSize]}
+    for(const [nombre,,,datos,,parpado,normales] of piezas){
+      const g=mallaTaller(nombre,datos,parpado,normales)
+      if(nombre.endsWith('_hebras'))uvsHilos(g)
+      const atributos=Object.entries(g.attributes).map(([k,a])=>[k,atributo(a)])
+      const gestos=Object.entries(g.morphAttributes).map(([k,l])=>[k,l.map(atributo)])
+      mallas.push({nombre,atributos,gestos,indice:atributo(g.index),esfera:g.boundingSphere})
+    }
+    const fibras=texturaHilos().image
+    buffers.push(fibras.data.buffer)
+    self.postMessage({mallas,fibras},buffers)
+  }
+  async function prepararGuias(T,modelos){
+    if(!window.Worker||!modelos.taller)return
+    let worker,url,nucleo,reloj
+    const modulo=texto=>URL.createObjectURL(new Blob([texto],{type:'text/javascript'}))
+    try{
+      if(!codigoNucleo)await fuentes()
+      nucleo=modulo(codigoNucleo)
+      url=modulo("import * as T from '"+nucleo+"';\nself.onmessage=e=>("+construirGuias.toString()+")(T,"+modelos.taller.toString()+",e.data)")
+      worker=new Worker(url,{type:'module',name:'Enric y Floki'})
+      const {mallas,fibras}=await new Promise((ok,fallo)=>{
+        worker.onmessage=e=>ok(e.data)
+        worker.onerror=e=>{e.preventDefault();fallo(Error(e.message||'Sin hilo de geometría'))}
+        worker.onmessageerror=()=>fallo(Error('Malla ilegible'))
+        reloj=setTimeout(()=>fallo(Error('Tiempo de preparación agotado')),15000)
+        worker.postMessage(modelos.piezas)
+      })
+      for(const {nombre,atributos,gestos,indice,esfera} of mallas){
+        const g=new T.BufferGeometry()
+        for(const [k,a] of atributos)g.setAttribute(k,new T.BufferAttribute(...a))
+        for(const [k,lista] of gestos)g.morphAttributes[k]=lista.map(a=>new T.BufferAttribute(...a))
+        g.morphTargetsRelative=gestos.length>0
+        g.setIndex(new T.BufferAttribute(...indice))
+        g.boundingSphere=new T.Sphere(new T.Vector3().copy(esfera.center),esfera.radius)
+        modelos.geometrias.set(nombre,g)
+      }
+      modelos.texturaHilos(fibras.data)
+    }catch(error){
+      // Si el navegador bloquea los workers, se conserva el constructor local.
+      console.warn('Se prepararán los guías en la página.',error)
+    }finally{
+      clearTimeout(reloj)
+      worker?.terminate()
+      if(url)URL.revokeObjectURL(url)
+      if(nucleo)URL.revokeObjectURL(nucleo)
+    }
+  }
   async function personajes(T){
     if(!window.figurasES){
       try{await script(guias)}
-      catch(err){if(!ligeros||red?.saveData)throw err;await script('pareja.js?v=paso5')}
+      catch(err){if(!ligeros||red?.saveData)throw err;await script('pareja.js?v=paso11')}
     }
-    return window.figurasES(T)
+    const modelos=window.figurasES(T)
+    await prepararGuias(T,modelos)
+    return modelos
   }
   return {script,descomprimir,fuentes,motor,forma,personajes,guias,movil}
 })()
