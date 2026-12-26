@@ -21,7 +21,7 @@
     enlace("stylesheet", "styles.css?v=paso5");
     const app = document.createElement("script");
     app.type = "module";
-    app.src = "app.js?v=paso11";
+    app.src = "app.js?v=paso12";
     document.addEventListener("DOMContentLoaded", () => document.head.append(app), {once:true});
     return;
   }
@@ -33,13 +33,13 @@
   enlace("stylesheet", "estilo.css?v=paso5");
   enlace("stylesheet", "vestibulo.css?v=paso5");
   const scripts = ["ligera/movil/catalogo.js?v=paso5", "ligera/movil/indice.js?v=paso5",
-    "galeria.js?v=paso11", "vestibulo.js?v=paso11", "accesos.js?v=paso11"];
+    "galeria.js?v=paso12", "vestibulo.js?v=paso12", "accesos.js?v=paso12"];
   for (const src of scripts) enlace("preload", src, { as:"script" });
   const red = navigator.connection;
   if (!matchMedia("(pointer:coarse), (max-width:760px)").matches &&
       !red?.saveData && !["slow-2g","2g","3g"].includes(red?.effectiveType) &&
       !(red?.rtt >= 350 || red?.downlink < 2.5) && "DecompressionStream" in window) {
-    for (const src of ["base3d.js?v=paso11", "sala.js?v=paso10", "ligera/tres.js",
+    for (const src of ["base3d.js?v=paso12", "sala.js?v=paso10", "ligera/tres.js",
       "ligera/formas/esc-009.js?v=paso5", "ligera/formas/mov-023.js?v=paso5"]) {
       enlace("preload", src, { as:"script", fetchPriority:"low" });
     }

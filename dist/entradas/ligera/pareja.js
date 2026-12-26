@@ -74,6 +74,43 @@ function uvsHilos(g){
 // Las posiciones se expanden directamente en la geometría compartida. Los recortes de las fotos quedan fuera de la visita.
 const geometrias = new Map();
 const lineal=Float32Array.from({length:256},(_,c)=>c<11?c/3294.6:Math.pow((c/255+.055)/1.055,2.4));
+// Coeficientes de deformación en reposo. Se calculan con la malla, una sola
+// vez para todas las salas, también cuando el navegador no admite Worker.
+function pesosPaso(nombre,v){
+ const {exp,min,max}=Math
+ const su=(x,a,b)=>{x=max(0,min(1,(x-a)/b));return x*x*(3-2*x)}
+ if(nombre.startsWith('pata_')){
+  const delantera=/^pata_[13]_/.test(nombre)
+  const k=new Float32Array(v.length/3*5)
+  for(let j=0,l=0;j<v.length;j+=3,l+=5){
+   const u=max(0,min(1,(-v[j+1]+96)/422))
+   k[l]=u*u*(2.14-1.14*u)
+   k[l+1]=sin(PI*u)**2
+   k[l+2]=su(-v[j+1],272,78)
+   k[l+3]=v[j+1]+365
+   k[l+4]=v[j+2]-(delantera?54:7)
+  }
+  return k
+ }
+ const clase=nombre==='cuerpo_lino'?2:/^pierna_-?1_lino$/.test(nombre)?1:/^rodilla_-?1_barro$/.test(nombre)?0:-1
+ if(clase<0)return
+ const puntos=[]
+ for(let j=0;j<v.length;j+=3){
+  const x=v[j],y=v[j+1],z=v[j+2]
+  if(clase===0&&y>-53){
+   puntos.push(j,y,z,su(y,-52,132))
+  }else if(clase===1&&y<-249){
+   const front=su(z,-81,158),lift=su(-y,250,181)
+   const rear=su(-z,16,69)*su(-y,283,132)
+   puntos.push(j,y+369,z-8,lift*(.962-.353*front),lift*(4.44+3.4*front),
+    exp(-(((y+353)/44)**2))*su(-z,42,61)*(3.92*cos(.137*x-.19*y)+6.71)-lift*(.73+8.1*front),4.71*rear)
+  }else if(clase===2&&y<1011){
+   const s=su(x,-86,203),u=su(-x,-86,203),f=su(z,-42,148),b=su(-z,-8,102),m=su(-y,-1009,181)
+   puntos.push(j,x,y,z,u,s,m*(53*f+42.6*b),m*(16.81*f+7.61*b),4.76*m*su(x,104,77),4.76*m*su(-x,104,77))
+  }
+ }
+ return new Float64Array(puntos)
+}
 function mallaTaller(nombre,datos,parpado,normalOct){
  if (geometrias.has(nombre))return geometrias.get(nombre);
  let buf
@@ -141,6 +178,7 @@ function mallaTaller(nombre,datos,parpado,normalOct){
    cerrado.dispose();
  }
  geo.computeBoundingSphere();
+ geo.pesosPaso=pesosPaso(nombre,xyz);
  geometrias.set(nombre,geo);
  return geo;
 }
@@ -264,12 +302,14 @@ function caricia(r,t,amount,q,pet){
  fore.quaternion.slerp(upper.clone().invert().multiply(lower),amount)
  hand.quaternion.slerp(lower.clone().invert().multiply(rotHand),amount)
 }
+// Metros recorridos en un segundo del ciclo de referencia.
+const velocidadPaso=1.16
 const paseoEnSala=(()=>{
  const M=(()=>{
 // Dimensiones locales en milímetros. Y arriba, avance en Z. Fase 0 corresponde al contacto del talón.
 const {sin,cos,PI,atan2,acos,hypot,max,min}=Math;
 const T=2*PI;
-const velocidad=1.008, periodo=1.08, cadencia=.72;
+const periodo=1.08, cadencia=.72;
 const uno=x=>max(0,min(1,x)), suavizar=x=>{x=uno(x);return x*x*(3-2*x)}, faixa=(x,a,b)=>suavizar((x-a)/(b-a)), frac=x=>x-Math.floor(x);
 const pulso=(x,a,b,c,d)=>faixa(x,a,b)*faixa(x,d,c);
 // Envolvente inferior de la suela extraída de la malla a tamaño real.
@@ -284,13 +324,14 @@ function cuerpo(t){
  const u=frac(t/periodo),f=T*u,a=frac((t+.22)/8.64)*8.64;
  const ver=pulso(a,1.15,1.86,2.88,3.8)+.53*pulso(a,6.11,6.94,7.17,8.14);
  // Oscilación de la pelvis, contrarrotación de las clavículas y ligera inclinación al perro.
- const h=870-13.6*cos(2*f-.3)+2.07*sin(2*f+.16);
+ // Bajar suavemente la pelvis al extender la pierna para que el talón siga apoyado.
+ const h=870-13.6*cos(2*f-.3)+2.07*sin(2*f+.16)-16*(.5+.5*cos(2*f+.44))**2;
  return {u,f,ver,h,x:-23*sin(f+.077),z:4.7*sin(2*f-.397),yaw:-.066*cos(f-.33),lean:.038+.012*sin(2*f-.64),roll:.017*sin(f-.42),
    head:[.011+.017*sin(2*f+.409)+.496*ver,.044+.043*cos(f-.017)+.697*ver+.049*sin(a*1.52),.029+.029*sin(f-.084)-.071*ver],
    blink:max(pulso(a,1.22,1.28,1.31,1.42),pulso(a,3.71,3.77,3.79,3.92),pulso(a,6.75,6.81,6.834,6.961),pulso(a,7.83,7.89,7.917,8.04))};
 }
 function paso(c,i){
- const u=frac(c.u+.5*i),s=i?1:-1,f=u*T,L=1000*velocidad*periodo;
+ const u=frac(c.u+.5*i),s=i?1:-1,f=u*T,L=1000*velocidadPaso*periodo;
  const w=uno((u-.608)/.392), rise=sin(PI*w),swing=suavizar(w);
  // Rodadura de talón y antepié. Durante el apoyo no hay avance del contacto sobre el suelo.
  const toe=.899*faixa(u,.374,.681)*(1-faixa(u,.688,.928));
@@ -300,7 +341,7 @@ function paso(c,i){
  const [nivel,avance]=apoyo(pitch);
  const h=nivel+rise*rise*(32.91+17*cos(PI*w))-.441;
  const yaw=s*(.088+.021*rise*rise);
- const z=261.4+L*(swing-u)+cos(yaw)*avance;
+ const z=L*(.24+swing-u)+cos(yaw)*avance;
  const x=s*(76-12*rise*rise)-c.x+sin(yaw)*avance;
  const dx=x-99*s;
  const y=c.h-h;
@@ -324,7 +365,7 @@ function perro(t){
 }
 function pata(c,i){
  const front=!!(i%2),s=i<2?-1:1;
- const f=frac(c.u-[0,.18,.5,.68][i]),L=1000*velocidad*cadencia;
+ const f=frac(c.u-[0,.18,.5,.68][i]),L=1000*velocidadPaso*cadencia;
  const w=uno((f-.601)/.399),z=L*(.302+suavizar(w)-f),r=sin(PI*w);
  const lift=(front?84:72)*r*r*(1.+.249*cos(PI*w));
  const y=lift-c.y-2.8;
@@ -357,48 +398,31 @@ function normalesPrenda(g){
  g.attributes.normal.needsUpdate=true
 }
 function prendas(enric){
- const {sin,cos,exp,max,min}=Math;
- const su=(x,a,b)=>{x=max(0,min(1,(x-a)/b));return x*x*(3-2*x)}
- const toma=(nombre,clase,lado)=>{
-  const ob=enric.getObjectByName(nombre)
-  if(!ob)throw Error('Pieza ausente '+nombre)
-  const g=ob.geometry,att=g.attributes.position,v=att.array.slice(),points=[];
-  for(let j=0;j<v.length;j+=3){
-   const x=v[j],y=v[j+1],z=v[j+2]
-   if(clase===0&&y>-53){
-    points.push([j,y,z,su(y,-52,132)])
-   }else if(clase===1&&y<-249){
-    const front=su(z,-81,158),lift=su(-y,250,181)
-    const rear=su(-z,16,69)*su(-y,283,132)
-    points.push([j,y+369,z-8,lift*(.962-.353*front),lift*(4.44+3.4*front),
-     exp(-(((y+353)/44)**2))*su(-z,42,61)*(3.92*cos(.137*x-.19*y)+6.71)-lift*(.73+8.1*front),4.71*rear])
-   }else if(clase===2&&y<1011){
-    const s=su(x,-86,203),u=su(-x,-86,203),f=su(z,-42,148),b=su(-z,-8,102),m=su(-y,-1009,181)
-    points.push([j,x,y,z,u,s,m*(53*f+42.6*b),m*(16.81*f+7.61*b),4.76*m*su(x,104,77),4.76*m*su(-x,104,77)])
-   }
-  }
+ const toma=(nombre,clase)=>{
+  const g=enric.getObjectByName(nombre).geometry,att=g.attributes.position
+  const p=g.pesosPaso,paso=clase===0?4:clase===1?7:10
   return function actualizar(a,b){
    const arr=att.array
-   for(let ii=0;ii<points.length;ii++){
-    const p=points[ii],j=p[0]
+   for(let i=0;i<p.length;i+=paso){
+    const j=p[i]
     if(clase===0){
-     const phi=-a*p[3],co=cos(phi),si=sin(phi)
-     arr[j+1]=co*p[1]-si*p[2];arr[j+2]=si*p[1]+co*p[2]
+     const phi=-a*p[i+3],co=cos(phi),si=sin(phi)
+     arr[j+1]=co*p[i+1]-si*p[i+2];arr[j+2]=si*p[i+1]+co*p[i+2]
     }else if(clase===1){
-     const phi=a*p[3],co=cos(phi),si=sin(phi),Z=p[2]-a*p[6]
-     arr[j+1]=co*p[1]-si*Z-369+a*p[4];arr[j+2]=si*p[1]+co*Z+8+a*p[5]
+     const phi=a*p[i+3],co=cos(phi),si=sin(phi),Z=p[i+2]-a*p[i+6]
+     arr[j+1]=co*p[i+1]-si*Z-369+a*p[i+4];arr[j+2]=si*p[i+1]+co*Z+8+a*p[i+5]
     }else{
-     const d=p[4]*a+p[5]*b
-     arr[j]=p[1]-p[9]*p[4]*a+p[8]*p[5]*b
-     arr[j+1]=p[2]+p[7]*(p[4]*max(0,a)+p[5]*max(0,b))
-     arr[j+2]=p[3]+p[6]*d
+     const d=p[i+4]*a+p[i+5]*b
+     arr[j]=p[i+1]-p[i+9]*p[i+4]*a+p[i+8]*p[i+5]*b
+     arr[j+1]=p[i+2]+p[i+7]*(p[i+4]*max(0,a)+p[i+5]*max(0,b))
+     arr[j+2]=p[i+3]+p[i+6]*d
     }
    }
    att.needsUpdate=true
    if(clase!==2)normalesPrenda(g)
   }
  }
- const torso=toma('cuerpo_lino',2,0),piernas=[-1,1].map(s=>[toma('rodilla_'+s+'_barro',0,s),toma('pierna_'+s+'_lino',1,s)])
+ const torso=toma('cuerpo_lino',2),piernas=[-1,1].map(s=>[toma('rodilla_'+s+'_barro',0),toma('pierna_'+s+'_lino',1)])
  return (a,b)=>{
   torso(-a.alpha,-b.alpha)
   for(const [i,m] of [a,b].entries())for(const flex of piernas[i])flex(m.beta-m.alpha)
@@ -407,7 +431,6 @@ function prendas(enric){
  return {cuerpo,paso,perro,pata,prendas}
  })()
  const Q=(x,y,z,order='XYZ')=>new T.Quaternion().setFromEuler(new T.Euler(x,y,z,order))
- const clamp=x=>max(0,min(1,x)),smooth=x=>clamp(x)**2*(3-2*clamp(x))
  const instancias=new WeakMap()
  function configurar(root){
   const rig=root.userData.rig,activo=[]
@@ -415,6 +438,7 @@ function prendas(enric){
    // Solo se copia la geometría deformable y solo al comenzar a andar.
    const origen=mesh.geometry,copia=origen.clone()
    // Conservar la copia incluso al volver al reposo para liberarla al salir de la sala.
+   copia.pesosPaso=origen.pesosPaso
    mesh.userData.geometriaPaseo=copia
    copia.attributes.position.setUsage(T.DynamicDrawUsage)
    if(rig.arms)copia.attributes.normal.setUsage(T.DynamicDrawUsage)
@@ -450,19 +474,11 @@ const ajustar=M.prendas(enric)
   }else{
    const F=rig
    for(const leg of F.legs)leg.traverse(mesh=>{if(mesh.isMesh)reservar(mesh)})
-const fur=F.legs.map((leg,i)=>{
+const fur=F.legs.map(leg=>{
  const cache=[]
  leg.traverse(mesh=>{
   if(!mesh.isMesh)return
-  let a=mesh.geometry.attributes.position,f=a.array.slice(),k=new Float32Array(f.length/3*5)
-  for(let j=0,l=0;j<f.length;j+=3,l+=5){
-   const u=clamp((-f[j+1]+96)/422)
-   k[l]=u*u*(2.14-1.14*u)
-   k[l+1]=Math.sin(Math.PI*u)**2
-   k[l+2]=smooth((-f[j+1]-272)/78)
-   k[l+3]=f[j+1]+365
-   k[l+4]=f[j+2]-(i%2?54:7)
-  }
+  const a=mesh.geometry.attributes.position,f=a.array.slice(),k=mesh.geometry.pesosPaso
   cache.push({a,f,k});mesh.frustumCulled=false
  })
  return cache
@@ -576,8 +592,9 @@ function updateCharacter(root,t,dt,walk=false,animate=true){
  const enMarcha=walk&&animate&&avance>.0002&&avance<.5
  if(enMarcha){
   const sentido=dx*Math.sin(root.rotation.y)+dz*Math.cos(root.rotation.y)<0?-1:1
-  const limite=rig.arms?1.43:1.75
-  paso.tiempo+=sentido*Math.min(delta*limite,avance/1.008)
+  // Seguir la distancia incluso al acelerar. Ignorar saltos de colocación.
+  const recorrido=Math.min(avance,delta*(rig.arms?2.55:3.25))
+  paso.tiempo+=sentido*recorrido/velocidadPaso
   if(paso.tiempo<0)paso.tiempo+=8.64
  }
  paso.peso=animate?Math.max(0,Math.min(1,paso.peso+delta*(enMarcha?5.8:-4.8))):0

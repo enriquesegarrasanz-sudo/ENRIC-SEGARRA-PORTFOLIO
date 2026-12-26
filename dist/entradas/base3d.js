@@ -17,7 +17,7 @@ window.baseES=(()=>{
   const movil=matchMedia('(pointer:coarse), (max-width:760px)').matches
   const red=navigator.connection
   const ligeros=movil||(navigator.deviceMemory||8)<=4||red?.saveData||['slow-2g','2g','3g'].includes(red?.effectiveType)
-  const guias=ligeros?'pareja-movil.js?v=paso11':'pareja.js?v=paso11'
+  const guias=ligeros?'pareja-movil.js?v=paso12':'pareja.js?v=paso12'
   window.miniES={}
   function script(ruta){
     if(ruta.startsWith('formas/'))ruta+='?v=paso5'
@@ -104,7 +104,9 @@ window.baseES=(()=>{
       if(nombre.endsWith('_hebras'))uvsHilos(g)
       const atributos=Object.entries(g.attributes).map(([k,a])=>[k,atributo(a)])
       const gestos=Object.entries(g.morphAttributes).map(([k,l])=>[k,l.map(atributo)])
-      mallas.push({nombre,atributos,gestos,indice:atributo(g.index),esfera:g.boundingSphere})
+      const pesos=g.pesosPaso
+      if(pesos)buffers.push(pesos.buffer)
+      mallas.push({nombre,atributos,gestos,indice:atributo(g.index),esfera:g.boundingSphere,pesos})
     }
     const fibras=texturaHilos().image
     buffers.push(fibras.data.buffer)
@@ -116,22 +118,29 @@ window.baseES=(()=>{
     const modulo=texto=>URL.createObjectURL(new Blob([texto],{type:'text/javascript'}))
     try{
       if(!codigoNucleo)await fuentes()
-      nucleo=modulo(codigoNucleo)
-      url=modulo("import * as T from '"+nucleo+"';\nself.onmessage=e=>("+construirGuias.toString()+")(T,"+modelos.taller.toString()+",e.data)")
-      worker=new Worker(url,{type:'module',name:'Enric y Floki'})
+      // Desde disco, Edge puede bloquear el arranque de un worker de tipo
+      // módulo. Un hilo clásico admite la importación dinámica del mismo núcleo.
+      const local=location.protocol==='file:'
+      if(!local)nucleo=modulo(codigoNucleo)
+      const construir='('+construirGuias.toString()+')(T,'+modelos.taller.toString()+',e.data)'
+      url=modulo(local
+        ? 'self.onmessage=e=>import('+JSON.stringify('data:text/javascript;charset=utf-8,'+encodeURIComponent(codigoNucleo))+').then(T=>'+construir+').catch(err=>self.postMessage({error:err.message}))'
+        : "import * as T from '"+nucleo+"';\nself.onmessage=e=>"+construir)
+      worker=new Worker(url,{type:local?'classic':'module',name:'Enric y Floki'})
       const {mallas,fibras}=await new Promise((ok,fallo)=>{
-        worker.onmessage=e=>ok(e.data)
+        worker.onmessage=e=>e.data.error?fallo(Error(e.data.error)):ok(e.data)
         worker.onerror=e=>{e.preventDefault();fallo(Error(e.message||'Sin hilo de geometría'))}
         worker.onmessageerror=()=>fallo(Error('Malla ilegible'))
         reloj=setTimeout(()=>fallo(Error('Tiempo de preparación agotado')),15000)
         worker.postMessage(modelos.piezas)
       })
-      for(const {nombre,atributos,gestos,indice,esfera} of mallas){
+      for(const {nombre,atributos,gestos,indice,esfera,pesos} of mallas){
         const g=new T.BufferGeometry()
         for(const [k,a] of atributos)g.setAttribute(k,new T.BufferAttribute(...a))
         for(const [k,lista] of gestos)g.morphAttributes[k]=lista.map(a=>new T.BufferAttribute(...a))
         g.morphTargetsRelative=gestos.length>0
         g.setIndex(new T.BufferAttribute(...indice))
+        if(pesos)g.pesosPaso=pesos
         g.boundingSphere=new T.Sphere(new T.Vector3().copy(esfera.center),esfera.radius)
         modelos.geometrias.set(nombre,g)
       }
@@ -149,7 +158,7 @@ window.baseES=(()=>{
   async function personajes(T){
     if(!window.figurasES){
       try{await script(guias)}
-      catch(err){if(!ligeros||red?.saveData)throw err;await script('pareja.js?v=paso11')}
+      catch(err){if(!ligeros||red?.saveData)throw err;await script('pareja.js?v=paso12')}
     }
     const modelos=window.figurasES(T)
     await prepararGuias(T,modelos)

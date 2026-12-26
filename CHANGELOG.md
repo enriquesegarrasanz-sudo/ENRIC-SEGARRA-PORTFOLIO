@@ -1,3 +1,9 @@
+## 2026-12-26 — Paso de Enric y Floki en las salas 3D
+
+- Enric y Floki avanzan juntos un 25 % más rápido. Las zancadas siguen la distancia recorrida y Floki acompaña mejor los giros y las paradas.
+- La cámara suaviza los giros y el visor reparte los pasos cortos de la rueda y los botones entre varios fotogramas.
+- Las salas reutilizan el cálculo de movimiento de la ropa y el pelo. El jardín prepara los materiales y texturas por partes para acortar la pausa al acercarse a la puerta.
+
 ## 2026-12-25 — Paseo con Enric y Floki y entrada al jardín
 
 - El visor prepara los personajes en segundo plano al elegirlos y reparte la preparación del jardín durante el paseo hacia la puerta. Las pantallas sin procesamiento auxiliar conservan el constructor local.

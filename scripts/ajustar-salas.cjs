@@ -233,7 +233,7 @@ async function esperarProgramasES(w){
  const limite=performance.now()+4000
  gl.flush()
  while(cola.size&&!w.disposed&&!gl.isContextLost()&&performance.now()<limite){
-  const hasta=performance.now()+5
+  const hasta=performance.now()+(w===world?5:2)
   for(const p of cola){
    if(!p.program||!p.isReady){cola.delete(p);continue}
    if(!p.isReady())continue
@@ -254,7 +254,7 @@ async function subirTexturasES(w,imagenes){
   if(w.disposed||gl.isContextLost())return
   if(!imagen?.isTexture||!imagen.image)continue
   renderer.initTexture(imagen)
-  if(++n===2||performance.now()>=hasta){
+  if(++n>=(w===world?2:1)||performance.now()>=hasta){
    await new Promise(r=>requestAnimationFrame(r))
    hasta=performance.now()+3
    n=0
@@ -283,6 +283,71 @@ function anticiparSombrasES(w,cam){
  try{w.scene.fog=null;renderer.compile(grupo,cam,w.scene)}
  finally{w.scene.fog=niebla}
 }
+// Mientras aún se ve el interior, repartir las variantes de los materiales
+// entre fotogramas. No cambiar de padre las mallas ni dejar activo el destino
+// de la puerta cuando el bucle principal vaya a dibujar la sala.
+async function compilarJardinES(w,cam,destino=null){
+ const objetos=[]
+ w.scene.traverse(o=>{
+  if(o.material&&(o.isMesh||o.isLine||o.isPoints||o.isSprite))objetos.push(o)
+ })
+ const lote=new THREE.Group(),gl=renderer.getContext()
+ let i=0
+ while(i<objetos.length&&!w.disposed&&!gl.isContextLost()){
+  const anterior=renderer.getRenderTarget()
+  const hasta=performance.now()+2
+  const programas=renderer.info.programs.length
+  try{
+   if(destino)renderer.setRenderTarget(destino)
+   do{
+    lote.children=objetos.slice(i,i+6);i+=6
+    renderer.compile(lote,cam,w.scene)
+   }while(i<objetos.length&&performance.now()<hasta&&renderer.info.programs.length<programas+2)
+  }finally{
+   if(destino)renderer.setRenderTarget(anterior)
+  }
+  if(i<objetos.length)await new Promise(r=>requestAnimationFrame(r))
+ }
+}
+// Algunos controladores terminan de preparar el material al dibujarlo por
+// primera vez. Dibujar un píxel por lote, justo antes de que la sala actual
+// cubra el lienzo. Conservar las luces, la jerarquía y las capas originales.
+async function anticiparDibujoES(w,cam,destino){
+ const objetos=[],recorte=new THREE.Vector4()
+ w.scene.traverseVisible(o=>{
+  if(o.material)objetos.push([o,o.layers.mask])
+ })
+ const gl=renderer.getContext()
+ for(const fondo of [destino,null]){
+  for(let i=0;i<objetos.length;i+=40){
+   if(w.disposed||w===world||gl.isContextLost())return
+   let listo=false
+   const dibujar=()=>{
+    if(listo||w.disposed||w===world||gl.isContextLost())return
+    const previo=renderer.getRenderTarget(),recortar=renderer.getScissorTest()
+    const sombras=renderer.shadowMap,{autoUpdate,needsUpdate}=sombras
+    renderer.getScissor(recorte)
+    try{
+     if(fondo)renderer.setRenderTarget(fondo)
+     else{renderer.setScissor(0,0,1,1);renderer.setScissorTest(true)}
+     sombras.autoUpdate=sombras.needsUpdate=false
+     for(let j=0;j<objetos.length;j++)if(j<i||j>=i+40)objetos[j][0].layers.mask=0
+     renderer.render(w.scene,cam)
+     listo=true
+    }finally{
+     for(const [o,mascara] of objetos)o.layers.mask=mascara
+     sombras.autoUpdate=autoUpdate;sombras.needsUpdate=needsUpdate
+     if(fondo)renderer.setRenderTarget(previo)
+     else{renderer.setScissor(recorte);renderer.setScissorTest(recortar)}
+    }
+   }
+   cadencia.anticiparES=dibujar
+   await new Promise(r=>requestAnimationFrame(r))
+   if(cadencia.anticiparES===dibujar)cadencia.anticiparES=null
+   if(!listo)return
+  }
+ }
+}
 async function prepararJardin(w,cam){
  if(w.id!=='garden'||w.jardinListo)return
  if(w.calentando)return w.calentando
@@ -301,7 +366,7 @@ async function prepararJardin(w,cam){
      renderer.compile(fondoPuerta,cam,w.scene)
      if(w!==world&&world)renderer.compile(fondoPuerta,cam,world.scene)
     }
-    renderer.compile(w.scene,cam)
+    if(w===world)renderer.compile(w.scene,cam)
     await Promise.all([
      w.iniciarFauna?.(),
      subirTexturasES(w,w.naturaleza?.imagenes||[]),
@@ -313,27 +378,39 @@ async function prepararJardin(w,cam){
     const subidas=subirTexturasES(w,pieles)
     // El fondo de la puerta usa un destino lineal y la visita directa
     // usa la pantalla. Compilar las dos variantes antes de abrir las hojas.
-    renderer.compile(w.scene,cam)
+    if(w===world)renderer.compile(w.scene,cam)
+    else await compilarJardinES(w,cam)
+    if(w.disposed)return
     if(w!==world||renderer.shadowMap.enabled){
-     const previo=renderer.getRenderTarget()
      const destino=new THREE.WebGLRenderTarget(1,1)
      try{
-      renderer.setRenderTarget(destino)
-      if(w!==world)renderer.compile(w.scene,cam)
-      anticiparSombrasES(w,cam)
+      if(w!==world)await compilarJardinES(w,cam,destino)
+      if(w.disposed)return
+      const previo=renderer.getRenderTarget()
+      try{
+       renderer.setRenderTarget(destino)
+       anticiparSombrasES(w,cam)
+      }finally{renderer.setRenderTarget(previo)}
+      await Promise.all([subidas,esperarProgramasES(w)])
+      if(w!==world)await anticiparDibujoES(w,cam,destino)
      }finally{
-      renderer.setRenderTarget(previo)
       destino.dispose()
      }
-    }
-    await Promise.all([subidas,esperarProgramasES(w)])
-    w.jardinListo=true
+    }else await Promise.all([subidas,esperarProgramasES(w)])
+    if(!w.disposed)w.jardinListo=true
    }catch(error){console.warn('Preparación del jardín',error)}
    finally{w.preparandoDibujo=false;w.calentando=null}
  })
  return w.calentando
 }
-cambiar('async function switchSpace(id,opts={}){',[esperarProgramasES.toString(),subirTexturasES.toString(),anticiparSombrasES.toString(),prepararJardin.toString(),'async function switchSpace(id,opts={}){'].join('\n'))
+cambiar('async function switchSpace(id,opts={}){',[esperarProgramasES,subirTexturasES,anticiparSombrasES,compilarJardinES,anticiparDibujoES,prepararJardin,'async function switchSpace(id,opts={}){'].join('\n'))
+cambiar(' acercarDetalleES(c,ahora)\n mirarPorUmbral()',[
+ ' if(c.anticiparES&&!selected){',
+ "  try{c.anticiparES()}catch(e){console.warn('Primer dibujo del jardín',e)}",
+ ' }',
+ ' acercarDetalleES(c,ahora)',
+ ' mirarPorUmbral()'
+].join('\n'))
 cambiar(' world.ventanal?.cancelar?.();faunaJardin.liberar(world);',
  ' for(const mat of world.sombrasES||[])mat.dispose()\n world.ventanal?.cancelar?.();faunaJardin.liberar(world);')
 cambiar('  drawMap();resize();renderer.shadowMap.needsUpdate=true;terminarLlegada(token);',[
@@ -448,14 +525,78 @@ cambiar('[.92,1.28,1.20,1.88],[.54,.74,.76,1.16]', '[.88,1.42,1.20,2.1],[.58,.98
 cambiar('failIfMajorPerformanceCaveat:true,antialias:true,powerPreference:', 'failIfMajorPerformanceCaveat:true,antialias:!movilES||devicePixelRatio<2,powerPreference:')
 cambiar('root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})',
  "root.traverse(o=>{if(o.isMesh){o.castShadow=!o.name.endsWith('_hebras')&&o.material.name!=='cristal';o.receiveShadow=true}})")
-// Velocidades compatibles con la longitud de paso. Al girar, Floki mantiene el lado
-// elegido hasta que una pared le obliga a buscar otra posición.
-cambiar("visitMode==='floki'?3.15:2.4", "visitMode==='floki'?1.86:1.44")
-cambiar('const tope=ultimo?Math.min(2.46,Math.sqrt(4.85*dist)):2.22', [
- "const crucero=avatar?(visitMode==='floki'?1.86:1.44):2.22",
- ' const tope=ultimo?Math.min(crucero,Math.sqrt(4.85*dist)):crucero'
+// Repartir el avance de una muesca de rueda o una pulsación corta entre
+// fotogramas. El mando, una nueva ruta o un cambio de sala lo anulan.
+function pasoCortoES(duracion){
+ const anterior=state.pasoCortoES||0
+ cancelNavigation()
+ state.pasoCortoES=THREE.MathUtils.clamp((duracion*anterior>0?anterior:0)+duracion,-.36,.36)
+}
+function avanzarCortoES(dt){
+ const resto=state.pasoCortoES
+ const tramo=Math.sign(resto)*Math.min(Math.abs(resto),dt)
+ move(Math.sign(tramo),0,Math.abs(tramo))
+ state.pasoCortoES=resto-tramo
+}
+// El teclado, el mando y las rutas al tocar el suelo usan el mismo paso (m/s).
+cambiar('function move(forward,side,dt){', [
+ pasoCortoES.toString(),avanzarCortoES.toString(),
+ "function velocidadPaseoES(){return visitMode==='floki'?2.25:1.8}",
+ 'function move(forward,side,dt){'
 ].join('\n'))
+cambiar('function pararPasos(){','function pararPasos(){\n state.pasoCortoES=0')
+cambiar('state.transition=null;state.walkBlend=0;enter();','state.transition=null;state.walkBlend=0;state.pasoCortoES=0;enter();')
+const alturaRueda='if(Math.abs(state.pitch)>0.06)adjustCameraElevation(dir*Math.sin(state.pitch)*0.55);'
+cambiar('move(dir*Math.cos(state.pitch),0,.24);\n   '+alturaRueda, [
+ 'if(isPlayerMode()&&!reduced.matches){',
+ '    '+alturaRueda,
+ '    pasoCortoES(dir*Math.cos(state.pitch)*.24)',
+ '   }else{',
+ '    move(dir*Math.cos(state.pitch),0,.24);',
+ '    '+alturaRueda,
+ '   }'
+].join('\n'))
+cambiar('state.shiftHeld=false;state.keys.clear();state.pointers.clear();',
+ 'state.shiftHeld=false;state.pasoCortoES=0;state.keys.clear();state.pointers.clear();')
+cambiar('state.lastFrame=0;state.keys.clear();if(document.hidden)stopTour();',
+ 'state.lastFrame=0;state.pasoCortoES=0;state.keys.clear();if(document.hidden)stopTour();')
+cambiar('}else if(!selected&&state.walkTarget){avanzarPasos(dt)}', [
+ '}else if(!selected&&state.walkTarget){avanzarPasos(dt)}',
+ 'else if(!selected&&isPlayerMode()&&state.pasoCortoES)avanzarCortoES(dt);'
+].join(''))
+cambiar("if(performance.now()-inicio<130)pisar(k,k==='forward'||k==='back'?.105:.185)",[
+ "if(performance.now()-inicio<130){",
+ "   const recto=k==='forward'||k==='back'",
+ "   if(recto&&isPlayerMode()&&!reduced.matches)pasoCortoES(k==='forward'?.105:-.105)",
+ "   else pisar(k,recto?.105:.185)",
+ '  }'
+].join('\n'))
+cambiar("else move(direction==='forward'?1:direction==='back'?-1:0,direction==='right'?1:direction==='left'?-1:0,.016);",[
+ "else if(isPlayerMode()&&!reduced.matches&&(direction==='forward'||direction==='back'))pasoCortoES(direction==='forward'?.016:-.016);",
+ "   else move(direction==='forward'?1:direction==='back'?-1:0,direction==='right'?1:direction==='left'?-1:0,.016);"
+].join('\n'))
+cambiar("(visitMode==='floki'?3.15:2.4)", 'velocidadPaseoES()')
+cambiar('||state.shiftHeld)?1.68:1;', '||state.shiftHeld)?(playerMode?1.4:1.68):1;')
+cambiar('const tope=ultimo?Math.min(2.46,Math.sqrt(4.85*dist)):2.22', [
+ 'const crucero=avatar?velocidadPaseoES():2.22',
+ ' const tope=ultimo?Math.min(crucero,Math.sqrt((avatar?7.2:4.85)*dist)):crucero'
+].join('\n'))
+cambiar('const step=Math.min(distance,dt*1.85);','const step=Math.min(distance,dt*2.08,distance*(1-Math.exp(-11*dt)));')
+// Al girar con las flechas, dejar que la cámara de seguimiento interpole una sola vez.
+cambiar("state.yaw+=(k==='izquierda'?1:-1)*1.02*dt\n  lookCamera()", "state.yaw+=(k==='izquierda'?1:-1)*1.02*dt\n  if(!isPlayerMode())lookCamera()")
 cambiar('const walking=!selected&&state.time-state.movingAt<.18;', 'const walking=!selected&&state.time-state.movingAt<.095;')
+cambiar('if(!selected){state.avatarHeading=state.yaw+Math.PI;controlled.rotation.y+=',
+ 'if(!selected){if(!state.walkTarget)state.avatarHeading=state.yaw+Math.PI;controlled.rotation.y+=')
+// Al abandonar la bienvenida, Floki ya mira hacia la marcha, igual que Enric.
+cambiar("else if(isPlayerMode())updateAvatar(0);",[
+ 'else if(isPlayerMode()){',
+ '  const c=world.companions',
+ '  for(const guia of c.chars)if(guia.visible)guia.rotation.y=state.yaw+Math.PI',
+ '  c.enMarcha=false;c.dogWalk=0',
+ '  updateAvatar(0)',
+ ' }'
+].join('\n'))
+// Floki mantiene el lado elegido hasta que una pared le obliga a cambiar.
 cambiar('for(const [x,z] of [[.95,-.35],[-.95,-.35],[.53,.73],[-.53,.73],[0,.78],[0,-.78],[0,0]]){', [
  'const lado=world.companions?.ladoFloki||1',
  ' for(const [x,z] of [[.95*lado,-.35],[.59*lado,.42],[-.95*lado,-.35],[-.59*lado,.42],[0,.78],[0,-.78],[0,0]]){'
@@ -464,12 +605,13 @@ cambiar('if(pasoLibre(p,t,.28)&&limiteMurosES(p,t.x-p.x,t.z-p.z,.15,world)===1)b
  'if(pasoLibre(p,t,.28)&&limiteMurosES(p,t.x-p.x,t.z-p.z,.15,world)===1){if(x&&world.companions)world.companions.ladoFloki=Math.sign(x);break}')
 const antiguoPaso=fuente.split('\n').find(linea=>linea.includes('if(distance>.08&&!selected){const step='))
 cambiar(antiguoPaso,[
- '  const camina=distance>(c.enMarcha?.045:.115)&&!selected',
+ '  const camina=distance>(c.enMarcha?.035:.075)&&!selected',
  '  c.enMarcha=camina',
  '  if(camina){',
- '   const step=Math.min(distance*(1-Math.exp(-5.4*dt)),dt*2.35)',
  '   const giro=shortest(dog.rotation.y,Math.atan2(delta.x,delta.z))',
- '   dog.rotation.y+=THREE.MathUtils.clamp(giro*(1-Math.exp(-9*dt)),-dt*5.4,dt*5.4)',
+ '   const ritmo=3.2*(.33+.67*Math.max(0,Math.cos(giro)))',
+ '   const step=Math.min(distance*(1-Math.exp(-7*dt)),dt*ritmo)',
+ '   dog.rotation.y+=THREE.MathUtils.clamp(giro*(1-Math.exp(-11*dt)),-dt*6.4,dt*6.4)',
  '   dog.position.addScaledVector(delta,step/distance)',
  '   if(world.heightAt)dog.position.y=world.heightAt(dog.position.x,dog.position.z)',
  '  }'

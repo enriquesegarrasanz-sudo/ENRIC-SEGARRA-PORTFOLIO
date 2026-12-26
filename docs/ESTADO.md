@@ -1,3 +1,11 @@
+## 2026-12-26 — Movimiento y carga de las salas, paso12
+
+- Enric camina a 1,80 m/s, solo o con Floki, frente a los 1,44 anteriores. Floki solo pasa de 1,86 a 2,25 m/s. La marcha rápida multiplica el paso por 1,4. En la visita guiada el ritmo máximo pasa de 1,85 a 2,08 m/s y los guías frenan al llegar. Se conserva la velocidad del espectador.
+- La distancia recorrida regula el apoyo de los pies y las patas. Las dos versiones de los modelos comparten el cálculo de pesos entre salas. Cuando se abre la visita desde disco, un Worker clásico puede preparar las geometrías en Edge. Si el navegador no admite hilos auxiliares, el visor conserva el cálculo local.
+- Para reproducir los cambios, ejecutar `node scripts/ajustar-salas.cjs` con las fuentes del museo disponibles. El importador `scripts/actualizar-museo.cjs` conserva la animación al renovar los modelos. La versión ligera se deriva con `scripts/guias-movil.py`.
+- En Edge local se alternaron tres recorridos por versión y perfil sin ralentizar la CPU. Se midieron los intervalos entre fotogramas con los dos personajes desde cuatro metros antes de la puerta de la Galería Blanca hasta 750 ms después de entrar en el jardín. La mediana de la pausa máxima bajó de 1618 a 347 ms en escritorio (1400 × 840) y de 1583 a 299 ms con pantalla táctil emulada (390 × 844, densidad 2).
+- Al repartir la preparación del jardín aumentó la mediana del número de pausas de más de 100 ms por recorrido, de 4 a 9 en escritorio y de 4 a 8 en móvil emulado. Sumando solo el tiempo de cada intervalo que excede de 33 ms, la mediana bajó de 2558 a 1717 ms y de 2411 a 1482 ms, respectivamente. En las pruebas de avance y giro dentro de la galería no hubo intervalos superiores a 40 ms. Queda por medir en móviles físicos.
+
 ## 2026-12-25 — Carga de personajes y jardín, paso11
 
 - Regenerar las salas con `node scripts/ajustar-salas.cjs`. El archivo de personajes comparte las funciones de construcción con un Worker local. Cada hilo transfiere sus matrices una vez y se cierra al terminar. Las copias deformables de la ropa se liberan al retirar la sala. El modo espectador sigue sin solicitar los modelos.
