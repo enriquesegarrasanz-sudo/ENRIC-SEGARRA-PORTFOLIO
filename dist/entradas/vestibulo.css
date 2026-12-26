@@ -293,3 +293,21 @@ body.vestibulo{background:white}
  #archivo .cartela{text-align:center}
  #archivo .cartela a{justify-content:center}
 }
+
+/* Mantener el título en el árbol de accesibilidad y dar espacio al foco. */
+.solo-lectura{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#archivo .marcas button{height:26px}
+#archivo .cuenta i{color:#69685f}
+#archivo .marcas button:focus-visible{outline-offset:-2px}
+.vestibulo :is(button,a,select,input):focus-visible{outline-color:#844126}
+.vestibulo .entrada:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 7px #543221}
+.vestibulo .entrada:focus-visible>span{background:#faf9f5;color:#24251f}
+.vestibulo .rejilla small{color:#625e54}
+@media (max-width:375px){
+  .vestibulo #cabecera .firma{font-size:5.25vw}
+  .vestibulo #cabecera .catalogar{padding-inline:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .vestibulo *,.vestibulo *::before,.vestibulo *::after{transition:none!important;animation:none!important}
+}

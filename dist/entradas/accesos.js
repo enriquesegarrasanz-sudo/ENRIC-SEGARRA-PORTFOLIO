@@ -109,7 +109,9 @@ function hacerVestibulo(){
   new ResizeObserver(()=>centrar(indice,false)).observe(m)
   centrar(2,false)
   document.addEventListener('keydown',e=>{
-    if(document.querySelector('dialog[open]')||window.scrollY>hero.clientHeight/2)return
+    if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||
+      document.querySelector('dialog[open]')||window.scrollY>hero.clientHeight/2||
+      e.target.closest?.('input,select,textarea,#archivo,.compania'))return
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       const i=puertasDOM.indexOf(document.activeElement)
       const j=((i===-1?indice:i)+(e.key==='ArrowRight'?1:-1)+5)%5
@@ -335,21 +337,31 @@ function visitar(i,acompanada,obra){
       catalogo(salas[actual][2])
       return
     }
+    // Evitar que el visor recupere el foco al terminar de cambiar de sala.
+    const escena=frame.contentDocument?.documentElement
+    const inerte=escena?.inert
+    if(escena)escena.inert=true
+    frame.inert=true
+    frame.contentWindow.postMessage({type:'museum-cmd',action:'set-paused',paused:true},location.origin)
+    function reanudarSala(){
+      frame.inert=false
+      if(escena)escena.inert=inerte
+      frame.contentWindow?.postMessage({type:'museum-cmd',action:'set-paused',paused:false},location.origin)
+      if(modal.open&&!panel.open)botonFotos.focus({preventScroll:true})
+    }
     if(actual===6){
       const album=document.createElement('dialog')
       album.className='visita'
       album.setAttribute('aria-label','Álbum del jardín')
       album.innerHTML='<div class="barra"><button data-cerrar class="texto">'+icon('volver',17)+' Volver al jardín</button><a class="texto" href="../index.html#/jardin">Jardín de las Lagartijas '+icon('abrir',14)+'</a></div><iframe title="Álbum y vídeo" src="ligera/Jardin.html" allow="fullscreen"></iframe>'
       document.body.append(album)
-      frame.contentWindow.postMessage({type:'museum-cmd',action:'set-paused',paused:true},location.origin)
       album.onclose=()=>{
         album.remove()
-        frame.contentWindow?.postMessage({type:'museum-cmd',action:'set-paused',paused:false},location.origin)
+        reanudarSala()
       }
       album.showModal()
     }else{
-      frame.contentWindow.postMessage({type:'museum-cmd',action:'set-paused',paused:true},location.origin)
-      panel.addEventListener('close',()=>frame.contentWindow?.postMessage({type:'museum-cmd',action:'set-paused',paused:false},location.origin),{once:true})
+      panel.addEventListener('close',reanudarSala,{once:true})
       catalogo(salas[actual][2])
     }
   }
@@ -367,6 +379,15 @@ document.addEventListener('click',e=>{
     retorno=b.closest('dialog')?$('.menu'):b
     visitar(Number(d.vista||d.sala),'guia' in d)
   }
+})
+// El catálogo también puede abrirse encima de la visita 3D.
+// El primer Escape vacía una búsqueda activa y el siguiente cierra solo la capa superior.
+for(const modal of [panel,ficha]) modal.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||e.isComposing)return
+  if(e.target.matches('input[type="search"]')&&e.target.value)return
+  e.preventDefault()
+  e.stopPropagation()
+  modal.close()
 })
 for(const modal of [panel,ficha]) modal.addEventListener('click',e=>{
   if(e.target!==modal)return

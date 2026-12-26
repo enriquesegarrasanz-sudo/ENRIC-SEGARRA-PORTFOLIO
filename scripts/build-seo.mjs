@@ -1,11 +1,24 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { site, works, albums, chapters } from "../dist/content.js";
-import { collections } from "../dist/collections.js";
 import { educationIntro, educationPrinciples, educationSections, readings } from "../dist/education.js";
 
 const DOMAIN = "https://enricsegarraigaribo.com";
-const TODAY = "2026-12-24";
 const VERSION = "revision14";
+const checkOnly = process.argv.includes("--check");
+
+// Cloudflare Pages redirige los documentos HTML a su dirección sin extensión.
+// Los enlaces para recorrer la edición en disco conservan su nombre de archivo.
+const pageUrl = (file) => DOMAIN + "/" + (file === "index.html" ? "" : file.replace(/\.html$/, ""));
+
+async function emit(filename, contents) {
+  const url = new URL("../dist/" + filename, import.meta.url);
+  const existing = await readFile(url, "utf8").catch(error => {
+    if (error.code !== "ENOENT") throw error;
+  });
+  if (existing?.replaceAll("\r\n", "\n") === contents) return;
+  if (checkOnly) throw new Error("Contenido SEO sin sincronizar en dist/" + filename);
+  await writeFile(url, contents, "utf8");
+}
 
 const esc = (s = "") =>
   String(s)
@@ -15,7 +28,7 @@ const esc = (s = "") =>
     .replaceAll('"', "&quot;");
 
 const artistSchema = {
-  "@type": ["Person", "VisualArtist"],
+  "@type": "Person",
   "@id": `${DOMAIN}/#artist`,
   name: "Enric Segarra i Garibo",
   alternateName: [
@@ -86,11 +99,11 @@ function buildPageHtml({
   bodyHtml = "",
 }) {
   const portada = filename === "index.html";
-  const canonicalUrl = filename === "index.html" ? `${DOMAIN}/` : `${DOMAIN}/${filename}`;
+  const canonicalUrl = pageUrl(filename);
   const fullJsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [artistSchema, websiteSchema, ...schemaGraph],
-  });
+  }).replaceAll("<", "\\u003c");
 
   return `<!doctype html>
 <html lang="es"${defaultRoute && defaultRoute !== "/" ? ` data-default-route="${esc(defaultRoute)}"` : ""}>
@@ -123,6 +136,7 @@ function buildPageHtml({
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
     <meta name="twitter:image" content="${DOMAIN}/${esc(ogImage)}" />
+    <meta name="twitter:image:alt" content="${esc(ogImageAlt)}" />
     <meta name="color-scheme" content="light" />
     <meta
       http-equiv="Content-Security-Policy"
@@ -134,7 +148,7 @@ function buildPageHtml({
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffffff'/%3E%3Ctext x='13' y='47' font-family='Arial,sans-serif' font-size='46' fill='%23222222'%3Ee%3C/text%3E%3C/svg%3E"
     />
-    <link rel="stylesheet" href="${portada ? "portal/inicio.css" : `styles.css?v=${VERSION}`}" />
+    <link rel="stylesheet" href="${portada ? "portal/inicio.css" : "styles.css"}?v=${VERSION}" />
     <script type="application/ld+json">${fullJsonLd}</script>
     ${portada ? `<script src="portal/entrada.js?v=${VERSION}"></script>` : `<script type="module" src="app.js?v=${VERSION}"></script>`}
   </head>
@@ -237,13 +251,21 @@ ${bodyHtml}
 `;
 }
 
-function renderStaticWorkList(list, limit = 80) {
+// En la edición sin JavaScript, las fichas permiten abrir la imagen completa.
+// La lista cerrada evita competir con la interfaz interactiva durante el arranque.
+function renderStaticCatalogue(list) {
+  return `<details class="static-catalogue">
+        <summary>Ver las ${list.length} obras</summary>
+        ${renderStaticWorkList(list)}
+      </details>`;
+}
+
+function renderStaticWorkList(list) {
   return `<div class="work-grid">${list
-    .slice(0, limit)
     .map(
       (w) => `<article class="work-card">
-        <a href="#/obra/${esc(w.id)}">
-          <img src="assets/${esc(w.thumb)}.webp" alt="${esc(w.alt)} — ${esc(w.label)} (${esc(w.reference)}) de Enric Segarra i Garibo" loading="lazy" />
+        <a href="assets/${esc(w.image)}.webp">
+          <img src="assets/${esc(w.thumb)}.webp" alt="${esc(w.alt || w.label)}" loading="lazy" decoding="async" />
           <div class="card-body">
             <span class="reference">${esc(w.reference)} · ${esc(w.series)}</span>
             <h3>${esc(w.label)}</h3>
@@ -255,17 +277,17 @@ function renderStaticWorkList(list, limit = 80) {
     .join("\n")}</div>`;
 }
 
-function buildArtworkSchemaList(list, pageUrl, listName) {
+function buildArtworkSchemaList(list, collectionUrl, listName) {
   return {
     "@type": "CollectionPage",
-    "@id": `${pageUrl}#collection`,
-    url: pageUrl,
+    "@id": `${collectionUrl}#collection`,
+    url: collectionUrl,
     name: listName,
     about: { "@id": `${DOMAIN}/#artist` },
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: list.length,
-      itemListElement: list.slice(0, 40).map((w, idx) => ({
+      itemListElement: list.map((w, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
         item: {
@@ -274,8 +296,8 @@ function buildArtworkSchemaList(list, pageUrl, listName) {
           name: `${w.label} (${w.reference})`,
           identifier: w.reference,
           artform: w.category === "moviles" ? "Móvil escultórico suspendido" : w.category,
-          artMedium: w.series,
-          description: w.text,
+          keywords: w.series,
+          description: w.text === w.label + "." ? undefined : w.text,
           image: `${DOMAIN}/assets/${w.image}.webp`,
           creator: { "@id": `${DOMAIN}/#artist` },
         },
@@ -289,6 +311,9 @@ const esculturaWorks = works.filter((w) => w.category === "escultura");
 const pinturaWorks = works.filter((w) => w.category === "pintura");
 const dibujoWorks = works.filter((w) => w.category === "dibujo");
 
+const featuredWorks = [movilesWorks, esculturaWorks, pinturaWorks, dibujoWorks]
+  .flatMap(group => group.slice(0, 6));
+
 const pages = [
   {
     filename: "index.html",
@@ -301,7 +326,7 @@ const pages = [
     ogImage: "assets/retrato.webp",
     schemaGraph: [
       buildArtworkSchemaList(
-        [movilesWorks[0], esculturaWorks[0], pinturaWorks[0], dibujoWorks[0], ...movilesWorks.slice(1, 8), ...esculturaWorks.slice(1, 8)],
+        featuredWorks,
         `${DOMAIN}/`,
         "Catálogo general de obra de Enric Segarra i Garibo (Segarra y Garibo)",
       ),
@@ -331,12 +356,7 @@ const pages = [
       </section>
       <section class="section" aria-label="Selección destacada de obras">
         <h2>Obras representativas del catálogo (${works.length} fichas documentadas)</h2>
-        ${renderStaticWorkList([
-          ...movilesWorks.slice(0, 6),
-          ...esculturaWorks.slice(0, 6),
-          ...pinturaWorks.slice(0, 6),
-          ...dibujoWorks.slice(0, 6),
-        ], 24)}
+        ${renderStaticWorkList(featuredWorks)}
       </section>`,
   },
   {
@@ -348,10 +368,11 @@ const pages = [
     keywords:
       "móviles Enric Segarra, esculturas suspendidas, arte cinético Valencia, móviles jardín, Sala de Móviles 3D, Enric Segarra i Garibo, Segarra y Garibo",
     ogImage: `assets/${movilesWorks[0]?.image || "arc-014887"}.webp`,
+    ogImageAlt: movilesWorks[0].alt,
     schemaGraph: [
       buildArtworkSchemaList(
         movilesWorks,
-        `${DOMAIN}/moviles.html`,
+        pageUrl("moviles.html"),
         "Móviles y esculturas suspendidas de Enric Segarra i Garibo",
       ),
     ],
@@ -361,7 +382,7 @@ const pages = [
         <h1>Móviles de Enric Segarra i Garibo (Segarra y Garibo)</h1>
         <p class="lead">Serie de 33 esculturas suspendidas realizadas con materiales recuperados, metal, madera y elementos encontrados que dialogan con el aire en el jardín de casa, en el Jardín de las Lagartijas (Náquera) y en la Sala de Móviles 3D.</p>
       </section>
-      ${renderStaticWorkList(movilesWorks, 33)}`,
+      ${renderStaticCatalogue(movilesWorks)}`,
   },
   {
     filename: "escultura.html",
@@ -372,10 +393,11 @@ const pages = [
     keywords:
       "escultura Enric Segarra, escultor Valencia, escultura hierro forjado, talla madera piedra, formas orgánicas, planos curvos, ensamblajes escultóricos, Enric Segarra i Garibo, Segarra y Garibo",
     ogImage: `assets/${esculturaWorks[0]?.image || "escultura-madera"}.webp`,
+    ogImageAlt: esculturaWorks[0].alt,
     schemaGraph: [
       buildArtworkSchemaList(
         esculturaWorks,
-        `${DOMAIN}/escultura.html`,
+        pageUrl("escultura.html"),
         "Escultura en hierro, madera, piedra y ensamblaje de Enric Segarra i Garibo",
       ),
     ],
@@ -385,7 +407,7 @@ const pages = [
         <h1>Escultura de Enric Segarra i Garibo (Segarra y Garibo)</h1>
         <p class="lead">55 obras escultóricas organizadas en siete conjuntos: Planos curvos y volúmenes abiertos, Formas orgánicas, Relieves y figuras recortadas, Relieves de textura y materia, Ensamblajes y relieves murales, Estructuras y objetos ensamblados e Intervenciones y figuras exteriores.</p>
       </section>
-      ${renderStaticWorkList(esculturaWorks, 55)}`,
+      ${renderStaticCatalogue(esculturaWorks)}`,
   },
   {
     filename: "jardin-de-las-lagartijas.html",
@@ -396,10 +418,11 @@ const pages = [
     keywords:
       "Jardín de las Lagartijas, Jardí de les Sargantanes, Enric Segarra Náquera, Partida Collado dels Llops, escultura y naturaleza Valencia, móviles en árboles, Enric Segarra i Garibo",
     ogImage: "assets/arc-014916.webp",
+    ogImageAlt: "El Jardín de las Lagartijas en Náquera, Valencia",
     schemaGraph: [
       {
         "@type": ["Place", "TouristAttraction"],
-        "@id": `${DOMAIN}/jardin-de-las-lagartijas.html#place`,
+        "@id": pageUrl("jardin-de-las-lagartijas.html") + "#place",
         name: "El Jardín de las Lagartijas (Jardí de les Sargantanes)",
         description:
           "Espacio escultórico y natural de Enric Segarra i Garibo en Partida Collado dels Llops, Náquera (Valencia), donde móviles suspendidos, algarrobos, almendros, olivos y piedra seca dialogan con el paisaje mediterráneo.",
@@ -448,10 +471,11 @@ const pages = [
     keywords:
       "pintura Enric Segarra, serie Gatos Enric Segarra, Tauromaquia pintura, Arcas de Noé pintura, pintor Valencia, Segarra y Garibo, Enric Segarra i Garibo",
     ogImage: `assets/${pinturaWorks[0]?.image || "gatos"}.webp`,
+    ogImageAlt: pinturaWorks[0].alt,
     schemaGraph: [
       buildArtworkSchemaList(
         pinturaWorks,
-        `${DOMAIN}/pintura.html`,
+        pageUrl("pintura.html"),
         "Pintura de Enric Segarra i Garibo: Gatos, Tauromaquia, Arcas de Noé y Rostros",
       ),
     ],
@@ -461,7 +485,7 @@ const pages = [
         <h1>Pintura de Enric Segarra i Garibo (Segarra y Garibo)</h1>
         <p class="lead">76 obras pictóricas reunidas por sus imaginarios y motivos visuales: Gatos, Tauromaquia, Arcas de Noé, Rostros y personajes, Figuras y símbolos, Relatos e iconografía, Letras y signos y Abstracciones, acompañadas de la Sala de Pintura 3D.</p>
       </section>
-      ${renderStaticWorkList(pinturaWorks, 76)}`,
+      ${renderStaticCatalogue(pinturaWorks)}`,
   },
   {
     filename: "dibujo.html",
@@ -472,10 +496,11 @@ const pages = [
     keywords:
       "dibujo Enric Segarra, obra sobre papel, Dibujo y espacio, ceras carbón pastel, dibujante Valencia, Enric Segarra i Garibo, Segarra y Garibo",
     ogImage: `assets/${dibujoWorks[0]?.image || "arc-013422"}.webp`,
+    ogImageAlt: dibujoWorks[0].alt,
     schemaGraph: [
       buildArtworkSchemaList(
         dibujoWorks,
-        `${DOMAIN}/dibujo.html`,
+        pageUrl("dibujo.html"),
         "Dibujo y obra sobre papel de Enric Segarra i Garibo",
       ),
     ],
@@ -485,7 +510,7 @@ const pages = [
         <h1>Dibujo de Enric Segarra i Garibo (Segarra y Garibo)</h1>
         <p class="lead">53 dibujos y obras sobre papel en ceras, carbón y pastel organizados en los conjuntos «Dibujo y espacio» y «Figuras y símbolos», acompañados de una gran Sala de Dibujo 3D.</p>
       </section>
-      ${renderStaticWorkList(dibujoWorks, 53)}`,
+      ${renderStaticCatalogue(dibujoWorks)}`,
   },
   {
     filename: "arte-infantil.html",
@@ -496,6 +521,7 @@ const pages = [
     keywords:
       "arte infantil Enric Segarra, educación artística Valencia, talleres creatividad infantil, Sala Bellas Artes exposición infantil, Enric Segarra i Garibo",
     ogImage: "assets/bellas-arc-012548.webp",
+    ogImageAlt: "Exposición de arte infantil en la Sala de Bellas Artes",
     schemaGraph: [],
     bodyHtml: `
       <section class="page-head">
@@ -528,6 +554,7 @@ const pages = [
     keywords:
       "exposiciones Enric Segarra, Evolución 1984-2004, Sala d'Exposicions de les Belles Arts Valencia, exposiciones escultura pintura Valencia, Enric Segarra i Garibo, Segarra y Garibo",
     ogImage: "assets/evolucion-013392-restored.webp",
+    ogImageAlt: "Exposición Evolución 1984–2004 en la Sala d’Exposicions de les Belles Arts de Valencia",
     schemaGraph: [],
     bodyHtml: `
       <section class="page-head">
@@ -559,8 +586,8 @@ const pages = [
     schemaGraph: [
       {
         "@type": "ProfilePage",
-        "@id": `${DOMAIN}/biografia-enric-segarra.html#profile`,
-        url: `${DOMAIN}/biografia-enric-segarra.html`,
+        "@id": pageUrl("biografia-enric-segarra.html") + "#profile",
+        url: pageUrl("biografia-enric-segarra.html"),
         name: "Biografía y trayectoria de Enric Segarra i Garibo (Segarra y Garibo)",
         mainEntity: { "@id": `${DOMAIN}/#artist` },
       },
@@ -589,8 +616,7 @@ const pages = [
 ];
 
 for (const page of pages) {
-  const html = buildPageHtml(page);
-  await writeFile(new URL(`../dist/${page.filename}`, import.meta.url), html, "utf8");
+  await emit(page.filename, buildPageHtml(page));
 }
 
 // Generate comprehensive sitemap.xml with Google Image Sitemap extension
@@ -614,7 +640,7 @@ const sitemapEntries = [
     ],
   },
   {
-    loc: `${DOMAIN}/moviles.html`,
+    loc: pageUrl("moviles.html"),
     priority: "0.9",
     changefreq: "weekly",
     images: movilesWorks.map((w) => ({
@@ -624,7 +650,7 @@ const sitemapEntries = [
     })),
   },
   {
-    loc: `${DOMAIN}/escultura.html`,
+    loc: pageUrl("escultura.html"),
     priority: "0.9",
     changefreq: "weekly",
     images: esculturaWorks.map((w) => ({
@@ -634,7 +660,7 @@ const sitemapEntries = [
     })),
   },
   {
-    loc: `${DOMAIN}/jardin-de-las-lagartijas.html`,
+    loc: pageUrl("jardin-de-las-lagartijas.html"),
     priority: "0.9",
     changefreq: "weekly",
     images: [
@@ -643,7 +669,7 @@ const sitemapEntries = [
     ],
   },
   {
-    loc: `${DOMAIN}/pintura.html`,
+    loc: pageUrl("pintura.html"),
     priority: "0.9",
     changefreq: "weekly",
     images: pinturaWorks.map((w) => ({
@@ -653,7 +679,7 @@ const sitemapEntries = [
     })),
   },
   {
-    loc: `${DOMAIN}/dibujo.html`,
+    loc: pageUrl("dibujo.html"),
     priority: "0.85",
     changefreq: "weekly",
     images: dibujoWorks.map((w) => ({
@@ -663,7 +689,7 @@ const sitemapEntries = [
     })),
   },
   {
-    loc: `${DOMAIN}/arte-infantil.html`,
+    loc: pageUrl("arte-infantil.html"),
     priority: "0.85",
     changefreq: "monthly",
     images: [
@@ -671,7 +697,7 @@ const sitemapEntries = [
     ],
   },
   {
-    loc: `${DOMAIN}/exposiciones.html`,
+    loc: pageUrl("exposiciones.html"),
     priority: "0.85",
     changefreq: "monthly",
     images: [
@@ -679,7 +705,7 @@ const sitemapEntries = [
     ],
   },
   {
-    loc: `${DOMAIN}/biografia-enric-segarra.html`,
+    loc: pageUrl("biografia-enric-segarra.html"),
     priority: "0.9",
     changefreq: "monthly",
     images: [
@@ -687,16 +713,16 @@ const sitemapEntries = [
     ],
   },
   {
-    loc: `${DOMAIN}/entradas/ligera/Visita.html`,
+    loc: pageUrl("entradas/ligera/Visita.html"),
     priority: "0.9",
     changefreq: "weekly",
     images: [],
   },
   ...["Abrir.html", "Detalles.html", "Jardin.html"].map(name => ({
-    loc: `${DOMAIN}/${name}`, priority: "0.8", changefreq: "monthly", images: [],
+    loc: pageUrl(name), priority: "0.8", changefreq: "monthly", images: [],
   })),
   {
-    loc: `${DOMAIN}/motor/paseo.html`,
+    loc: pageUrl("motor/paseo.html"),
     priority: "0.75",
     changefreq: "monthly",
     images: [],
@@ -710,7 +736,6 @@ ${sitemapEntries
   .map(
     (entry) => `  <url>
     <loc>${esc(entry.loc)}</loc>
-    <lastmod>${TODAY}</lastmod>
     <changefreq>${entry.changefreq}</changefreq>
     <priority>${entry.priority}</priority>${
       entry.images.length
@@ -732,14 +757,14 @@ ${sitemapEntries
 </urlset>
 `;
 
-await writeFile(new URL("../dist/sitemap.xml", import.meta.url), sitemapXml, "utf8");
+await emit("sitemap.xml", sitemapXml);
 
 const robotsTxt = `User-agent: *
 Allow: /
 
 Sitemap: ${DOMAIN}/sitemap.xml
 `;
-await writeFile(new URL("../dist/robots.txt", import.meta.url), robotsTxt, "utf8");
+await emit("robots.txt", robotsTxt);
 
 const llmsTxt = `# ENRIC SEGARRA I GARIBO (Segarra y Garibo) — Web Oficial y Catálogo de Obra
 
@@ -765,6 +790,6 @@ const llmsTxt = `# ENRIC SEGARRA I GARIBO (Segarra y Garibo) — Web Oficial y C
 - [Biografía, Trayectoria y Contacto](${DOMAIN}/biografia-enric-segarra.html): Recorrido biográfico en 6 etapas y contacto directo.
 - [Museo y Espacios en Movimiento 3D](${DOMAIN}/entradas/ligera/Visita.html): Siete espacios virtuales 3D navegables en WebGL.
 `;
-await writeFile(new URL("../dist/llms.txt", import.meta.url), llmsTxt, "utf8");
+await emit("llms.txt", llmsTxt);
 
-console.log(`SEO generado: ${pages.length} páginas HTML estáticas, sitemap.xml con ${sitemapEntries.length} URLs e imágenes, robots.txt y llms.txt.`);
+console.log(`SEO ${checkOnly ? "comprobado" : "generado"}: ${pages.length} páginas HTML estáticas, sitemap.xml con ${sitemapEntries.length} URLs e imágenes, robots.txt y llms.txt.`);

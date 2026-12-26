@@ -1,4 +1,17 @@
-import { contentTranslations } from "./content-translations.js?v=20261026-ja";
+// En español no se necesita el diccionario de las fichas del archivo.
+let contentTranslations = Object.create(null);
+let dictionary;
+function loadDictionary() {
+  dictionary ??= import("./content-translations.js?v=20261026-ja")
+    .then((data) => {
+      contentTranslations = data.contentTranslations;
+      if (current !== "es") applyTranslations(document);
+    })
+    .catch(() => {
+      dictionary = null;
+      // El idioma de la interfaz sigue disponible incluso sin conexión.
+    });
+}
 
 const STORAGE_KEY = "segarra-language";
 const originalText = new WeakMap();
@@ -416,6 +429,7 @@ const dynamic = [
   [/^(\d+) álbumes$/, (n) => `${n} ${term("álbumes")}`],
   [/^(\d+) lecturas$/, (n) => `${n} ${term("lecturas")}`],
   [/^(\d+) entradas · Recorre la lista para cambiar de imagen$/, (n) => `${n} ${term("entradas")} · ${phrase("Recorre la lista para cambiar de imagen")}`],
+  [/^1 exposición$/, () => "1 " + term("Exposición").toLocaleLowerCase(current)],
   [/^(\d+) exposiciones$/, (n) => `${n} ${term("exposiciones")}`],
   [/^(\d+) salas virtuales 3D$/, (n) => `${n} ${phrase("Salas virtuales 3D")}`],
   [/^(\d+) salas 3D$/, (n) => `${n} ${phrase("Salas 3D")}`],
@@ -439,16 +453,21 @@ const dynamic = [
 ];
 
 let current = "es";
+let sessionLanguage;
+let translated = false;
 
 export function getLanguage() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  let saved = sessionLanguage;
+  try { saved ??= localStorage.getItem(STORAGE_KEY); } catch {}
   return LANGUAGES.some((language) => language.code === saved) ? saved : "es";
 }
 
 export function setLanguage(language) {
   if (!LANGUAGES.some((item) => item.code === language)) return;
   if (language === getLanguage()) return;
-  localStorage.setItem(STORAGE_KEY, language);
+  sessionLanguage = language;
+  try { localStorage.setItem(STORAGE_KEY, language); } catch {}
+  if (language !== "es") loadDictionary();
   current = language;
   applyTranslations(document);
 }
@@ -458,6 +477,7 @@ function indexFor(language = current) {
 }
 
 function phrase(value) {
+  if (current === "es") return value;
   const row = copy[value] || contentTranslations[value];
   if (!row) return value;
   return Array.isArray(row) ? row[indexFor()] ?? value : row[current] ?? value;
@@ -468,6 +488,7 @@ function term(value) {
 }
 
 function translateText(value) {
+  if (current === "es") return value;
   const leading = value.match(/^\s*/)?.[0] || "";
   const trailing = value.match(/\s*$/)?.[0] || "";
   let clean = value.trim();
@@ -511,6 +532,8 @@ export function applyTranslations(root = document) {
   document.querySelectorAll("[data-language-select]").forEach((select) => {
     select.value = current;
   });
+  if (current === "es" && !translated) return;
+  if (current !== "es") translated = true;
   const walker = document.createTreeWalker(root.body || root, NodeFilter.SHOW_TEXT);
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -544,6 +567,7 @@ export function applyTranslations(root = document) {
 
 export function initLanguage() {
   current = getLanguage();
+  if (current !== "es") loadDictionary();
   document.documentElement.lang = current === "zh" ? "zh-CN" : current;
   const select = document.querySelector("[data-language-select]");
   if (select) {

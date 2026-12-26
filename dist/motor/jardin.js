@@ -183,11 +183,41 @@
  lamina.onload=mostrarDetalle
  addEventListener('resize',()=>{if(visor.open)mostrarDetalle()})
  visor.addEventListener('close',limpiarDetalle)
+ // Mantener una alternativa visible si el navegador no puede reproducir MP4.
+ const alternativa=document.createElement('p')
+ alternativa.setAttribute('role','status')
+ alternativa.hidden=true
+ alternativa.className='alternativa'
+ let ultimoCapitulo
+ pelicula.after(alternativa)
+ function falloVideo(){
+  const enlace=document.createElement('a')
+  enlace.href=pelicula.src
+  enlace.textContent='Abrir el vídeo del paseo'
+  const reintentar=document.createElement('button')
+  reintentar.type='button'
+  reintentar.textContent='Reintentar'
+  reintentar.onclick=()=>ver(ultimoCapitulo)
+  alternativa.replaceChildren('No se pudo reproducir el vídeo.',reintentar,enlace)
+  alternativa.hidden=false
+  pelicula.hidden=true
+ }
+ pelicula.addEventListener('error',falloVideo)
+ pelicula.addEventListener('playing',()=>{alternativa.hidden=true;pelicula.hidden=false})
  function ver(toma){
   if(!cine.open)cine.showModal()
+  ultimoCapitulo=toma
+  if(pelicula.error||pelicula.hidden){
+   alternativa.hidden=true
+   pelicula.hidden=false
+   pelicula.load()
+   pelicula.focus()
+  }
   pelicula.currentTime=salto[toma]||0
   const inicio=pelicula.play()
-  if(inicio)inicio.catch(()=>{})
+  if(inicio)inicio.catch(error=>{
+   if(cine.open&&error.name==='NotSupportedError')falloVideo()
+  })
  }
  document.querySelectorAll('.ver').forEach(a=>a.addEventListener('click',e=>{
   if(e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!video)return

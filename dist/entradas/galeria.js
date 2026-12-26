@@ -78,7 +78,12 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     }
     botones.forEach(b=>b.onclick=()=>{tipo=b.dataset.tipo;listar()})
     campo.oninput=listar
-    campo.onkeydown=e=>{if(e.key==='Enter')campo.blur()}
+    campo.onkeydown=e=>{
+      if(e.key==='Enter'){
+        e.preventDefault()
+        rejilla.querySelector('button')?.focus()
+      }
+    }
     listar()
   }
   panel.addEventListener('close',()=>{if(!panel.open)cerca?.disconnect()})
@@ -159,7 +164,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     Array.from(vistas.children).forEach((el,j)=>el.setAttribute('aria-pressed',String(i===j)))
     const mini=minifoto(i)
     const boton=panel.open&&rejilla?.querySelector('[data-ref="'+obra.ref+'"] img')
-    const previa=!i&&boton?.naturalWidth?boton.src:mini
+    const previa=!i&&boton?.naturalWidth?boton.currentSrc:mini
     imagen.hidden=true
     imagen.removeAttribute('src')
     // Un desplazamiento rápido solo solicita miniaturas hasta detener el dedo.
@@ -312,7 +317,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
   }
   flechas.forEach(el=>el.onclick=()=>cambiar(pos+Number(el.dataset.foto)))
   ficha.onkeydown=e=>{
-    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
       e.preventDefault()
       const d=e.key==='ArrowLeft'?-1:1
       if(lienzo.classList.contains('listo'))lienzo.dispatchEvent(new CustomEvent('girar',{detail:d}))

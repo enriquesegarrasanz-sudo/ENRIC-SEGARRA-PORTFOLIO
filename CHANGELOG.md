@@ -1,3 +1,8 @@
+## 2026-12-26 — Edición de la web oficial, paso14
+
+- Se reúnen la entrada directa a las obras, las correcciones de encuadre y color, el paseo por las salas y los ajustes de carga de la portada y del archivo.
+- Las tarjetas usan imágenes ligeras del mismo encuadre. Se conservan las imágenes completas al abrir la ficha y la ampliación. El catálogo recupera la vista conjunta de las 217 obras.
+
 ## 2026-12-26 — Presentación de las obras y llegada a la sala
 
 - Al pulsar «Ver en sala 3D» la ficha o la fotografía permanece a la vista hasta que el visor dibuja la obra elegida. También se conserva la fotografía si se cambia de sala desde el catálogo del museo.

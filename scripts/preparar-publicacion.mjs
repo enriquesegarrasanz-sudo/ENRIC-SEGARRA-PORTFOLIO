@@ -5,6 +5,7 @@ import { dirname, join, posix } from "node:path";
 import { runInNewContext } from "node:vm";
 import assert from "node:assert/strict";
 import { works } from "../dist/content.js";
+import { cardSizes } from "../dist/collections.js";
 
 const base = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(base);
@@ -28,6 +29,14 @@ for (const name of ["entradas/ligera/movil/catalogo.js", "entradas/ligera/movil/
 }
 const {coleccion, mediosES, fotosObraES, museo, catalogoWeb} = datos;
 const referencias = new Map(works.map(w => [w.reference.toLowerCase(), w.id]));
+// Los candidatos srcset también deben estar disponibles en el paquete público.
+for (const [image, [ref, width, height, small, medium]] of Object.entries(cardSizes)) {
+  const work = works.find(item => item.reference.toLowerCase() === ref);
+  assert.equal(work?.thumb, image, "Revisar el encuadre de " + ref);
+  assert(width > 0 && height > 0 && (small || medium));
+  if (small) comprobar("entradas/ligera/archivo/" + ref + ".webp");
+  if (medium) comprobar("entradas/ligera/movil/foto/" + ref + ".webp");
+}
 assert.equal(coleccion.length, 217);
 assert.equal(new Set(coleccion.map(w => w.ref)).size, referencias.size);
 // Un cambio de paquete no debe recuperar los guías antiguos ni perder los mapas de relieve.

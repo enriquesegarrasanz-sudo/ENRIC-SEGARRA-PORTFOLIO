@@ -1,3 +1,9 @@
+## 2026-12-26 — Publicación de paso14
+
+- La versión anterior del dominio corresponde a `a15ae96`. La nueva edición reúne las mejoras de las salas y del archivo. Cloudflare Pages sirve el contenido de `dist` desde la rama principal.
+- Para verificar el despliegue, abrir `/#/obra/pintura-015122`, comprobar el marco y el color y entrar a la sala frente a PIN-014. El jardín debe mostrar sus cinco fotografías una sola vez.
+- Si cambian las portadas, regenerar el índice con `python scripts/card-sizes.py`, ejecutar `node scripts/build-seo.mjs` y comprobar el paquete con `node scripts/preparar-publicacion.mjs --check`.
+
 ## 2026-12-26 — Presentación y primer fotograma, paso14
 
 - Se revisaron las 217 obras y sus 438 vistas. El navegador cargó los 508 archivos distintos de imágenes y miniaturas. La hoja compartida `entradas/color-obra.css` identifica también las rutas con versión. Los ajustes de color y encuadre se aplican en pantalla.

@@ -6,7 +6,7 @@ import {
   categories,
   albumRedirects,
 } from "./content.js?v=paso14";
-import { collections } from "./collections.js?v=20261026-gatos";
+import { collections, cardSizes } from "./collections.js?v=revision14";
 import { journeyEntries } from "./journey.js";
 import { redirects } from "./catalogue.js?v=paso14";
 
@@ -14,6 +14,7 @@ document.addEventListener("click", event => {
   const button = event.target.closest("[data-modelo]");
   if (!button) return;
   const dialog = document.createElement("dialog");
+  dialog.setAttribute("aria-label", button.textContent.trim() || button.dataset.modelo);
   dialog.style.cssText = "width:min(1240px,96vw);height:92dvh;max-width:none;max-height:none;padding:0;border:0;background:#f4f2eb;margin:auto";
   const frame = document.createElement("iframe");
   frame.title = button.textContent + " · " + button.dataset.modelo;
@@ -21,7 +22,7 @@ document.addEventListener("click", event => {
   frame.style.cssText = "width:100%;height:100%;border:0;display:block";
   const close = () => dialog.close();
   function message(e) {
-    if (e.source === frame.contentWindow && e.data === "cerrar-detalle") close();
+    if (e.origin === location.origin && e.source === frame.contentWindow && e.data === "cerrar-detalle") close();
   }
   window.addEventListener("message", message);
   window.addEventListener("hashchange", close);
@@ -52,7 +53,7 @@ import {
   educationDescriptions,
   readings,
 } from "./education.js";
-import { applyTranslations, initLanguage } from "./i18n.js?v=20261113-live3d-v25";
+import { applyTranslations, initLanguage } from "./i18n.js?v=revision12";
 const main = document.querySelector("main"),
   dialog = document.querySelector("#image-dialog");
 const lightboxRoom = document.createElement("a");
@@ -77,7 +78,23 @@ const asset = (name, local = false) => {
   return `${local ? "review" : "assets"}/${encodeURIComponent(name)}${extension}?v=20260918-pintura-regenerada`;
 };
 const img = (name, alt, eager = false, local = false) =>
-  `<img src="${asset(name, local)}" alt="${esc(alt)}" loading="${eager ? "eager" : "lazy"}" decoding="async">`;
+  `<img src="${asset(name, local)}" alt="${esc(alt)}" loading="${eager ? "eager" : "lazy"}"${eager ? ' fetchpriority="high"' : ""} decoding="async">`;
+// Las fichas, el zoom y las fotos de archivo conservan sus fuentes originales.
+function cardPhoto(name, alt, directory = false) {
+  const versions = cardSizes[name];
+  if (!versions) return img(name, alt);
+  const [ref, width, height, small, medium] = versions;
+  const original = asset(name);
+  const choices = [
+    small && `entradas/ligera/archivo/${ref}.webp ${small}w`,
+    medium && `entradas/ligera/movil/foto/${ref}.webp ${medium}w`,
+    `${original} ${width}w`,
+  ].filter(Boolean);
+  const sizes = directory
+    ? "(max-width: 600px) 94vw, (max-width: 1100px) 46vw, 30vw"
+    : "(max-width: 900px) 46vw, 30vw";
+  return `<img width="${width}" height="${height}" loading="lazy" decoding="async" sizes="auto, ${sizes}" srcset="${choices.join(", ")}" src="${original}" alt="${esc(alt)}">`;
+}
 const a = (path, text, cls = "") =>
     `<a class="${cls}" href="#${path}">${text}</a>`,
   arrow = '<span aria-hidden="true">↗</span>';
@@ -298,7 +315,7 @@ function work3dUrl(w, hash = series3dHash(w.category, w.series)) {
   return room3dUrl(hash, `obra=${encodeURIComponent(w.reference)}&autoenter=1&visita=sola`);
 }
 const workCard = (w) =>
-  `<article class="work-card reveal">${a("/obra/" + w.id, `<div class="image-space">${img(w.thumb, w.alt)}</div><div class="caption"><span class="reference">${esc(w.reference)}</span><h3>${esc(w.label)}</h3><p>${esc(w.category === "moviles" ? "Móviles" : w.series === "Arcas" ? "Arcas de Noé" : w.series)}${w.gallery.length > 1 ? ` · ${w.gallery.length} vistas` : ""}</p></div>`, "work-card-main")}<a class="quiet-3d-link" href="${work3dUrl(w)}" aria-label="Ver en sala 3D · ${esc(w.reference)}">Ver en sala 3D ${arrow}</a></article>`;
+  `<article class="work-card reveal">${a("/obra/" + w.id, `<div class="image-space">${cardPhoto(w.thumb, w.alt)}</div><div class="caption"><span class="reference">${esc(w.reference)}</span><h3>${esc(w.label)}</h3><p>${esc(w.category === "moviles" ? "Móviles" : w.series === "Arcas" ? "Arcas de Noé" : w.series)}${w.gallery.length > 1 ? ` · ${w.gallery.length} vistas` : ""}</p></div>`, "work-card-main")}<a class="quiet-3d-link" href="${work3dUrl(w)}" aria-label="Ver en sala 3D · ${esc(w.reference)}">Ver en sala 3D ${arrow}</a></article>`;
 const albumCard = (al) => {
   const reference = al.section === "exposiciones"
     ? [{ obra: "Obra propia", colectiva: "Colectiva", infantil: "Arte infantil", formacion: "Formación docente", sala: "Archivo de sala" }[al.exhibitionKind], al.date]
@@ -424,7 +441,7 @@ function home() {
 
 
 function directoryCard(path, title, image, description = "") {
-  return a(path, `<div class="image-space">${img(image, title)}</div><h2>${esc(title)}</h2>${description ? `<p>${esc(description)}</p>` : ""}<span aria-hidden="true">↗</span>`, "section-card");
+  return a(path, `<div class="image-space">${cardPhoto(image, title, true)}</div><h2>${esc(title)}</h2>${description ? `<p>${esc(description)}</p>` : ""}<span aria-hidden="true">↗</span>`, "section-card");
 }
 function homeDirectory() {
   const items = [
@@ -1060,7 +1077,7 @@ function exhibitions(params) {
       "Exposiciones",
       "La obra en las salas y la memoria de los encuentros. Montajes, vistas del espacio y documentos organizados por el contexto de cada exposición.",
     ) +
-    `<nav class="tabs" aria-label="Tipo de exposición">${types.map(([id, t, count]) => a("/exposiciones" + (id === "todas" ? "" : "?tipo=" + id), t + ` <sup>${count}</sup>`, id === f ? "active" : "")).join("")}</nav><form class="exhibition-search" id="exhibition-search"><label class="search"><span class="sr-only">Buscar exposición, lugar o año</span><input type="search" name="q" placeholder="Buscar exposición, lugar o año" value="${esc(q)}"><button aria-label="Buscar exposición">↗</button></label><input type="hidden" name="tipo" value="${esc(f)}"><div class="view-toggle" aria-label="Presentación"><button type="button" data-exhibition-view="mosaico" aria-pressed="${view === "mosaico"}">Mosaico</button><button type="button" data-exhibition-view="ampliada" aria-pressed="${view === "ampliada"}">Vista amplia</button></div></form><div class="result-line"><p role="status">${list.length} exposiciones</p>${a("/imagenes?ambito=exposiciones", "Ver todas las fotografías " + arrow)}</div>${list.length ? (view === "ampliada" ? `<div class="exhibition-results is-expanded">${exhibitionList(list)}</div>` : albumGrid(list)) : `<div class="empty"><h2>No hay exposiciones con esa búsqueda.</h2>${a("/exposiciones", "Restablecer filtros")}</div>`}<div class="source-note"><p>Las fechas documentadas se indican en cada archivo. Las muestras colectivas conservan diferenciadas las obras de sus participantes.</p></div>`
+    `<nav class="tabs" aria-label="Tipo de exposición">${types.map(([id, t, count]) => a("/exposiciones" + (id === "todas" ? "" : "?tipo=" + id), t + ` <sup>${count}</sup>`, id === f ? "active" : "")).join("")}</nav><form class="exhibition-search" id="exhibition-search"><label class="search"><span class="sr-only">Buscar exposición, lugar o año</span><input type="search" name="q" placeholder="Buscar exposición, lugar o año" value="${esc(q)}"><button aria-label="Buscar exposición">↗</button></label><input type="hidden" name="tipo" value="${esc(f)}"><div class="view-toggle" aria-label="Presentación"><button type="button" data-exhibition-view="mosaico" aria-pressed="${view === "mosaico"}">Mosaico</button><button type="button" data-exhibition-view="ampliada" aria-pressed="${view === "ampliada"}">Vista amplia</button></div></form><div class="result-line"><p role="status">${list.length} ${list.length === 1 ? "exposición" : "exposiciones"}</p>${a("/imagenes?ambito=exposiciones", "Ver todas las fotografías " + arrow)}</div>${list.length ? (view === "ampliada" ? `<div class="exhibition-results is-expanded">${exhibitionList(list)}</div>` : albumGrid(list)) : `<div class="empty"><h2>No hay exposiciones con esa búsqueda.</h2>${a("/exposiciones", "Restablecer filtros")}</div>`}<div class="source-note"><p>Las fechas documentadas se indican en cada archivo. Las muestras colectivas conservan diferenciadas las obras de sus participantes.</p></div>`
   );
 }
 
@@ -1144,13 +1161,6 @@ function attachArchiveEvents() {
     if (+b.dataset.shown >= currentGallery.length) b.remove();
     applyTranslations(document);
   });
-  document
-    .querySelector("#exhibition-search")
-    ?.addEventListener("submit", (e) => {
-      e.preventDefault();
-      location.hash =
-        "/exposiciones?" + new URLSearchParams(new FormData(e.currentTarget));
-    });
   document
     .querySelectorAll("[data-anchor]")
     .forEach((b) =>
@@ -1345,7 +1355,7 @@ function render({ keepScroll = false } = {}) {
   currentDetailWork = null;
   lightboxWorkPool = [];
   lightboxWorkIndex = -1;
-  if (section === "obra" && redirects[id]) {
+  if (section === "obra" && Object.hasOwn(redirects, id)) {
     location.replace("#/obra/" + redirects[id]);
     return;
   }
@@ -1376,37 +1386,33 @@ function render({ keepScroll = false } = {}) {
   } else if (section === "trayectoria-contacto") {
     html = trajectoryContact(); title = "Trayectoria y contacto";
   } else if (section === "obra") {
-    if (!id || id === "todas") {
-    location.replace("#/obra/moviles");
-    return;
-  }
-  if (!id || categories.some((c) => c.id === id)) {
+    if (!id || categories.some((c) => c.id === id)) {
       html = workIndex(id || "todas", params);
       title = id ? catName(id) : "Obra";
     } else {
       const w = works.find((w) => w.id === id);
       html = w ? workDetail(w) : notFound();
-      title = w?.label;
+      title = w?.label || "Página no encontrada";
     }
   } else if (section === "imagenes") {
     html = imageArchive(params); title = "Archivo visual";
   } else if (section === "memoria") {
     const chapter = chapters.find(c => c.id === id);
     html = id ? (chapter ? chapterPage(chapter) : notFound()) : memory(new URLSearchParams("vista=archivo"));
-    title = chapter?.title || "Trayectoria";
+    title = chapter?.title || (id ? "Página no encontrada" : "Trayectoria");
   } else if (section === "arte-infantil") {
     html = education(params);
     title = "Arte infantil";
   } else if (section === "textos") {
     const r = readings.find((r) => r.id === id);
     html = r ? readingPage(r) : notFound();
-    title = r?.title;
+    title = r?.title || "Página no encontrada";
   } else if (section === "archivo") {
     if (id === "arboles" || id === "naturaleza-moviles") {
       location.replace("#/jardin");
       return;
     }
-    if (albumRedirects[id]) {
+    if (Object.hasOwn(albumRedirects, id)) {
       const destination = albumRedirects[id];
       location.replace(
         "#" +
@@ -1418,7 +1424,7 @@ function render({ keepScroll = false } = {}) {
     }
     const al = visibleAlbums().find((al) => al.id === id);
     html = al ? albumPage(al) : notFound();
-    title = al?.title;
+    title = al?.title || "Página no encontrada";
   } else if (section === "exposiciones") {
     html = exhibitions(params);
     title = "Exposiciones";
@@ -1434,6 +1440,7 @@ function render({ keepScroll = false } = {}) {
   }
   if (dialog.open) dialog.close();
   main.innerHTML = html;
+  document.documentElement.classList.remove("cargando-archivo");
   const fullTitle = title === site.name ? `${site.name} (Segarra y Garibo) · Escultor, Móviles, Pintura, Dibujo y Arte Infantil` : `${title || "Archivo"} — ${site.name} (Segarra y Garibo)`;
   document.title = fullTitle;
   document.documentElement.dataset.baseTitle = fullTitle;
@@ -1449,7 +1456,9 @@ function render({ keepScroll = false } = {}) {
     "exposicion-3d": "Exposición Virtual 3D interactiva con las 217 obras de Enric Segarra i Garibo distribuidas en 7 salas virtuales y el Jardín de las Lagartijas.",
     "trayectoria-contacto": "Biografía, memoria artística en seis etapas y contacto directo de Enric Segarra i Garibo (Segarra y Garibo), escultor y pintor en Valencia."
   };
-  const metaDesc = seoDescriptions[section] || seoDescriptions.inicio;
+  const metaDesc = currentDetailWork
+    ? [currentDetailWork.label, currentDetailWork.reference, currentDetailWork.series, site.name].join(" · ")
+    : seoDescriptions[section] || seoDescriptions.inicio;
   document.querySelector('meta[name="description"]')?.setAttribute("content", metaDesc);
   document.querySelector('meta[property="og:title"]')?.setAttribute("content", fullTitle);
   document.querySelector('meta[property="og:description"]')?.setAttribute("content", metaDesc);
@@ -1467,6 +1476,7 @@ function render({ keepScroll = false } = {}) {
     else el.removeAttribute("aria-current");
   });
   closeMenu();
+  document.querySelector(".header")?.classList.remove("is-scroll-hidden");
   const shouldRevealSeriesResults =
     !keepScroll &&
     ((section === "obra" && ["escultura", "pintura", "dibujo"].includes(id)) ||
@@ -1712,7 +1722,7 @@ function attachLive3dStage() {
 
   const postCmd = (payload) => {
     try {
-      iframe.contentWindow?.postMessage({ type: "museum-cmd", ...payload }, "*");
+      iframe.contentWindow?.postMessage({ type: "museum-cmd", ...payload }, location.protocol === "file:" ? "*" : location.origin);
     } catch {}
   };
 
@@ -1839,7 +1849,7 @@ function attachLive3dStage() {
   iframe.addEventListener("load", () => syncEffectivePause(), { signal: pageEvents.signal });
 
   window.addEventListener("message", (event) => {
-    if (event.source !== iframe.contentWindow) return;
+    if (event.origin !== location.origin || event.source !== iframe.contentWindow) return;
     const d = event.data;
     if (!d || d.type !== "museum-state") return;
     const nextHash = SPACE_HASH_MAP[d.space] || activeHash;
@@ -2453,8 +2463,12 @@ menu.addEventListener("click", () => {
   document.querySelector(".header").classList.toggle("menu-open", open);
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeMenu();
-  if (dialog.open || !currentDetailWork) return;
+  if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    menu.focus({ preventScroll: true });
+    return;
+  }
+  if (!currentDetailWork || document.querySelector("dialog[open]")) return;
   const tag = document.activeElement?.tagName || "";
   if (["INPUT", "TEXTAREA", "SELECT", "IFRAME"].includes(tag)) return;
   if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -2470,6 +2484,20 @@ document.addEventListener("keydown", (e) => {
     location.hash = "/obra/" + nav.prevWork.id;
   }
 });
+const header = menu.closest(".header");
+header.addEventListener("focusin", () => header.classList.remove("is-scroll-hidden"));
+header.addEventListener("click", (event) => {
+  if (event.target.closest("#nav a") && menu.getAttribute("aria-expanded") === "true") {
+    closeMenu();
+    menu.focus({ preventScroll: true });
+  }
+});
+for (const type of ["pointerdown", "focusin"]) {
+  document.addEventListener(type, (event) => {
+    if (menu.getAttribute("aria-expanded") === "true" && !header.contains(event.target)) closeMenu();
+  });
+}
+matchMedia("(max-width:1080px)").addEventListener("change", closeMenu);
 let lastHeaderScrollY = window.scrollY;
 window.addEventListener(
   "scroll",
@@ -2494,10 +2522,13 @@ window.addEventListener(
   { passive: true },
 );
 function renderWithViewTransition() {
+  const requestedHash = location.hash;
   const direction = pendingNavDirection || "forward";
   pendingNavDirection = "";
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const shiftFocusAfterNav = () => {
+    if (requestedHash !== location.hash || document.querySelector("dialog[open]") ||
+        ![document.body, main].includes(document.activeElement)) return;
     const heading = main.querySelector("h1");
     if (heading) {
       if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
@@ -2531,6 +2562,7 @@ if (["127.0.0.1", "localhost", "[::1]"].includes(location.hostname)) {
   fetch("local-gallery.json")
     .then((r) => (r.ok ? r.json() : {}))
     .then((galleries) => {
+      if (!Object.keys(galleries).length) return;
       for (const [id, photos] of Object.entries(galleries)) {
         const al = albums.find((x) => x.id === id);
         if (al)

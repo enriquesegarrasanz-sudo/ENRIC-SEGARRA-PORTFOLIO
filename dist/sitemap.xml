@@ -3,7 +3,6 @@
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://enricsegarraigaribo.com/</loc>
-    <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
@@ -93,8 +92,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/moviles.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/moviles</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -264,8 +262,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/escultura.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/escultura</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -545,8 +542,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/jardin-de-las-lagartijas.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/jardin-de-las-lagartijas</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -561,8 +557,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/pintura.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/pintura</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -947,8 +942,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/dibujo.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/dibujo</loc>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1218,8 +1212,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/arte-infantil.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/arte-infantil</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1229,8 +1222,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/exposiciones.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/exposiciones</loc>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
     <image:image>
@@ -1240,8 +1232,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/biografia-enric-segarra.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/biografia-enric-segarra</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
@@ -1251,32 +1242,27 @@
     </image:image>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/entradas/ligera/Visita.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/entradas/ligera/Visita</loc>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/Abrir.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/Abrir</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/Detalles.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/Detalles</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/Jardin.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/Jardin</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://enricsegarraigaribo.com/motor/paseo.html</loc>
-    <lastmod>2026-12-24</lastmod>
+    <loc>https://enricsegarraigaribo.com/motor/paseo</loc>
     <changefreq>monthly</changefreq>
     <priority>0.75</priority>
   </url>

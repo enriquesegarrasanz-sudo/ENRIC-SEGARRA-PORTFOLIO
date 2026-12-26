@@ -23,8 +23,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   hero.append(ayuda)
   let modo='sola',empezado=false,escena=null,fallo=false,ultima='personaje',interrumpida=false,activa=true
   const viaje=window.viajeES,medios=window.mediosES
-  const ahorrarGuias=()=>navigator.connection?.saveData||['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
-  let diferido=ahorrarGuias()||location.hash.includes('?sala=')
+  let diferido=viaje.ahorro||reduccion.matches||location.hash.includes('?sala=')
   let bienvenida=!reduccion.matches&&!diferido
   try{
     if(sessionStorage.getItem('enric.bienvenida.paso5'))bienvenida=false
@@ -37,6 +36,10 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   repetir.innerHTML=(diferido?'Ver bienvenida en 3D ':'Repetir bienvenida ')+icon('giro',19)
   lista.append(repetir)
   // La elección de compañía se hace dentro de cada sala.
+  const titulo=$('.atriotitulo h1',hero)
+  titulo.className='solo-lectura'
+  titulo.textContent='Enric Segarra i Garibo · Museo en 3D'
+  hero.prepend(titulo)
   $('.atriotitulo',hero).hidden=true
   function fin(){
     bienvenida=false
@@ -173,7 +176,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     const img=new Image()
     img.alt=alt
     img.decoding='async'
-    img.src=ahorrarGuias()?ligera:imagen
+    img.src=viaje.ahorro?ligera:imagen
     img.className=ref?'arte':'retrato'
     if(ref==='pin-062')img.style.filter='url(#luz-arca)'
     try{await img.decode()}catch{
@@ -203,6 +206,10 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   archivo.querySelectorAll('[data-mover]').forEach(b=>b.onclick=()=>pasar(pos+Number(b.dataset.mover)))
   archivo.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>pasar(Number(b.dataset.ir)))
   reduccion.addEventListener('change',()=>{parado=reduccion.matches;programar()})
+  // Al recorrer los controles con el teclado no cambiar la obra que tiene el foco.
+  archivo.addEventListener('focusin',event=>{
+    if(event.target!==play&&event.target.matches(':focus-visible')&&!parado){parado=true;programar()}
+  })
   play.onclick=()=>{parado=!parado;programar()}
   const pantalla=$('.pantalla')
   const salirPantalla=()=>{
@@ -218,7 +225,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)salirPantalla()})
   document.addEventListener('keydown',e=>{if(e.key==='Escape')salirPantalla()})
   archivo.addEventListener('keydown',e=>{
-    if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();pasar(pos+(e.key==='ArrowRight'?1:-1))}
+    if(!e.altKey&&!e.ctrlKey&&!e.metaKey&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();e.stopPropagation();pasar(pos+(e.key==='ArrowRight'?1:-1))}
   })
   let gesto
   laminas.addEventListener('touchstart',e=>gesto=e.touches.length===1?e.touches[0]:null,{passive:true})
@@ -236,6 +243,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   },{rootMargin:'0px 0px 0px 0px',threshold:.01})
   fotos.observe(archivo)
   const adelantar=()=>{if(!revision){fotos.disconnect();pasar(0)}}
+  $('.bajar',hero).addEventListener('focus',adelantar,{once:true})
   $('.bajar',hero).addEventListener('pointerenter',adelantar,{once:true})
   $('.bajar',hero).addEventListener('click',adelantar)
   new IntersectionObserver(([e])=>{visible=e.intersectionRatio>=.55;programar()},{threshold:[0,.55]}).observe(archivo)
@@ -250,7 +258,7 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     clearTimeout(arranque)
     if(!interrumpida&&activa&&!empezado&&!diferido){
       const comenzar=()=>{
-        if(ahorrarGuias()){diferido=true;fin();return}
+        if(viaje.ahorro){diferido=true;fin();return}
         iniciar()
       }
       if(performance.now()<margen)arranque=setTimeout(comenzar,margen-performance.now())
@@ -260,17 +268,20 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
   new MutationObserver(actualizar).observe(document.body,{attributes:true,attributeFilter:['open'],subtree:true})
   document.addEventListener('visibilitychange',actualizar)
   new IntersectionObserver(([e])=>{activa=e.intersectionRatio>.18;actualizar()},{threshold:[0,.18]}).observe(hero)
-  // Después del primer dibujo, adelantar solo los ficheros comunes de la
-  // visita. Las mallas y el jardín completo esperan a que se elija una sala.
-  function adelantarVisita(){
-    if(location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
-
-    for(const src of ['ligera/portadas/jardin.webp','ligera/salas.js?v=paso14','../motor/datos.js','../motor/escultura.js']){
+  // Anticipar recursos compartidos solo cuando hay intención de entrar en una sala.
+  let preparado=false
+  function adelantarVisita(e){
+    if(preparado||location.protocol==='file:'||!activa||interrumpida||viaje.movil||viaje.ahorro)return
+    if(!e.target.closest('.entrada,[data-accion="salas"]'))return
+    preparado=true
+    for(const src of ['ligera/salas.js?v=paso14','../motor/datos.js','../motor/escultura.js']){
       const l=document.createElement('link')
-      l.rel='prefetch';l.as=src.endsWith('webp')?'image':'script';l.fetchPriority='low';l.href=src
+      l.rel='prefetch';l.as='script';l.fetchPriority='low';l.href=src
       document.head.append(l)
     }
   }
+  hero.addEventListener('pointerover',adelantarVisita)
+  hero.addEventListener('focusin',adelantarVisita)
   const cargar=viaje.cargar
   async function iniciar(){
     if(empezado||interrumpida)return
@@ -279,12 +290,11 @@ window.abrirVestibulo=function({hero,main,cabecera,marca,verObras,icon,icono,por
     repetir.innerHTML='Repetir bienvenida '+icon('giro',19)
     pista()
     try{
-      await Promise.all([cargar('base3d.js?v=paso12'),cargar('sala.js?v=paso10')])
+      await Promise.all([cargar('base3d.js?v=paso12'),cargar('sala.js?v=revision12')])
       escena=await window.salaEnric({hero,reduccion})
       aplicarModo()
       if(bienvenida&&activa&&!interrumpida)presentar()
       else if(bienvenida)fin()
-      setTimeout(adelantarVisita,1100)
       actualizar()
     }catch(error){
       fallo=true;fin()

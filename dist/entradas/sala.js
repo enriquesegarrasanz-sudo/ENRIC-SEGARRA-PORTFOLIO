@@ -11,7 +11,20 @@ window.salaEnric=async function({hero,reduccion}){
   const [T]=await Promise.all([carga,local?script('paredes.js'):Promise.resolve(),script('formas/esc-009.js'),script('formas/mov-023.js')])
   const loader=new T.TextureLoader()
   const fondos=local?window.paredesES:['ligera/umbral.webp','ligera/fondo.webp']
-  const [fachada,fondo,talla,cestas]=await Promise.all([...fondos.map(url=>loader.loadAsync(url)),forma(T,'esc-009'),forma(T,'mov-023')])
+  // La fotografía visible y la textura WebGL usan el mismo WebP del vestíbulo.
+  const portada=m.querySelector('img.edificio')
+  async function textura(url,i){
+    if(!local&&i===0&&portada?.decode&&portada.src===new URL(url,document.baseURI).href){
+      try{
+        await portada.decode()
+        const mapa=new T.Texture(portada)
+        mapa.needsUpdate=true
+        return mapa
+      }catch{} // Si no se puede reutilizar, dejar que Three cargue la imagen.
+    }
+    return loader.loadAsync(url)
+  }
+  const [fachada,fondo,talla,cestas]=await Promise.all([...fondos.map(textura),forma(T,'esc-009'),forma(T,'mov-023')])
   if(document.querySelector('dialog[open]'))await new Promise(ok=>{
     const esperar=new MutationObserver(()=>{
       if(!document.querySelector('dialog[open]')){esperar.disconnect();ok()}
