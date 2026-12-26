@@ -28,13 +28,13 @@
   if (!inicio) {
     html.classList.add("cargando-archivo");
     enlace("preload", "entradas/color-obra.css?v=paso14", {as:"style"});
-    enlace("stylesheet", "styles.css?v=revision14");
-    for (const href of ["app.js?v=paso14", "catalogue.js?v=paso14", "content.js?v=paso14"]) {
+    enlace("stylesheet", "styles.css?v=giros1");
+    for (const href of ["app.js?v=giros1", "catalogue.js?v=paso14", "content.js?v=paso14"]) {
       enlace("modulepreload", href);
     }
     const app = document.createElement("script");
     app.type = "module";
-    app.src = "app.js?v=paso14";
+    app.src = "app.js?v=giros1";
     app.onerror = () => {
       html.classList.remove("cargando-archivo");
       const aviso = document.createElement("p");

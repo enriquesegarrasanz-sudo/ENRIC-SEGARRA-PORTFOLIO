@@ -3,7 +3,7 @@ import { site, works, albums, chapters } from "../dist/content.js";
 import { educationIntro, educationPrinciples, educationSections, readings } from "../dist/education.js";
 
 const DOMAIN = "https://enricsegarraigaribo.com";
-const VERSION = "revision14";
+const VERSION = "giros1";
 const checkOnly = process.argv.includes("--check");
 
 // Cloudflare Pages redirige los documentos HTML a su dirección sin extensión.

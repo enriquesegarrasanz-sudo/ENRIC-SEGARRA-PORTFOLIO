@@ -1,3 +1,7 @@
+## 2026-12-26 — Giros en las fichas del catálogo
+
+Las 68 obras con volumen ofrecen un giro de estudio a petición junto a las fotos y al modelo interactivo. El visitante puede pausar, elegir un ángulo y recuperar la foto que estaba viendo. Se identifica la recreación digital en los seis idiomas de la web. Las páginas de entrada actualizan sus recursos y el empaquetador verifica los vídeos necesarios antes del despliegue.
+
 ## 2026-12-26 — Edición de la web oficial, paso14
 
 - Se reúnen la entrada directa a las obras, las correcciones de encuadre y color, el paseo por las salas y los ajustes de carga de la portada y del archivo.

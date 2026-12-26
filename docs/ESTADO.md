@@ -1,3 +1,9 @@
+## 2026-12-26 — Giros de estudio
+
+- En 35 esculturas y 33 móviles, la ficha conserva la fotografía y ofrece «Ver giro 360°». El MP4 se solicita al pulsar. La barra permite detener la reproducción en un ángulo y «Volver a las fotos» recupera la perspectiva seleccionada. La ampliación, la visita a sala y el modelo libre siguen disponibles. Las otras 149 obras conservan su presentación frontal.
+- Las vueltas son reconstrucciones. Se usaron fotografías del archivo familiar y los modelos del museo. Las referencias ESC-006, ESC-009, ESC-010, ESC-012 y ESC-015 incorporan proyección fotográfica con gaussianas de superficie. El resto procede de las vueltas de exposición preparadas para el catálogo. Las caras no fotografiadas dependen del modelo. Las referencias en docs/procedencia-giros.json vinculan cada vídeo con su ficha y su material de partida.
+- Probar en /#/obra/volumen-veta y /#/obra/suspension-rosa. Comprobar reproducción, pausa, desplazamiento con flechas y vuelta a la foto. En /#/obra/pintura-015122 debe conservarse el acceso a la sala sin botón de giro. Ejecutar npm run check, node scripts/build-seo.mjs --check y node scripts/preparar-publicacion.mjs --check, que comprueba la presencia de cada MP4.
+
 ## 2026-12-26 — Publicación de paso14
 
 - La versión anterior del dominio corresponde a `a15ae96`. La nueva edición reúne las mejoras de las salas y del archivo. Cloudflare Pages sirve el contenido de `dist` desde la rama principal.

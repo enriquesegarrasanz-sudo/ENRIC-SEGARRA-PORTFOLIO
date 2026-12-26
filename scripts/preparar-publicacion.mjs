@@ -87,6 +87,7 @@ let acabados = 0;
 const enEntrada = path => comprobar(posix.normalize("entradas/" + path));
 for (const obra of coleccion) {
   const {ref, id} = obra;
+  if (mediosES.es3d(ref)) comprobar("giros/" + ref + ".mp4");
   assert.equal(id, referencias.get(ref), ref);
   assert.equal(fotosObraES[ref].id, id, ref);
   enEntrada(obra.foto);

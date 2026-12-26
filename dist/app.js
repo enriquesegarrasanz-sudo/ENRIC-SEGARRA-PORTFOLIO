@@ -53,7 +53,7 @@ import {
   educationDescriptions,
   readings,
 } from "./education.js";
-import { applyTranslations, initLanguage } from "./i18n.js?v=revision12";
+import { applyTranslations, initLanguage } from "./i18n.js?v=giros1";
 const main = document.querySelector("main"),
   dialog = document.querySelector("#image-dialog");
 const lightboxRoom = document.createElement("a");
@@ -827,6 +827,29 @@ function educationPhotoIndex(section, list) {
   return `<div class="result-line"><p>${photos.length} fotografías · ${list.length} salas</p>${a("/imagenes?ambito=" + (section === "obras" ? "infantil" : section), "Ver las fotografías con filtros " + arrow)}</div><div class="gallery-grid education-photo-grid">${galleryGrid(photos)}</div>`;
 }
 
+// Las mismas 35 esculturas y 33 móviles tienen modelo y giro de estudio.
+function spinToolbar(ref) {
+  const note = ["ESC-053","MOV-016","MOV-018"].includes(ref)
+    ? "Recreación 3D orientativa. Consulta las fotos para ver los detalles originales."
+    : "Recreación 3D a partir de fotografías del archivo.";
+  return `<div class="work-spin" data-spin="${esc(ref.toLowerCase())}">
+    <button type="button" class="btn-minimal-secondary spin-switch" aria-describedby="spin-note">
+      <span><svg aria-hidden="true" width="23" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 13C3.9 12.2 2 10.8 2 9c0-2.7 4.5-5 10-5s10 2.3 10 5-4.5 5-10 5m3-3-3 3 3 3"/></svg>Ver giro 360°</span>
+      <span hidden><span aria-hidden="true">←</span> Volver a las fotos</span>
+    </button>
+    <div class="spin-controls" hidden>
+      <button type="button" class="spin-play">
+        <span><span class="sr-only">Reproducir</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2v12l10-6Z"/></svg></span>
+        <span hidden><span class="sr-only">Pausar</span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M3 2h3v12H3zm7 0h3v12h-3z"/></svg></span>
+      </button>
+      <input type="range" min="0" max="360" value="0" aria-label="Ángulo de giro en grados">
+      <span class="spin-degrees" aria-hidden="true">0°</span>
+    </div>
+    <p id="spin-note">${note}</p>
+    <p role="status"><span hidden>Cargando giro…</span><span hidden>No se pudo cargar el giro. Puedes volver a intentarlo.</span></p>
+  </div>`;
+}
+
 function workDetail(w) {
   currentDetailWork = w;
   const nav = getWorkNeighbors(w);
@@ -846,6 +869,7 @@ function workDetail(w) {
     ? "/jardin"
     : "/obra/" + w.category + "?serie=" + encodeURIComponent(w.category === "escultura" ? sculptureFamilyFor(w) : w.series);
   const linkedExhs = workExposiciones(w);
+  const hasVolume = /^(?:MOV-(?:00[1-9]|0[12]\d|03[0-3])|ESC-(?:00[5-9]|01[0-5]|03[1-9]|04[0-57-9]|05[0-5]))$/.test(w.reference);
 
   return (
     `<div class="work-top-nav">` +
@@ -863,6 +887,7 @@ function workDetail(w) {
           `<button class="photo-button main-photo" data-photo="0" aria-label="Ampliar: ${esc(w.label)}">${img(w.image, w.alt, true)}<span class="zoom-mark" aria-hidden="true">↗</span></button>` +
           `<a class="stage-step-arrow next" href="#/obra/${esc(nav.nextWork.id)}" data-nav-dir="forward" aria-label="Siguiente obra">→</a>` +
         `</div>` +
+        (hasVolume ? spinToolbar(w.reference) : "") +
         (w.gallery.length > 1 ? `<div class="thumbnails">${w.gallery.map((p, i) => `<button data-preview="${i}" aria-label="Ver perspectiva ${i + 1}" aria-pressed="${i === 0}">${img(p.thumb, p.alt)}</button>`).join("")}</div>` : "") +
       `</div>` +
       `<div class="work-info">` +
@@ -872,7 +897,7 @@ function workDetail(w) {
         (w.text && w.text !== w.label + "." ? prose([w.text]) : "") +
         `<div class="work-actions-minimal">` +
           `<a class="btn-minimal-3d" href="${direct3dUrl}">Ver en sala 3D <span aria-hidden="true">↗</span></a>` +
-          (/^(?:MOV-(?:00[1-9]|0[12]\d|03[0-3])|ESC-(?:00[5-9]|01[0-5]|03[1-9]|04[0-57-9]|05[0-5]))$/.test(w.reference) ? `<button type="button" class="btn-minimal-secondary" data-modelo="${esc(w.reference)}">Girar obra en 3D ↗</button>` : "") +
+          (hasVolume ? `<button type="button" class="btn-minimal-secondary" data-modelo="${esc(w.reference)}">Girar obra en 3D ↗</button>` : "") +
           `<button type="button" class="btn-minimal-secondary" data-start-animatica="series" data-work-id="${esc(w.id)}">Presentación</button>` +
           (GARDEN_MOBILES.has(w.reference) ? `<a class="quiet-3d-link" href="${garden3dUrl}">Jardín 3D ↗</a>` : "") +
         `</div>` +
@@ -1888,6 +1913,108 @@ function updateFilters(view) {
     (activeFilters.category === "todas" ? "" : "/" + activeFilters.category) +
     (p.size ? "?" + p.toString() : "");
 }
+function attachSpin(stage, toolbar, signal) {
+  const toggle = toolbar.querySelector(".spin-switch");
+  const [open, back] = toggle.children;
+  const controls = toolbar.querySelector(".spin-controls");
+  const play = controls.querySelector("button");
+  const [playIcon, pauseIcon] = play.children;
+  const angle = controls.querySelector("input");
+  const degrees = controls.querySelector(".spin-degrees");
+  const [loading, error] = toolbar.querySelector('[role="status"]').children;
+  let video, frame;
+
+  function updateAngle() {
+    if (!video || !Number.isFinite(video.duration) || !video.duration) return;
+    const value = Math.round(360 * video.currentTime / video.duration);
+    if (angle.valueAsNumber !== value) {
+      angle.valueAsNumber = value;
+      degrees.textContent = value + "°";
+    }
+    if (!video.paused) frame = requestAnimationFrame(updateAngle);
+  }
+  function syncPlay() {
+    cancelAnimationFrame(frame);
+    playIcon.hidden = !video.paused;
+    pauseIcon.hidden = video.paused;
+    updateAngle();
+  }
+  function togglePlay() {
+    if (video.paused) video.play().catch(() => {
+      // Si el navegador bloquea el inicio, queda disponible el botón de reproducción.
+      if (video) syncPlay();
+    });
+    else video.pause();
+  }
+  function closeSpin() {
+    if (!video) return;
+    cancelAnimationFrame(frame);
+    video.onplay = video.onpause = video.onloadeddata = video.onerror = null;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    video.remove();
+    video = null;
+    stage.classList.remove("showing-spin");
+    controls.hidden = back.hidden = loading.hidden = true;
+    open.hidden = false;
+  }
+  toggle.addEventListener("click", () => {
+    if (video) return closeSpin();
+    open.hidden = error.hidden = true;
+    loading.hidden = back.hidden = false;
+    video = document.createElement("video");
+    video.muted = video.loop = video.playsInline = true;
+    video.setAttribute("aria-labelledby", "spin-note");
+    video.onplay = video.onpause = syncPlay;
+    video.onloadeddata = () => {
+      loading.hidden = true;
+      controls.hidden = false;
+      stage.classList.add("showing-spin");
+      syncPlay();
+      // Si el botón estaba bajo el pliegue, recuperar la obra completa sin ocultar la barra.
+      const top = stage.getBoundingClientRect().top;
+      const header = document.querySelector(".header")?.getBoundingClientRect();
+      const safe = (header && header.width > innerWidth * .7 ? Math.max(0, header.bottom) : 0) + 10;
+      const bottom = toolbar.getBoundingClientRect().bottom;
+      if (top < safe || bottom > innerHeight - 8) {
+        window.scrollBy({top: top - safe, behavior: "instant"});
+      }
+    };
+    video.onerror = () => {
+      if (controls.contains(document.activeElement)) toggle.focus({ preventScroll: true });
+      closeSpin();
+      error.hidden = false;
+    };
+    // La foto seleccionada se mantiene hasta disponer del primer fotograma.
+    stage.append(video);
+    video.src = new URL(`giros/${toolbar.dataset.spin}.mp4`, import.meta.url);
+    togglePlay();
+  });
+  play.addEventListener("click", togglePlay);
+  angle.addEventListener("input", () => {
+    const position = angle.valueAsNumber / 360;
+    video.pause();
+    video.currentTime = Math.min(position * video.duration, video.duration - 0.01);
+    updateAngle();
+    degrees.textContent = angle.valueAsNumber + "°";
+  });
+  toolbar.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && video) {
+      closeSpin();
+      toggle.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) video?.pause();
+  }, { signal });
+  stage.closest(".work-detail").addEventListener("click", (event) => {
+    if (event.target.closest("[data-preview], [data-photo]")) closeSpin();
+    if (event.target.closest("[data-modelo], [data-start-animatica], a")) video?.pause();
+  }, { signal });
+  signal.addEventListener("abort", closeSpin, { once: true });
+}
+
 function attachPageEvents() {
   document.querySelector("#exhibition-search")?.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1947,6 +2074,8 @@ function attachPageEvents() {
   });
   const stageEl = document.querySelector(".main-photo-stage");
   if (stageEl && currentDetailWork) {
+    const toolbar = document.querySelector("[data-spin]");
+    if (toolbar) attachSpin(stageEl, toolbar, pageEvents.signal);
     let touchStartX = 0,
       touchStartY = 0;
     stageEl.addEventListener(

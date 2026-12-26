@@ -4217,6 +4217,100 @@ main {
 .main-photo-stage .main-photo {
   width: 100%;
 }
+/* El botón de la foto conserva el tamaño del escenario en ambos modos. */
+.main-photo-stage > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  visibility: hidden;
+  background: white;
+}
+.main-photo-stage.showing-spin > video {
+  visibility: visible;
+}
+.showing-spin .main-photo {
+  visibility: hidden;
+  max-height: max(215px, calc(100svh - 220px));
+}
+.showing-spin ~ .thumbnails {
+  display: none;
+}
+.work-spin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+.work-spin + .thumbnails {
+  justify-content: center;
+  margin-top: 16px;
+}
+.spin-switch > span:not([hidden]),
+.spin-controls:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.spin-controls {
+  flex: 1 1 220px;
+  min-width: 0;
+  max-width: 390px;
+}
+.spin-play {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: #20201e;
+  color: white;
+}
+.spin-play:hover {
+  background: #44443f;
+}
+.spin-play svg {
+  display: block;
+}
+.spin-controls input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: #20201e;
+}
+.spin-degrees {
+  width: 4ch;
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.work-spin p {
+  flex: 1 1 180px;
+  max-width: 32ch;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.work-spin p[role="status"]:not(:has(span:not([hidden]))) {
+  display: none;
+}
+.work-spin p[role="status"],
+.showing-spin + .work-spin p {
+  flex-basis: 100%;
+  max-width: none;
+  text-align: center;
+}
+@media (max-width: 440px) {
+  .work-spin p {
+    text-align: center;
+  }
+}
 .stage-step-arrow {
   position: absolute;
   top: 50%;
