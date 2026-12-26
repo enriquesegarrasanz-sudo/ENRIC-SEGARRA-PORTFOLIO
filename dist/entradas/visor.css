@@ -1,4 +1,17 @@
 @import url("color-obra.css?v=paso5");
+/* La barra del paseo hace de cartela sin tapar la obra ni los mandos. */
+#tourbar.en-obra{height:60px;width:min(560px,calc(100% - 24px));background:#fbfaf7f5}
+#tourbar.en-obra .tour-step-btn{width:44px;height:44px}
+#tourbar.en-obra #stop-inspect-btn{min-height:44px}
+#tourbar.en-obra #stop-number{color:var(--verde);text-transform:uppercase;font:11px/1.35 Arial,sans-serif;letter-spacing:.09em}
+#tourbar.en-obra #stop-title{margin-top:3px;font:19px/1.1 Georgia,serif}
+#tourbar.en-obra #stop-inspect-btn:hover #stop-title{text-decoration:underline;text-underline-offset:2px}
+@media(min-width:761px){#web-return-work[data-obra]::after{content:attr(data-obra);margin-left:.35em}}
+@media(max-width:650px),(max-height:520px){
+ #tourbar.en-obra{height:54px}
+ #tourbar.en-obra #stop-title{font-size:16px}
+ #tourbar.en-obra .tour-divider,#tourbar.en-obra #tour-toggle{display:none}
+}
 /* Detalle de una pieza. El visor usa el lienzo de la sala y los controles del museo. */
 .acercar-es,.fotos-es,.leyenda-es,.lamina-es{box-sizing:border-box;font:14px/1.3 Arial,sans-serif}
 :is(.acercar-es,.fotos-es,.leyenda-es,.lamina-es)[hidden],.inspecting .acercar-es{display:none!important}

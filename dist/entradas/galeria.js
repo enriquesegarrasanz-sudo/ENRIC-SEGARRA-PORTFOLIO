@@ -30,7 +30,7 @@ window.viajeES=(()=>{
 })()
 
 /* Mismo catálogo para las tres entradas. Al abrir una foto se conserva la cuadrícula. */
-window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,esc,reduccion,seleccionPortada}){
+window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,esc,reduccion,seleccionPortada,verEnSala}){
   const medios=window.mediosES,viaje=window.viajeES
   const buscar=s=>panel.querySelector(s),ver=s=>ficha.querySelector(s)
   const normalizar=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
@@ -94,15 +94,21 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
   let escala=1,x=0,y=0,calidad=0,espera
   const girable='DecompressionStream' in window&&'WebGL2RenderingContext' in window
   ficha.innerHTML='<div class="barra accionesFoto"><button class="texto regresar" data-cerrar>'+icon('volver')+'<span></span></button>'+
+    '<button class="texto salaObra" aria-haspopup="dialog">'+icon('cubo',17)+' Ver en sala 3D</button>'+
     '<button class="texto zoomObra"></button></div>'+
     '<div class="ampliada"><img alt="" draggable="false"><button class="reintento" hidden>Reintentar</button></div>'+
     '<div class="pieObra"><div class="opcionesFoto"><div class="vistasObra"></div><button class="giroObra"></button></div>'+
     '<div class="datosObra" aria-live="polite" aria-atomic="true"><div class="tipoObra"></div><h2 id="nombreFicha"></h2></div>'+
     '<div class="mandosObra">'+icono('volver','Obra anterior','data-foto="-1"')+'<span class="numeroObra"></span>'+
-    icono('ir','Obra siguiente','data-foto="1"')+'<a class="texto">Ver ficha '+icon('abrir',16)+'</a></div></div>'
+    icono('ir','Obra siguiente','data-foto="1"')+'<a class="texto verDetalle">Luz 3D ↗</a><a class="texto enlaceFicha">Ver ficha '+icon('abrir',16)+'</a></div></div>'
   const lienzo=ver('.ampliada'),zoom=ver('.zoomObra'),vistas=ver('.vistasObra'),giro=ver('.giroObra')
   const reintento=ver('.reintento'),numero=ver('.numeroObra')
   const flechas=ficha.querySelectorAll('[data-foto]')
+  const sala=ver('.salaObra')
+  sala.onclick=()=>{
+    cerrarGiro()
+    verEnSala(obra,sala)
+  }
   let imagen=lienzo.querySelector('img')
   function fotografia(ref){
     const desdeCatalogo=panel.open&&panel.classList.contains('catalogo')
@@ -119,7 +125,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
     const {ref,titulo,serie,tipo,id}=obra
     ver('#nombreFicha').textContent=titulo
     ver('.tipoObra').textContent=tipo+(tipo===serie?'':' · '+serie)
-    ver('.mandosObra a').href='../index.html#/obra/'+id
+    ver('.enlaceFicha').href='../index.html#/obra/'+id
     numero.textContent=(pos+1)+' / '+lista.length
     flechas.forEach(el=>el.hidden=lista.length<2)
     const total=medios.num(ref)+Number(estudio(ref))
@@ -135,13 +141,7 @@ window.crearGaleriaES=function({obras,porRef,panel,ficha,abrirPanel,icon,icono,e
       b.onclick=()=>mostrar(i)
       vistas.append(b)
     }
-    let detalle=ver('.verDetalle')
-    if(!detalle){
-      detalle=document.createElement('a')
-      detalle.className='texto verDetalle'
-      detalle.textContent='Luz 3D ↗'
-      ver('.regresar').after(detalle)
-    }
+    const detalle=ver('.verDetalle')
     detalle.href='../Detalles.html#'+ref
     detalle.hidden=!medios.es3d(ref)
     giro.hidden=!girable||!medios.es3d(ref)

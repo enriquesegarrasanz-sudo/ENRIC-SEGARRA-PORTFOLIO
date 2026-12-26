@@ -194,29 +194,52 @@ function todas(){
 }
 
 const {catalogo,fotografia}=window.crearGaleriaES({
-  obras,porRef,panel,ficha,abrirPanel,icon,icono,esc,reduccion,
+  obras,porRef,panel,ficha,abrirPanel,icon,icono,esc,reduccion,verEnSala,
   seleccionPortada:()=>experiencia?.seleccion||window.seleccionObraES||obras
 })
 
 // El motor del museo conserva el recorrido, los ajustes y el movimiento.
 // Se crea al entrar y se libera al salir para no mantener dos escenas WebGL.
-let retorno=null
-function visitar(i,acompanada){
+let retorno=null,visitaAbierta=null
+function verEnSala(obra,boton){
+  if(visitaAbierta){
+    // El catálogo está encima de la visita. Esperar a que recupere el foco
+    // y dirigir la cámara existente, incluso si hay que cambiar de sala.
+    const frame=visitaAbierta
+    ficha.close()
+    panel.addEventListener('close',()=>{
+      frame.contentWindow?.postMessage({type:'museum-cmd',obra:obra.ref},location.origin)
+    },{once:true})
+    panel.close()
+    return
+  }
+  const indice=obra.serie==='Intervenciones en el entorno'?6:
+    obra.serie==='Formas orgánicas'?1:obra.serie==='Planos curvos y volúmenes abiertos'?2:
+    salas.findIndex(s=>s[2]===obra.tipo)
+  retorno=boton
+  visitar(indice,false,obra)
+}
+function visitar(i,acompanada,obra){
   const [ruta,titulo]=salas[i]
-  const src='ligera/Visita.html?v=paso12&autoenter=1&general=1&embed=1&visita='+(acompanada?'acompanada':(experiencia?.modo()||'personaje')+'&elegir=1')+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
+  const modo=obra?'sola&obra='+encodeURIComponent(obra.ref):
+    acompanada?'acompanada':(experiencia?.modo()||'personaje')+'&elegir=1'
+  const src='ligera/Visita.html?v=paso13&autoenter=1&general=1&embed=1&visita='+modo+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
   const codigos=['gallery','organic','curvos','mobiles','paintings','drawings','garden']
   const grupos={Escultura:'55 esculturas','Móviles':'33 móviles',Pintura:'76 pinturas',Dibujo:'53 dibujos'}
   let actual=i
-  if(panel.open)panel.close()
+  if(!obra&&panel.open)panel.close()
   suspender()
   const modal=document.createElement('dialog')
   modal.className='visita'
   modal.setAttribute('aria-label',titulo+' en 3D')
-  modal.innerHTML='<div class="barra"><button class="texto volver">'+icon('volver',18)+' Portada</button>'+
+  modal.innerHTML='<div class="barra"><button class="texto volver">'+icon('volver',18)+(obra?' Volver':' Portada')+'</button>'+
    '<nav class="otras" aria-label="Otras salas de escultura">'+[0,1,2,6].map(k=>'<button data-espacio="'+k+'">'+(k===6?'Jardín':salas[k][1])+'</button>').join('')+'</nav>'+
    '<div class="grupo"><label class="salto">'+icon('cubo',17)+'<span></span><select aria-label="Cambiar de sala" disabled>'+salas.map((s,k)=>'<option value="'+k+'">'+s[1]+'</option>').join('')+'</select></label>'+
-   '<button class="texto sencillo"></button></div></div><div class="cargando" role="status"><img alt="" src="'+baseCartel+ruta+'.webp"><span>Entrando en '+titulo+'…</span></div>'
+   '<button class="texto sencillo"></button></div></div><div class="cargando" role="status"><img alt=""><span>Entrando en '+titulo+'…</span></div>'
   const frame=document.createElement('iframe')
+  visitaAbierta=frame
+  $('.cargando img',modal).src=obra?medios.mini(obra.ref):baseCartel+ruta+'.webp'
+  if(obra)$('.cargando',modal).classList.add('desdeObra')
   frame.title='Visita 3D · '+titulo
   frame.allow='fullscreen'
   const selector=$('.salto select',modal)
@@ -253,7 +276,7 @@ function visitar(i,acompanada){
     if(k!==-1){
       if(actual!==k)reflejar(k)
       selector.disabled=false
-      mostrar()
+      if(!obra||e.data.focused)mostrar()
     }
   }
   const mostrar=()=>{
@@ -270,16 +293,23 @@ function visitar(i,acompanada){
   let tarda=setTimeout(mostrar,15000)
 
   function volver(){
+    if(visitaAbierta===frame)visitaAbierta=null
     window.removeEventListener('message',listo)
     clearTimeout(tarda)
     modal.remove()
     reanudar()
-    if(!panel.open)retorno?.focus({preventScroll:true})
+    if(!panel.open||ficha.open)retorno?.focus({preventScroll:true})
     retorno=null
   }
   modal.onclose=volver
   $('.volver',modal).onclick=()=>modal.close()
   botonFotos.onclick=()=>{
+    if(ficha.open&&actual!==6){
+      modal.close()
+      ficha.close()
+      catalogo(salas[actual][2])
+      return
+    }
     if(actual!==6&&modal.hasAttribute('aria-busy')){
       modal.close()
       catalogo(salas[actual][2])

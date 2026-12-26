@@ -1,3 +1,10 @@
+## 2026-12-26 — Acceso directo a las obras, paso13
+
+- Los enlaces con `?obra=` abren la visita a solas en la parada individual de la pieza. La elección de compañía sigue disponible al entrar por una sala. El visor respeta el montaje indicado si contiene la referencia y resuelve los enlaces antiguos con una sala incorrecta.
+- Para comprobar el recorrido, abrir `/#/obra/pintura-015122`, pulsar «Ver en sala 3D» y ampliar PIN-014. Pasar a PIN-011 y cerrar la ampliación debe dejar la cámara frente a PIN-011. El botón «Ficha» debe abrir esa misma obra. En `/#/jardin`, las dos últimas fotos llevan a MOV-017 y MOV-022 en el jardín.
+- En Edge local se verificaron los enlaces de las 217 obras y las 236 ubicaciones de las siete salas en escritorio y con pantalla táctil emulada de 390 × 844. Se comprobaron la referencia, la posición, la dirección de la cámara, la ficha de regreso y la ausencia de diálogos al llegar. Queda pendiente la comprobación en un teléfono físico.
+- Regenerar el visor con `node scripts/ajustar-salas.cjs` desde la copia de taller y las páginas de entrada con `node scripts/build-seo.mjs`.
+
 ## 2026-12-26 — Movimiento y carga de las salas, paso12
 
 - Enric camina a 1,80 m/s, solo o con Floki, frente a los 1,44 anteriores. Floki solo pasa de 1,86 a 2,25 m/s. La marcha rápida multiplica el paso por 1,4. En la visita guiada el ritmo máximo pasa de 1,85 a 2,08 m/s y los guías frenan al llegar. Se conserva la velocidad del espectador.

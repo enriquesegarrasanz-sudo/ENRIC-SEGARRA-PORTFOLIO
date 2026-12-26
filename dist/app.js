@@ -55,6 +55,11 @@ import {
 import { applyTranslations, initLanguage } from "./i18n.js?v=20261113-live3d-v25";
 const main = document.querySelector("main"),
   dialog = document.querySelector("#image-dialog");
+const lightboxRoom = document.createElement("a");
+lightboxRoom.className = "lightbox-3d-link btn-minimal-3d";
+lightboxRoom.textContent = "Ver en sala 3D";
+lightboxRoom.hidden = true;
+dialog.querySelector(".close-image").before(lightboxRoom);
 const esc = (v) =>
   String(v ?? "").replace(
     /[&<>"']/g,
@@ -86,12 +91,11 @@ const sectionHead = (label, path, text = "Ver todo") =>
   `<div class="section-head"><h2>${esc(label)}</h2>${path ? a(path, esc(text) + " " + arrow) : ""}</div>`;
 const room3dUrl = (space, query = "") => {
   const base = "entradas/ligera/Visita.html";
-  return `${base}?v=paso12&general=1${query ? "&" + query : ""}#${space}`;
+  return `${base}?v=paso13&general=1${query ? "&" + query : ""}#${space}`;
 };
-const GARDEN_3D_REFS = new Set([
+const GARDEN_MOBILES = new Set([
   "MOV-016", "MOV-017", "MOV-018", "MOV-019", "MOV-022", "MOV-023",
   "MOV-025", "MOV-026", "MOV-028", "MOV-032", "MOV-033",
-  "ESC-047", "ESC-048", "ESC-049", "ESC-050", "ESC-051", "ESC-052",
 ]);
 const SPACE_HASH_MAP = {
   gallery: "galeria",
@@ -281,56 +285,8 @@ function workExposiciones(w) {
   }
   return ROOM_EXHIBITIONS_MAP.galeria;
 }
-function work3dInfo(w) {
-  if (!w) return { hash: "galeria", roomLabel: "Galería Blanca 3D", shortRoom: "Galería 3D", gardenAlso: false };
-  if (w.category === "moviles") {
-    return {
-      hash: "moviles",
-      roomLabel: "Sala de Móviles 3D",
-      shortRoom: "Móviles 3D",
-      gardenAlso: GARDEN_3D_REFS.has(w.reference),
-    };
-  }
-  if (w.category === "pintura") {
-    return {
-      hash: "pintura",
-      roomLabel: "Sala de Pintura 3D",
-      shortRoom: "Pintura 3D",
-      gardenAlso: false,
-    };
-  }
-  if (w.category === "dibujo") {
-    return {
-      hash: "dibujo",
-      roomLabel: "Sala de Dibujo 3D",
-      shortRoom: "Dibujo 3D",
-      gardenAlso: false,
-    };
-  }
-  if (w.series === "Formas orgánicas") {
-    return {
-      hash: "formas-organicas",
-      roomLabel: "Sala de Formas Orgánicas 3D",
-      shortRoom: "Formas Orgánicas 3D",
-      gardenAlso: false,
-    };
-  }
-  if (w.series === "Planos curvos y volúmenes abiertos") {
-    return {
-      hash: "planos-curvos",
-      roomLabel: "Sala de Planos Curvos 3D",
-      shortRoom: "Planos Curvos 3D",
-      gardenAlso: false,
-    };
-  }
-  return {
-    hash: "galeria",
-    roomLabel: "Galería Blanca 3D",
-    shortRoom: "Galería 3D",
-    gardenAlso: GARDEN_3D_REFS.has(w.reference),
-  };
-}
 function series3dHash(category, series = "") {
+  if (series === "Intervenciones en el entorno") return "jardin";
   if (category === "moviles") return series === "Móviles en el jardín" ? "jardin" : "moviles";
   if (category === "pintura") return "pintura";
   if (category === "dibujo") return "dibujo";
@@ -338,16 +294,11 @@ function series3dHash(category, series = "") {
   if (series === "Planos curvos y volúmenes abiertos") return "planos-curvos";
   return "galeria";
 }
-function work3dUrl(w, hashOverride = "") {
-  const info = work3dInfo(w);
-  return room3dUrl(hashOverride || info.hash, `obra=${encodeURIComponent(w.reference)}&autoenter=1`);
-}
-function workAnimatica3dUrl(w, hashOverride = "") {
-  const info = work3dInfo(w);
-  return room3dUrl(hashOverride || info.hash, `obra=${encodeURIComponent(w.reference)}&autoenter=1&animatica=obras`);
+function work3dUrl(w, hash = series3dHash(w.category, w.series)) {
+  return room3dUrl(hash, `obra=${encodeURIComponent(w.reference)}&autoenter=1&visita=sola`);
 }
 const workCard = (w) =>
-  `<article class="work-card reveal">${a("/obra/" + w.id, `<div class="image-space">${img(w.thumb, w.alt)}</div><div class="caption"><span class="reference">${esc(w.reference)}</span><h3>${esc(w.label)}</h3><p>${esc(w.category === "moviles" ? "Móviles" : w.series === "Arcas" ? "Arcas de Noé" : w.series)}${w.gallery.length > 1 ? ` · ${w.gallery.length} vistas` : ""}</p></div>`, "work-card-main")}</article>`;
+  `<article class="work-card reveal">${a("/obra/" + w.id, `<div class="image-space">${img(w.thumb, w.alt)}</div><div class="caption"><span class="reference">${esc(w.reference)}</span><h3>${esc(w.label)}</h3><p>${esc(w.category === "moviles" ? "Móviles" : w.series === "Arcas" ? "Arcas de Noé" : w.series)}${w.gallery.length > 1 ? ` · ${w.gallery.length} vistas` : ""}</p></div>`, "work-card-main")}<a class="quiet-3d-link" href="${work3dUrl(w)}" aria-label="Ver en sala 3D · ${esc(w.reference)}">Ver en sala 3D ${arrow}</a></article>`;
 const albumCard = (al) => {
   const reference = al.section === "exposiciones"
     ? [{ obra: "Obra propia", colectiva: "Colectiva", infantil: "Arte infantil", formacion: "Formación docente", sala: "Archivo de sala" }[al.exhibitionKind], al.date]
@@ -594,8 +545,7 @@ function paintingAndDrawing(params = new URLSearchParams()) {
 }
 function garden() {
   const mov17 = works.find(w => w.reference === "MOV-017");
-  const rawMov22 = works.find(w => w.reference === "MOV-022");
-  const mov22 = rawMov22 ? { ...rawMov22, thumb: "arc-014957", image: "arc-014957" } : null;
+  const mov22 = works.find(w => w.reference === "MOV-022");
   const allowed = ["ARC-014916", "ARC-014923", "ARC-014849", "ARC-014851", "ARC-014957"];
   const allPhotos = ["arboles", "naturaleza-moviles"].flatMap(id => albums.find(al => al.id === id)?.gallery || []);
   const photos = allowed.map(id => {
@@ -606,18 +556,17 @@ function garden() {
         owners: [{ id: mov17.id, label: `${mov17.label} (${mov17.reference})`, path: `/obra/${mov17.id}`, scope: "obra" }]
       };
     }
-    if (id === "ARC-014957" && rawMov22) {
-      const p3 = rawMov22.gallery.find(p => p.archiveId === "ARC-014957") || rawMov22.gallery[2] || rawMov22.gallery[0];
+    if (id === "ARC-014957" && mov22) {
+      const p3 = mov22.gallery.find(p => p.archiveId === "ARC-014957") || mov22.gallery[2] || mov22.gallery[0];
       return {
         ...p3,
-        alt: `${rawMov22.label} (${rawMov22.reference}) · vista 3`,
-        owners: [{ id: rawMov22.id, label: `${rawMov22.label} (${rawMov22.reference})`, path: `/obra/${rawMov22.id}`, scope: "obra" }]
+        alt: `${mov22.label} (${mov22.reference}) · vista 3`,
+        owners: [{ id: mov22.id, label: `${mov22.label} (${mov22.reference})`, path: `/obra/${mov22.id}`, scope: "obra" }]
       };
     }
     return allPhotos.find(p => p.archiveId === id);
   }).filter(Boolean);
   setGallery(photos, "Jardín de las Lagartijas");
-  const gardenWorks = [mov17, mov22].filter(Boolean);
   return (
     head("Espacio escultórico", "Jardín de las Lagartijas", "Jardí de les Sargantanes") +
     `<blockquote class="artist-statement">` +
@@ -641,8 +590,7 @@ function garden() {
       "Los móviles de tarjetas recicladas forman una misma serie artística, aunque se instalen en los dos espacios. Este recorrido reúne el archivo del entorno y las esculturas suspendidas, sin convertir sus distintas vistas en obras diferentes."
     ]) +
     garden3dShowcase() +
-    `<div class="gallery-grid" id="album-photos">${galleryGrid(photos)}</div>` +
-    (gardenWorks.length ? `<section class="section">${sectionHead("Obras en el espacio")}${workGrid(gardenWorks)}</section>` : "")
+    `<div class="gallery-grid" id="album-photos">${galleryGrid(photos)}</div>`
   );
 }
 function trajectoryContact() {
@@ -706,7 +654,7 @@ function getRooms3dCatalog() {
   const curvosCover = works.find((w) => w.series === "Planos curvos y volúmenes abiertos")?.thumb || "gallery-esc-009";
   const galCover = works.find((w) => w.reference === "ESC-054")?.thumb || "gallery-esc-009";
   return [
-    { hash: "galeria", num: "01", label: "Galería Blanca", count: "41 obras", cover: galCover, fit: "contain", sectionPath: "/obra/escultura", sectionLabel: "Escultura", desc: "Estructuras sobre peana, relieves murales, planos recortados y relieves de textura." },
+    { hash: "galeria", num: "01", label: "Galería Blanca", count: "37 obras", cover: galCover, fit: "contain", sectionPath: "/obra/escultura", sectionLabel: "Escultura", desc: "Estructuras sobre peana, relieves murales, planos recortados y relieves de textura." },
     { hash: "jardin", num: "02", label: "Jardín de las Lagartijas", count: "17 obras", cover: "arc-014873", fit: "cover", sectionPath: "/jardin", sectionLabel: "Jardín de las Lagartijas", desc: "Parcela natural en Náquera con móviles en los árboles, intervenciones, luz diurna y nocturna." },
     { hash: "pintura", num: "03", label: "Sala de Pintura", count: "76 obras", cover: "pin-001-estudio-v3", fit: "contain", sectionPath: "/obra/pintura", sectionLabel: "Pintura", desc: "Pabellón con las ocho series pictóricas: Arcas de Noé, Gatos, Tauromaquia, Rostros y más." },
     { hash: "dibujo", num: "04", label: "Sala de Dibujo", count: "53 obras", cover: "drawing-015081-catalogue", fit: "contain", sectionPath: "/obra/dibujo", sectionLabel: "Dibujo", desc: "Obra sobre papel de las series «Dibujo y espacio» y «Figuras y símbolos»." },
@@ -754,7 +702,7 @@ function renderLive3dStage(initialHash = "galeria", variant = "home") {
         `</div>` +
         `<div class="live-3d-status">` +
           `<a class="live3d-work-pill" data-live3d-work-link href="#/exposicion-3d" hidden></a>` +
-          `<span class="live-3d-hint" data-live3d-hint>Arrastra dentro del visor para mirar o caminar · Toca cualquier obra para acercarte en 360°</span>` +
+          `<span class="live-3d-hint" data-live3d-hint>Arrastra para mirar · Toca una obra para verla de cerca</span>` +
         `</div>` +
       `</div>` +
     `</section>`
@@ -874,7 +822,6 @@ function workDetail(w) {
     : works.filter((x) => (w.category === "escultura" ? sculptureFamilyFor(x) === sculptureFamilyFor(w) : x.series === w.series) && x.category === w.category && x.id !== w.id).slice(0, 3);
   const parentPath = isGardenWork ? "/jardin" : "/obra/" + w.category;
   const parentLabel = isGardenWork ? "Jardín de las Lagartijas" : catName(w.category);
-  const info3d = work3dInfo(w);
   const direct3dUrl = work3dUrl(w);
   const garden3dUrl = work3dUrl(w, "jardin");
   const sLabel = seriesLabel(w.category, w.series);
@@ -907,10 +854,10 @@ function workDetail(w) {
         `<p class="work-series">${a(seriesFilterPath, esc(sLabel) + " " + arrow)}</p>` +
         (w.text && w.text !== w.label + "." ? prose([w.text]) : "") +
         `<div class="work-actions-minimal">` +
-          (/^(?:MOV-(?:00[1-9]|0[12]\d|03[0-3])|ESC-(?:00[5-9]|01[0-5]|03[1-9]|04[0-57-9]|05[0-5]))$/.test(w.reference) ? `<button type="button" class="btn-minimal-3d" data-modelo="${esc(w.reference)}">Girar obra en 3D ↗</button>` : "") +
-          `<a class="btn-minimal-3d" href="${direct3dUrl}">Ver en ${esc(info3d.roomLabel)} <span aria-hidden="true">↗</span></a>` +
+          `<a class="btn-minimal-3d" href="${direct3dUrl}">Ver en sala 3D <span aria-hidden="true">↗</span></a>` +
+          (/^(?:MOV-(?:00[1-9]|0[12]\d|03[0-3])|ESC-(?:00[5-9]|01[0-5]|03[1-9]|04[0-57-9]|05[0-5]))$/.test(w.reference) ? `<button type="button" class="btn-minimal-secondary" data-modelo="${esc(w.reference)}">Girar obra en 3D ↗</button>` : "") +
           `<button type="button" class="btn-minimal-secondary" data-start-animatica="series" data-work-id="${esc(w.id)}">Presentación</button>` +
-          (info3d.gardenAlso ? `<a class="quiet-3d-link" href="${garden3dUrl}">Jardín 3D ↗</a>` : "") +
+          (GARDEN_MOBILES.has(w.reference) ? `<a class="quiet-3d-link" href="${garden3dUrl}">Jardín 3D ↗</a>` : "") +
         `</div>` +
         `<div class="work-meta-minimal">` +
           `<p class="work-author-line">ENRIC SEGARRA I GARIBO${w.gallery.length > 1 ? ` · ${w.gallery.length} fotografías` : ""}</p>` +
@@ -1344,7 +1291,46 @@ function notFound() {
   );
 }
 
+// El catálogo y el visor viven en documentos distintos. Guardar el punto de
+// lectura solo en la entrada de historial que el visitante está dejando.
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href*="Visita.html"][href*="obra="], .work-card a, .walk-item a, .lightbox-ficha-link');
+  if (!link || link.target || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const regreso = {
+    ruta: location.href,
+    destino: link.href,
+    y: window.scrollY,
+    foto: dialog.open ? currentGallery[selectedPhoto]?.archiveId : null,
+    obra: dialog.open ? lightboxWorkPool[lightboxWorkIndex]?.id : null,
+  };
+  history.replaceState({ ...history.state, regreso }, "");
+});
+
+function restaurarLectura(regreso) {
+  if (regreso.ruta !== location.href) return;
+  window.scrollTo({ top: regreso.y, behavior: "instant" });
+  if (regreso.foto) {
+    const obra = works.find((w) => w.id === regreso.obra);
+    if (obra) setLightboxWorkPoolFromWork(obra);
+    const indice = currentGallery.findIndex((p) => p.archiveId === regreso.foto);
+    if (indice >= 0) {
+      selectedPhoto = indice;
+      showImage({ immediate: true });
+      dialog.showModal();
+      lightboxRoom.focus({ preventScroll: true });
+      return;
+    }
+  }
+  Array.from(main.querySelectorAll("a")).find((a) => a.href === regreso.destino)?.focus({ preventScroll: true });
+}
+
 function render({ keepScroll = false } = {}) {
+  const regreso = history.state?.regreso;
+  if (regreso?.ruta === location.href) {
+    history.replaceState({ ...history.state, regreso: null }, "");
+    keepScroll = true;
+    requestAnimationFrame(() => restaurarLectura(regreso));
+  }
   const raw = location.hash.slice(1) || document.documentElement.dataset.defaultRoute || "/",
     [path, qs = ""] = raw.split("?"),
     parts = path.split("/").filter(Boolean),
@@ -1861,6 +1847,10 @@ function attachLive3dStage() {
     if (nextHash !== activeHash || nextVisit !== activeVisit) {
       syncStageUi(nextHash, nextVisit);
     }
+    if (fullscreenLink) {
+      const work = d.focused && works.find(w => w.reference === d.work?.code);
+      fullscreenLink.href = work ? work3dUrl(work, nextHash) : room3dUrl(nextHash, `autoenter=1&visita=${VISIT_QUERY_MAP[nextVisit] || "personaje"}`);
+    }
     if (workLink) {
       if (d.work && d.work.code) {
         const matchW = works.find((w) => w.reference === d.work.code || w.id === d.work.catalogId);
@@ -2271,9 +2261,12 @@ function showImage(opts = {}) {
       ? ` · ${selectedPhoto + 1} / ${currentGallery.length}`
       : "";
   const captionText = `${ownerWork ? `${ownerWork.reference} · ${ownerWork.label}` : p.owners?.[0]?.label || galleryLabel}${viewPart} · ${photoRef(p)}`;
-  const link3d = ownerWork
-    ? `<a class="lightbox-3d-link" href="${work3dUrl(ownerWork)}">Sala 3D ↗</a>`
-    : "";
+  const syncRoomLink = () => {
+    lightboxRoom.hidden = !ownerWork;
+    if (ownerWork) {
+      lightboxRoom.href = work3dUrl(ownerWork, galleryLabel === "Jardín de las Lagartijas" ? "jardin" : undefined);
+    } else lightboxRoom.removeAttribute("href");
+  };
   const fichaLink =
     ownerWork && (!currentDetailWork || currentDetailWork.id !== ownerWork.id)
       ? `<a class="lightbox-ficha-link" href="#/obra/${esc(ownerWork.id)}">Ver ficha ↗</a>`
@@ -2281,16 +2274,15 @@ function showImage(opts = {}) {
   const contextHtml =
     (p.owners
       ? p.owners
-          .map(
-            (o) =>
-              a(o.path, esc(o.label) + " ↗") + `<span>${esc(o.credit)}</span>`,
-          )
+          .map((o) => {
+            const link = ownerWork && o.path === "/obra/" + ownerWork.id ? "" : a(o.path, esc(o.label) + " ↗");
+            return link + (o.credit ? `<span>${esc(o.credit)}</span>` : "");
+          })
           .join("")
       : p.attribution
         ? `<span>${esc(p.attribution)}</span>`
         : "") +
-    fichaLink +
-    link3d;
+    fichaLink;
   document
     .querySelectorAll("[data-step]")
     .forEach((b) => (b.disabled = currentGallery.length < 2 && lightboxWorkPool.length < 2));
@@ -2308,6 +2300,7 @@ function showImage(opts = {}) {
     image.classList.remove("is-entering-frame", "is-transitioning-out", "ken-burns-active", "kb-0", "kb-1", "kb-2", "kb-3");
     image.src = nextSrc;
     image.alt = p.alt;
+    syncRoomLink();
     if (captionEl) {
       captionEl.textContent = captionText;
       captionEl.classList.remove("is-transitioning-out");
@@ -2360,6 +2353,7 @@ function showImage(opts = {}) {
     image.classList.add("is-entering-frame");
     image.src = nextSrc;
     image.alt = p.alt;
+    syncRoomLink();
     void image.offsetWidth;
 
     requestAnimationFrame(() => {

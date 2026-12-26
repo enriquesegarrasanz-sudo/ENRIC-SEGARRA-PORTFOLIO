@@ -1146,6 +1146,169 @@ cambiar(' const campo=new THREE.DataTexture(Uint8Array.from(mapa,u=>Math.min(255
 ].join('\n'))
 
 
+// Un enlace de obra sitúa al visitante en la parada real del recorrido.
+// La ampliación sigue siendo una acción independiente sobre esa misma vista.
+function buscarObraES(obras,valor){
+ const ref=String(valor).trim().toLowerCase()
+ return obras?.find(w=>w.code.toLowerCase()===ref||w.id.toLowerCase()===ref||w.catalogId?.toLowerCase()===ref)
+}
+function findPreferredSpaceForWork(query,hashSpace){
+ const w=buscarObraES(ART,query)
+ if(!w)return hashSpace||'gallery'
+ const ref=idObra(w)
+ // Una misma pieza puede estar en dos montajes. Respetar el elegido
+ // únicamente si la sala contiene la referencia.
+ const preferida={painting:'paintings',drawing:'drawings',mobile:'mobiles'}[w.kind]
+ return [hashSpace,preferida,'organic','curvos','garden','gallery'].find(ala=>indices[ala]?.includes(ref))||'gallery'
+}
+function ajustarEncuadreES(){
+ if(!obraEnSala||selected||!camera)return
+ const w=obraEnSala,distancia=camera.position.distanceTo(w.center)
+ const ancho=w.displayWidth||w.width||0,alto=w.displayHeight||w.height||0
+ const altoVisible=isFlatArt(w)&&camera.aspect>=1 ? .53 : .61
+ const tamano=Math.max(ancho/(.76*camera.aspect),alto/altoVisible)
+ camera.fov=state.userZoomFov=THREE.MathUtils.clamp(2*Math.atan2(tamano,2*distancia)*180/Math.PI,34,86)
+ camera.updateProjectionMatrix()
+}
+function soltarObraES(){
+ if(!obraEnSala)return
+ obraEnSala=null
+ $('tourbar').classList.remove('en-obra')
+ updateStopUI()
+ state.userZoomFov=null
+}
+function seguirFrenteES(){
+ if(!obraEnSala||selected)return false
+ const parada=world.stops[currentStop]
+ const direccion=anglesFor(camera.position,obraEnSala.center)
+ if(parada?.work===obraEnSala.id&&!touring&&!cinematicActive&&visitMode==='mute'&&
+    Math.hypot(camera.position.x-parada.pos[0],camera.position.z-parada.pos[2])<.24&&
+    Math.abs(shortest(state.yaw,direccion.yaw))<.16&&Math.abs(state.pitch-direccion.pitch)<.16)return true
+ soltarObraES()
+ anotarPaso()
+ notifyParentState()
+ return false
+}
+function situarObraES(w){
+ if(!w||!renderer||!world)return
+ const parada=world.stops[w.indice]
+ if(!parada||parada.entrada||parada.work!==w.id){focusAndInspectWork(w);return}
+ const foco=document.activeElement
+ const boton=$('tourbar').contains(foco)?foco:null
+ if($('elegir-visita').open)$('elegir-visita').close()
+ stopTour()
+ pararPasos()
+ leaveInspection(false)
+ hideNearby()
+ if(visitMode!=='mute')setVisitMode('mute')
+ if(listaHistoria&&!leyendoHistoria)disolver()
+ goStop(w.indice,true)
+ obraEnSala=urlOriginWork=w
+ state.keys.clear()
+ state.roll=0
+ applyAngles(camera.position,w.center)
+ ajustarEncuadreES()
+ if(!w.ai3dGroup?.children.length)w.cargarMini?.()
+ if(w.isWallWork&&!detalleES.ahorro())w.object?.traverse(o=>o.material?.map?.mejorarES?.())
+ $('tourbar').classList.add('en-obra')
+ hideWalkHint()
+ updateWorkNavCounters(w)
+ syncWebNavigationLinks()
+ anotarPaso()
+ notifyParentState()
+ boton?.focus({preventScroll:true})
+ announce('Frente a '+w.title+' ('+w.code+').')
+}
+function sustituirTramoES(desde,hasta,nuevo){
+ const inicio=fuente.indexOf(desde),fin=fuente.indexOf(hasta,inicio+1)
+ if(inicio<0||fin<0)throw Error('Revisar el visor en '+desde)
+ cambiar(fuente.slice(inicio,fin),nuevo+'\n')
+}
+sustituirTramoES('function findPreferredSpaceForWork(', 'function jumpToSeriesStop(', [
+ 'let obraEnSala=null,volverAObraES=null',
+ buscarObraES,findPreferredSpaceForWork,ajustarEncuadreES,soltarObraES,seguirFrenteES,situarObraES
+].join('\n'))
+cambiar(" if(tourStepMode==='works'&&works[idx]){", [
+ " if(obraEnSala&&!selected){",
+ "  $('stop-number').textContent=obraEnSala.code+' · '+(isFlatArt(obraEnSala)?'Ampliar':'Girar en 3D')",
+ "  $('stop-title').textContent=gestionObras.titulo(obraEnSala)",
+ " }else if(tourStepMode==='works'&&works[idx]){"
+].join('\n'))
+cambiar(' flyToWork(targetW,{inspect:shouldInspect,instant:opts.instant});', [
+ " if(!shouldInspect&&visitMode==='mute')situarObraES(targetW)",
+ " else flyToWork(targetW,{inspect:shouldInspect,instant:opts.instant});"
+].join('\n'))
+cambiar("let requestedMode=elegirAlEntrar?'mute':(modoURL||'acompanada');",
+ "let requestedMode=elegirAlEntrar||((obraParam||guardada?.frente)&&!animParam)?'mute':(modoURL||'acompanada');")
+cambiar("  await switchSpace(initialSpace,{sala:", "  await switchSpace(initialSpace,{preserveEntered:!!obraParam,sala:")
+sustituirTramoES('   const q=obraParam.trim().toLowerCase();', '   if(wObj){', '   const wObj=buscarObraES(world?.works,obraParam)')
+sustituirTramoES('  const q=String(d.obra).trim().toLowerCase();', '  if(wObj){', '  const wObj=buscarObraES(world?.works,d.obra)')
+sustituirTramoES('    }else if(innerWidth<=700){\n     focusAndInspectWork(wObj', '   }else if(animParam===', '    }else situarObraES(wObj);')
+cambiar('   else focusAndInspectWork(wObj);','   else situarObraES(wObj);')
+cambiar(" if(d.space&&d.space!==activeSpace)await switchSpace", " if(!d.obra&&d.space&&d.space!==activeSpace)await switchSpace")
+cambiar("  if(targetSp!==activeSpace)await switchSpace(targetSp,", "  if(targetSp!==activeSpace||world?.plan)await switchSpace(targetSp,")
+cambiar("  if(pieza?.indice)goStop(pieza.indice,true)\n  if(pieza)focusAndInspectWork(pieza)", "  if(pieza)situarObraES(pieza)")
+cambiar("  const wObj=world.works.find(w=>w.id===targetW.id||w.code===targetW.code)||targetW;\n  focusAndInspectWork(wObj);", [
+ "  if(obraEnSala&&selected===targetW)leaveInspection()",
+ "  else visitarCodigo(targetW)"
+].join('\n'))
+cambiar(' const directo=()=>{\n  const antes=camera.position.clone()', [
+ " const directo=()=>{",
+ "  const pieza=!caminar&&!s.entrada&&visitMode==='mute'&&world.works.find(w=>w.id===s.work)",
+ "  if(pieza){situarObraES(pieza);return}",
+ "  const antes=camera.position.clone()"
+].join('\n'))
+cambiar("alcance==='sala'?'Ver de cerca →'", "alcance==='sala'?'Ver en sala →'")
+cambiar("String(selected?.code===a.code)", "String((selected||obraEnSala)?.code===a.code)")
+cambiar("    else if(obj?.userData.work)focusAndInspectWork(obj.userData.work);", [
+ "    else if(obj?.userData.work){",
+ "     const pieza=obj.userData.work",
+ "     if(pieza===obraEnSala||pieza===state.nearbyWork||visitMode!=='mute')focusAndInspectWork(pieza)",
+ "     else situarObraES(pieza)",
+ "    }"
+].join('\n'))
+cambiar(' state.proximityClock=0;\n if(activeSpace', ' state.proximityClock=0;\n if(seguirFrenteES())return\n if(activeSpace')
+cambiar('function goStop(index,instant=false){if(!renderer)return;', 'function goStop(index,instant=false){if(!renderer)return;soltarObraES();')
+cambiar('const token=++cambioActual;const zona=', 'soltarObraES();urlOriginWork=null;const token=++cambioActual;const zona=')
+cambiar('reencuadrar(selected,width/height);','reencuadrar(selected,width/height);ajustarEncuadreES();')
+cambiar('const activeW=selected||(', 'const activeW=selected||obraEnSala||(')
+cambiar("    type:'museum-state',", "    type:'museum-state',\n    focused:Boolean(obraEnSala||selected),")
+cambiar('if(false&&refWork&&refWork.catalogId){', 'if(refWork?.catalogId){')
+cambiar("$('web-return-work').textContent=`← ${refWork.code}`;", "$('web-return-work').textContent='← Ficha';$('web-return-work').dataset.obra=refWork.code;")
+cambiar("$('web-return-work').textContent='← Catálogo';", "$('web-return-work').textContent='← Catálogo';delete $('web-return-work').dataset.obra;")
+cambiar('function urlActual(h){','function urlActual(h,s){')
+cambiar("if(listaHistoria){u.searchParams.delete('obra');u.searchParams.delete('serie')}", [
+ "if(listaHistoria){",
+ "  if(s.frente)u.searchParams.set('obra',s.obra||s.frente)",
+ "  else u.searchParams.delete('obra')",
+ "  u.searchParams.delete('serie')",
+ " }"
+].join('\n'))
+cambiar("](s,'',urlActual(h))","](s,'',urlActual(h,s))")
+cambiar('paso:currentStop,obra:k,','paso:currentStop,obra:k,frente:obraEnSala?.code,')
+// Tanto «Volver» como Atrás deben dejar la cámara ante la última obra ampliada.
+cambiar('if(retroceder&&history.state?.entradaFicha){history.back()}',
+ 'if(retroceder&&history.state?.entradaFicha){volverAObraES=history.state.obra;history.back()}')
+cambiar(' if(s?.museo!==2||!renderer||!world)return', [
+ ' if(s?.museo!==2||!renderer||!world)return',
+ ' const ultima=volverAObraES||selected?.code',
+ ' volverAObraES=null',
+ ' const nuevaObra=!s.obra&&s.frente&&s.ala===activeSpace&&ultima&&ultima!==s.frente&&buscarObraES(world.works,ultima)'
+].join('\n'))
+cambiar('  retomarPosicion(s)\n }catch(err){console.error(err)}\n finally{leyendoHistoria=false}', [
+ '  if(nuevaObra)situarObraES(nuevaObra)',
+ '  else retomarPosicion(s)',
+ ' }catch(err){console.error(err)}',
+ ' finally{leyendoHistoria=false}',
+ ' if(nuevaObra)anotarPaso()'
+].join('\n'))
+cambiar(' const i=Math.min(world.stops.length-1,Math.max(0,s.paso||0))', [
+ ' const frente=s.frente&&buscarObraES(world.works,s.frente)',
+ ' if(frente)situarObraES(frente)',
+ ' else soltarObraES()',
+ ' const i=Math.min(world.stops.length-1,Math.max(0,s.paso||0))'
+].join('\n'))
+
 new (require('node:vm').Script)(fuente)
 const js=zlib.gzipSync(Buffer.from(fuente),{level:9}).toString('base64')
 fs.writeFileSync('dist/entradas/ligera/salas.js',paquete.replace(datos,js))

@@ -1,3 +1,9 @@
+## 2026-12-26 — De la fotografía a la obra en sala
+
+- «Ver en sala 3D» lleva desde el catálogo, la ficha o la fotografía ampliada hasta la obra elegida. Se ve la pieza en su montaje y se puede ampliar o girar desde allí.
+- Al cambiar de pieza en la ampliación, la sala conserva la última obra vista. Al volver al catálogo se recuperan los filtros y la posición en la lista.
+- El jardín conserva sus cinco fotografías. Se retiró el bloque «Obras en el espacio» que repetía MOV-017 y MOV-022.
+
 ## 2026-12-26 — Paso de Enric y Floki en las salas 3D
 
 - Enric y Floki avanzan juntos un 25 % más rápido. Las zancadas siguen la distancia recorrida y Floki acompaña mejor los giros y las paradas.

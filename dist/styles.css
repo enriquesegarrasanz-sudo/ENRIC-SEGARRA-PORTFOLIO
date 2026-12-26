@@ -319,6 +319,12 @@ main {
 .work-card > a {
   display: block;
 }
+.work-card > .quiet-3d-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+}
 .albums-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4342,7 +4348,13 @@ main {
     height: min(52dvh, 390px);
   }
   .work-info {
-    padding-top: 12px;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+  }
+  .work-actions-minimal {
+    order: -1;
+    margin: 0 0 24px;
   }
 }
 
@@ -4425,8 +4437,23 @@ main {
   width: 0%;
   background: #20201e;
 }
-.lightbox-ficha-link,
-.lightbox-3d-link {
+.lightbox-3d-link[hidden] {
+  display: none;
+}
+@media (max-width: 430px) {
+  .dialog-top-bar {
+    left: 10px;
+    right: 10px;
+    gap: 5px;
+  }
+  .dialog-top-bar :is(.lightbox-3d-link, .lightbox-animatica-btn, .close-image) {
+    padding-inline: 10px;
+    justify-content: center;
+    text-align: center;
+    font-size: 11.5px;
+  }
+}
+.lightbox-ficha-link {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -4528,9 +4555,27 @@ dialog#image-dialog {
 dialog#image-dialog[open] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding-bottom: 0;
+  row-gap: 12px;
   align-items: center;
   justify-items: center;
+}
+dialog#image-dialog .dialog-bottom {
+  position: static;
+  grid-row: 2;
+  width: 100%;
+  height: auto;
+  min-height: 65px;
+  padding-block: 8px max(8px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+@media (max-width: 680px) {
+  dialog#image-dialog .dialog-bottom {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 4px;
+    font-size: 10.5px;
+  }
 }
 dialog#image-dialog #large-image,
 dialog#image-dialog #large-image-back {
