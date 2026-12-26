@@ -1,16 +1,43 @@
 /* Presentación sobre papel neutro. Conservar el contorno exterior completo del marco
    y del disco. Las dos tomas de archivo y sus miniaturas mantienen la proporción 3:2. */
-img:is([src$="/arc-015122.webp"],[src$="/thumb-015122.webp"]){
+/* Las fichas añaden ?v=… y el visor usa rutas sin versión. La máscara y
+   la corrección deben seguir juntas al pasar de miniatura a foto completa. */
+img:is([src*="/arc-015122.webp"],[src*="/thumb-015122.webp"]){
   --silueta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1067'%3E%3Cpath d='M245 60 L1323 53 L1300 974 L288 982 Z'/%3E%3C/svg%3E");
-  filter:contrast(1.46) saturate(1.56);
+  filter:contrast(1.46) saturate(1.56)!important;
 }
-img:is([src$="/arc-015202.webp"],[src$="/thumb-015202.webp"]){
+img:is([src*="/arc-015202.webp"],[src*="/thumb-015202.webp"]){
   --silueta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 1067'%3E%3Cellipse cx='752' cy='514' rx='490' ry='487'/%3E%3C/svg%3E");
-  filter:brightness(1.30) contrast(1.12) saturate(1.38);
+  filter:brightness(1.30) contrast(1.12) saturate(1.38)!important;
 }
-img:is([src$="/arc-015122.webp"],[src$="/thumb-015122.webp"],[src$="/arc-015202.webp"],[src$="/thumb-015202.webp"]){
+/* DIB-023 conserva la hoja y la firma. El halo gris queda fuera del papel. */
+img:is([src*="drawing-015105-catalogue.webp"],[src*="/dib-023.webp"]){
+  --silueta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1536 1024'%3E%3Cpath d='M87 78 H1449 V945 H87Z'/%3E%3C/svg%3E");
+}
+img:is([src*="/arc-015122.webp"],[src*="/thumb-015122.webp"],[src*="/arc-015202.webp"],[src*="/thumb-015202.webp"],[src*="drawing-015105-catalogue.webp"],[src*="/dib-023.webp"]){
   object-fit:contain!important;
   object-position:center;
   -webkit-mask:var(--silueta) center / contain no-repeat;
   mask:var(--silueta) center / contain no-repeat;
+}
+/* El listón superior de PIN-014 mide 1078 px y el inferior 1012 en la toma.
+   Corregir la perspectiva con el ancho real de la foto contenida en la caja. */
+@supports (width:1cqw){
+  :is(.main-photo,.work-card .image-space,.rejilla figure,.ampliada,#image-dialog):has(>img:is([src*="-015122.webp"],[src*="-015202.webp"])){
+    container-type:size;
+  }
+  :is(.main-photo,.work-card .image-space,.rejilla figure,.ampliada,#image-dialog)>img[src*="-015122.webp"]{
+    --ancho-toma:min(100cqw,150cqh);
+    --frontal:translateX(calc(var(--ancho-toma)*.0068)) perspective(var(--ancho-toma)) rotateX(6.26deg) skew(-.62deg,.41deg);
+    transform:var(--frontal);
+  }
+  :is(.main-photo,.work-card .image-space,.rejilla figure,.ampliada,#image-dialog)>img[src*="-015202.webp"]{
+    translate:min(3cqw,4.5cqh) min(1.2cqw,1.8cqh);
+  }
+  /* Aprovechar el ancho disponible en vertical, sin tocar las esquinas. */
+  @container (max-aspect-ratio: 1/1){
+    :is(.main-photo,.work-card .image-space,.rejilla figure,.ampliada,#image-dialog)>img:is([src*="-015122.webp"],[src*="-015202.webp"]){
+      scale:1.32;
+    }
+  }
 }

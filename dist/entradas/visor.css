@@ -1,4 +1,9 @@
-@import url("color-obra.css?v=paso5");
+@import url("color-obra.css?v=paso14");
+/* Un enlace compartido muestra la misma obra si no hay una ficha previa. */
+html.preparando-obra body>*:not(#paso-obra,#fallback){visibility:hidden!important}
+#paso-obra{position:fixed;inset:0;display:grid;place-items:center;background:#fff;z-index:10000}
+#paso-obra img{width:90vw;height:80vh;object-fit:contain}
+#paso-obra img:not([src]){visibility:hidden}
 /* La barra del paseo hace de cartela sin tapar la obra ni los mandos. */
 #tourbar.en-obra{height:60px;width:min(560px,calc(100% - 24px));background:#fbfaf7f5}
 #tourbar.en-obra .tour-step-btn{width:44px;height:44px}

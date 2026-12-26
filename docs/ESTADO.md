@@ -1,3 +1,10 @@
+## 2026-12-26 — Presentación y primer fotograma, paso14
+
+- Se revisaron las 217 obras y sus 438 vistas. El navegador cargó los 508 archivos distintos de imágenes y miniaturas. La hoja compartida `entradas/color-obra.css` identifica también las rutas con versión. Los ajustes de color y encuadre se aplican en pantalla.
+- Para comprobar PIN-014, abrir `/#/obra/pintura-015122`, ampliar y pulsar «Ver en sala 3D». La entrada espera la señal `sala-dibujada` del motor. En Edge se conserva la ficha hasta ver el cuadro en la pared. En un enlace directo o sin transición entre documentos se usa una foto de la misma obra durante la carga.
+- Desde el catálogo abierto sobre una visita, elegir una obra de otra sala. La fotografía debe cerrarse cuando esté dibujado el nuevo destino. Se probó el cambio entre pintura y dibujo y el acceso a MOV-022 desde el jardín, en escritorio y en móvil emulado. Falta la comprobación en un teléfono físico.
+- Tras cambiar el motor, ejecutar `node scripts/ajustar-salas.cjs` desde la copia de taller. Para regenerar las páginas de entrada, ejecutar `node scripts/build-seo.mjs`.
+
 ## 2026-12-26 — Acceso directo a las obras, paso13
 
 - Los enlaces con `?obra=` abren la visita a solas en la parada individual de la pieza. La elección de compañía sigue disponible al entrar por una sala. El visor respeta el montaje indicado si contiene la referencia y resuelve los enlaces antiguos con una sala incorrecta.

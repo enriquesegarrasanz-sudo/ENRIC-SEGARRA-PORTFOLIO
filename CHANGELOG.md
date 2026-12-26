@@ -1,3 +1,9 @@
+## 2026-12-26 — Presentación de las obras y llegada a la sala
+
+- Al pulsar «Ver en sala 3D» la ficha o la fotografía permanece a la vista hasta que el visor dibuja la obra elegida. También se conserva la fotografía si se cambia de sala desde el catálogo del museo.
+- Se corrigieron los fondos y el color de PIN-014 y PIN-060 en fichas, miniaturas y ampliaciones. El marco del arca se presenta de frente. DIB-023 conserva la hoja y la firma sin el halo gris.
+- Quince vistas de esculturas usan las tomas verticales sin relleno borroso. MOV-003, MOV-006 y MOV-009 abren con una vista completa y conservan sus detalles. Los archivos fotográficos originales siguen intactos.
+
 ## 2026-12-26 — De la fotografía a la obra en sala
 
 - «Ver en sala 3D» lleva desde el catálogo, la ficha o la fotografía ampliada hasta la obra elegida. Se ve la pieza en su montaje y se puede ampliar o girar desde allí.

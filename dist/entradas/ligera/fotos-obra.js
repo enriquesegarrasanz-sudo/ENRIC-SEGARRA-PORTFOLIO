@@ -5,7 +5,7 @@ window.fotosObraES=Object.fromEntries([
 ["mov-003","moviles-014614","Rama oscura, acentos rojos","Móviles",1,[["archivo/mov-003-02.webp",1024,1536],["archivo/mov-003-01.webp",1024,1536],["archivo/mov-003-03.webp",1024,1536]]],
 ["mov-004","moviles-014624","Figuras sobre una barra roja","Móviles",1,[["archivo/mov-004-01.webp",1024,1536],["archivo/mov-004-02.webp",1024,1536],["archivo/mov-004-03.webp",1024,1536]]],
 ["mov-005","forma-verde","Forma suspendida en verde","Móviles",1,[["archivo/mov-005-01.webp",1024,1536],["archivo/mov-005-03.webp",1024,1536],["archivo/mov-005-04.webp",1024,1536],["archivo/mov-005-02.webp",1024,1536]]],
-["mov-006","moviles-014659","Tubos rosas sobre un arco","Móviles",1,[["archivo/mov-006-01.webp",1024,1536]]],
+["mov-006","moviles-014659","Tubos rosas sobre un arco","Móviles",1,[["assets/gallery-014673.webp",1024,1536],["archivo/mov-006-01.webp",1024,1536]]],
 ["mov-007","moviles-014678","Estructura clara y elementos cilíndricos","Móviles",1,[["archivo/mov-007-01.webp",1024,1536],["archivo/mov-007-02.webp",1024,1536]]],
 ["mov-008","moviles-014691","Pequeño volumen abierto en rosa","Móviles",1,[["archivo/mov-008-01.webp",1024,1536],["archivo/mov-008-02.webp",1024,1536],["archivo/mov-008-03.webp",1024,1536],["archivo/mov-008-04.webp",1024,1536]]],
 ["mov-009","moviles-014713","Una columna de discos rosas","Móviles",1,[["archivo/mov-009-02.webp",1024,1536],["archivo/mov-009-01.webp",1024,1536]]],
@@ -222,7 +222,8 @@ window.fotosObraES=Object.fromEntries([
   fotos:tomas.map(([src,w,h,recorte],i)=>({
     src,w,h,
     ...(recorte?{recorte}:{}),
-    mini:src.startsWith('assets/arc-')?src.replace('/arc-','/thumb-'):i?'entradas/ligera/fotos/'+src.split('/').pop():'entradas/ligera/archivo/'+ref+'.webp',
+    mini:ref==='mov-006'?(i?'entradas/ligera/archivo/mov-006.webp':'assets/gallery-014673-thumb.webp'):
+      src.startsWith('assets/arc-')?src.replace('/arc-','/thumb-'):i?'entradas/ligera/fotos/'+src.split('/').pop():'entradas/ligera/archivo/'+ref+'.webp',
     alt:tomas.length>1?titulo+' · Fotografía '+(i+1)+' de '+tomas.length:titulo
   }))
 }]))

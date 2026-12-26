@@ -18,10 +18,10 @@
   }, true);
 
   if (!inicio) {
-    enlace("stylesheet", "styles.css?v=revision13");
+    enlace("stylesheet", "styles.css?v=revision14");
     const app = document.createElement("script");
     app.type = "module";
-    app.src = "app.js?v=paso13";
+    app.src = "app.js?v=paso14";
     document.addEventListener("DOMContentLoaded", () => document.head.append(app), {once:true});
     return;
   }
@@ -30,10 +30,10 @@
   base.href = new URL("entradas/", raiz).href;
   document.head.append(base);
   enlace("preload", "ligera/umbral.webp", { as:"image", fetchPriority:"high" });
-  enlace("stylesheet", "estilo.css?v=paso13");
+  enlace("stylesheet", "estilo.css?v=paso14");
   enlace("stylesheet", "vestibulo.css?v=paso5");
-  const scripts = ["ligera/movil/catalogo.js?v=paso5", "ligera/movil/indice.js?v=paso5",
-    "galeria.js?v=paso13", "vestibulo.js?v=paso13", "accesos.js?v=paso13"];
+  const scripts = ["ligera/movil/catalogo.js?v=paso14", "ligera/movil/indice.js?v=paso14",
+    "galeria.js?v=paso14", "vestibulo.js?v=paso14", "accesos.js?v=paso14"];
   for (const src of scripts) enlace("preload", src, { as:"script" });
   const red = navigator.connection;
   if (!matchMedia("(pointer:coarse), (max-width:760px)").matches &&

@@ -203,14 +203,29 @@ const {catalogo,fotografia}=window.crearGaleriaES({
 let retorno=null,visitaAbierta=null
 function verEnSala(obra,boton){
   if(visitaAbierta){
-    // El catálogo está encima de la visita. Esperar a que recupere el foco
-    // y dirigir la cámara existente, incluso si hay que cambiar de sala.
-    const frame=visitaAbierta
-    ficha.close()
-    panel.addEventListener('close',()=>{
-      frame.contentWindow?.postMessage({type:'museum-cmd',obra:obra.ref},location.origin)
-    },{once:true})
-    panel.close()
+    // Preparar el nuevo encuadre detrás de la misma fotografía. La sala
+    // anterior y su selector de visita no deben volver a estar a la vista.
+    const visor=visitaAbierta.contentWindow
+    if(boton.hasAttribute('aria-busy'))return
+    boton.setAttribute('aria-busy','true')
+    const limite=setTimeout(cancelar,25000)
+    function cancelar(){
+      clearTimeout(limite)
+      boton.removeAttribute('aria-busy')
+      visor.removeEventListener('sala-dibujada',mostrarObra)
+      ficha.removeEventListener('close',cancelar)
+    }
+    function mostrarObra(e){
+      if(e.detail!==obra.ref)return
+      cancelar()
+      if(!ficha.open||!$('.enlaceFicha',ficha).hash.endsWith('/'+obra.id))return
+      ficha.close()
+      panel.close()
+    }
+    ficha.addEventListener('close',cancelar,{once:true})
+    visor.addEventListener('sala-dibujada',mostrarObra)
+    visor.postMessage({type:'museum-cmd',action:'set-paused',paused:false},location.origin)
+    visor.postMessage({type:'museum-cmd',obra:obra.ref},location.origin)
     return
   }
   const indice=obra.serie==='Intervenciones en el entorno'?6:
@@ -223,7 +238,7 @@ function visitar(i,acompanada,obra){
   const [ruta,titulo]=salas[i]
   const modo=obra?'sola&obra='+encodeURIComponent(obra.ref):
     acompanada?'acompanada':(experiencia?.modo()||'personaje')+'&elegir=1'
-  const src='ligera/Visita.html?v=paso13&autoenter=1&general=1&embed=1&visita='+modo+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
+  const src='ligera/Visita.html?v=paso14&autoenter=1&general=1&embed=1&visita='+modo+(viaje?.ahorro?'&ahorro=1':'')+'#'+ruta
   const codigos=['gallery','organic','curvos','mobiles','paintings','drawings','garden']
   const grupos={Escultura:'55 esculturas','Móviles':'33 móviles',Pintura:'76 pinturas',Dibujo:'53 dibujos'}
   let actual=i
@@ -238,8 +253,11 @@ function visitar(i,acompanada,obra){
    '<button class="texto sencillo"></button></div></div><div class="cargando" role="status"><img alt=""><span>Entrando en '+titulo+'…</span></div>'
   const frame=document.createElement('iframe')
   visitaAbierta=frame
-  $('.cargando img',modal).src=obra?medios.mini(obra.ref):baseCartel+ruta+'.webp'
-  if(obra)$('.cargando',modal).classList.add('desdeObra')
+  if(obra){
+    $('.cargando',modal).remove()
+    modal.classList.add('desdeObra')
+    retorno.setAttribute('aria-busy','true')
+  }else $('.cargando img',modal).src=baseCartel+ruta+'.webp'
   frame.title='Visita 3D · '+titulo
   frame.allow='fullscreen'
   const selector=$('.salto select',modal)
@@ -265,18 +283,19 @@ function visitar(i,acompanada,obra){
   selector.onchange=()=>cambiar(+selector.value)
   $$('[data-espacio]',modal).forEach(b=>b.onclick=()=>cambiar(+b.dataset.espacio))
   document.body.append(modal)
+  modal.setAttribute('aria-busy','true')
   modal.showModal()
   frame.src=src
   modal.append(frame)
   const listo=e=>{
     if(e.origin!==location.origin||e.source!==frame.contentWindow)return
-    if(e.data?.type==='sin-webgl'){mostrar();return}
+    if(e.data?.type==='sin-webgl'||e.data?.type==='museum-ready'){mostrar();return}
     if(e.data?.type!=='museum-state')return
     const k=codigos.indexOf(e.data.space)
     if(k!==-1){
       if(actual!==k)reflejar(k)
       selector.disabled=false
-      if(!obra||e.data.focused)mostrar()
+      if(!obra)mostrar()
     }
   }
   const mostrar=()=>{
@@ -287,16 +306,17 @@ function visitar(i,acompanada,obra){
       fondo.animate([{opacity:1},{opacity:0}],{duration:350,easing:'ease-out'}).onfinish=()=>fondo.remove()
     }else fondo?.remove()
     modal.removeAttribute('aria-busy')
+    if(obra)retorno?.removeAttribute('aria-busy')
   }
-  modal.setAttribute('aria-busy','true')
   window.addEventListener('message',listo)
-  let tarda=setTimeout(mostrar,15000)
+  let tarda=setTimeout(mostrar,obra?26000:15000)
 
   function volver(){
     if(visitaAbierta===frame)visitaAbierta=null
     window.removeEventListener('message',listo)
     clearTimeout(tarda)
     modal.remove()
+    if(obra)retorno?.removeAttribute('aria-busy')
     reanudar()
     if(!panel.open||ficha.open)retorno?.focus({preventScroll:true})
     retorno=null

@@ -83,26 +83,26 @@ export const catalogue = [
     "series": "Móviles",
     "chapter": "seguir-creando",
     "reference": "MOV-003",
-    "image": "gallery-014616",
-    "thumb": "gallery-014616",
+    "image": "gallery-014619",
+    "thumb": "gallery-014619",
     "alt": "Rama oscura, acentos rojos",
     "text": "La suspensión permite observar la pieza desde distintos puntos de vista. Las fotografías reúnen su forma, sus uniones y su relación con el espacio.",
     "gallery": [
       {
-        "image": "gallery-014616-cool-neutral-v2",
-        "thumb": "gallery-014616-cool-neutral-v2",
-        "archiveId": "ARC-014616",
-        "alt": "Rama oscura, acentos rojos. Fotografía 1",
-        "sourceName": "DSC02400.ARW",
-        "contentKey": "ARC-014616"
-      },
-      {
         "image": "gallery-014619",
         "thumb": "gallery-014619",
         "archiveId": "ARC-014619",
-        "alt": "Rama oscura, acentos rojos. Fotografía 2",
+        "alt": "Rama oscura, acentos rojos. Fotografía 1",
         "sourceName": "DSC02403.ARW",
         "contentKey": "ARC-014619"
+      },
+      {
+        "image": "gallery-014616-cool-neutral-v2",
+        "thumb": "gallery-014616-cool-neutral-v2",
+        "archiveId": "ARC-014616",
+        "alt": "Rama oscura, acentos rojos. Fotografía 2",
+        "sourceName": "DSC02400.ARW",
+        "contentKey": "ARC-014616"
       },
       {
         "image": "gallery-014622",
@@ -213,16 +213,24 @@ export const catalogue = [
     "series": "Móviles",
     "chapter": "seguir-creando",
     "reference": "MOV-006",
-    "image": "gallery-014666",
-    "thumb": "gallery-014666",
+    "image": "gallery-014673",
+    "thumb": "gallery-014673",
     "alt": "Tubos rosas sobre un arco",
     "text": "La suspensión permite observar la pieza desde distintos puntos de vista. Las fotografías reúnen su forma, sus uniones y su relación con el espacio.",
     "gallery": [
       {
+        "image": "gallery-014673",
+        "thumb": "gallery-014673",
+        "archiveId": "ARC-014673",
+        "alt": "Tubos rosas sobre un arco. Fotografía 1",
+        "sourceName": "DSC02457.ARW",
+        "contentKey": "55c42b3521d592e970342f35684508d7986b01284bd7fcaa57f0d20a6864e6aa"
+      },
+      {
         "image": "gallery-014666",
         "thumb": "gallery-014666",
         "archiveId": "ARC-014666",
-        "alt": "Tubos rosas sobre un arco. Fotografía 1",
+        "alt": "Tubos rosas sobre un arco. Fotografía 2",
         "sourceName": "DSC02450.ARW",
         "contentKey": "ARC-014666"
       },
@@ -230,17 +238,9 @@ export const catalogue = [
         "image": "gallery-009204-cool-neutral-v2",
         "thumb": "gallery-009204-cool-neutral-v2",
         "archiveId": "ARC-009204",
-        "alt": "Tubos rosas sobre un arco. Fotografía 2",
+        "alt": "Tubos rosas sobre un arco. Fotografía 3",
         "sourceName": "DSC03779.jpg",
         "contentKey": "91e82f94b4fe97800287d0d4974c8469db5227ca3db5c6e0b6af4c3c2aeecd09"
-      },
-      {
-        "image": "gallery-014673",
-        "thumb": "gallery-014673",
-        "archiveId": "ARC-014673",
-        "alt": "Tubos rosas sobre un arco. Fotografía 3",
-        "sourceName": "DSC02457.ARW",
-        "contentKey": "55c42b3521d592e970342f35684508d7986b01284bd7fcaa57f0d20a6864e6aa"
       },
       {
         "image": "gallery-009220",
@@ -351,26 +351,26 @@ export const catalogue = [
     "series": "Móviles",
     "chapter": "seguir-creando",
     "reference": "MOV-009",
-    "image": "gallery-014715-cool-neutral-v2",
-    "thumb": "gallery-014715-cool-neutral-v2",
+    "image": "gallery-014718",
+    "thumb": "gallery-014718",
     "alt": "Una columna de discos rosas",
     "text": "La suspensión permite observar la pieza desde distintos puntos de vista. Las fotografías reúnen su forma, sus uniones y su relación con el espacio.",
     "gallery": [
       {
-        "image": "gallery-014715-cool-neutral-v2",
-        "thumb": "gallery-014715-cool-neutral-v2",
-        "archiveId": "ARC-014715",
-        "alt": "Una columna de discos rosas. Fotografía 1",
-        "sourceName": "DSC02499.ARW",
-        "contentKey": "ARC-014715"
-      },
-      {
         "image": "gallery-014718",
         "thumb": "gallery-014718",
         "archiveId": "ARC-014718",
-        "alt": "Una columna de discos rosas. Fotografía 2",
+        "alt": "Una columna de discos rosas. Fotografía 1",
         "sourceName": "DSC02502.ARW",
         "contentKey": "98e75ee5e30f045373f3b1d2138ce4602e40391aa3bc0c6fea5627ed065d65cc"
+      },
+      {
+        "image": "gallery-014715-cool-neutral-v2",
+        "thumb": "gallery-014715-cool-neutral-v2",
+        "archiveId": "ARC-014715",
+        "alt": "Una columna de discos rosas. Fotografía 2",
+        "sourceName": "DSC02499.ARW",
+        "contentKey": "ARC-014715"
       }
     ]
   },
@@ -1235,8 +1235,8 @@ export const catalogue = [
         "contentKey": "ARC-014519"
       },
       {
-        "image": "gallery-esc-009-view-3-horizontal",
-        "thumb": "gallery-esc-009-view-3-horizontal",
+        "image": "gallery-esc-009-view-3",
+        "thumb": "thumb-gallery-esc-009-view-3",
         "archiveId": "ARC-014522",
         "alt": "Forma curva con veta. Vista 3",
         "sourceName": "_DSC3677.ARW",
@@ -1265,16 +1265,16 @@ export const catalogue = [
         "contentKey": "ARC-014523"
       },
       {
-        "image": "gallery-esc-010-view-2-horizontal",
-        "thumb": "gallery-esc-010-view-2-horizontal",
+        "image": "gallery-esc-010-view-2",
+        "thumb": "thumb-gallery-esc-010-view-2",
         "archiveId": "ARC-014525",
         "alt": "Volumen claro con abertura superior. Vista 2",
         "sourceName": "_DSC3680.ARW",
         "contentKey": "ARC-014525"
       },
       {
-        "image": "gallery-esc-010-view-3-horizontal",
-        "thumb": "gallery-esc-010-view-3-horizontal",
+        "image": "gallery-esc-010-view-3",
+        "thumb": "thumb-gallery-esc-010-view-3",
         "archiveId": "ARC-014527",
         "alt": "Volumen claro con abertura superior. Vista 3",
         "sourceName": "_DSC3682.ARW",
@@ -1303,16 +1303,16 @@ export const catalogue = [
         "contentKey": "8594fdf84572fc460fce675fb6027d03d9d59cb5bc7df7fb73a57955643dea0e"
       },
       {
-        "image": "gallery-esc-011-view-2-horizontal",
-        "thumb": "gallery-esc-011-view-2-horizontal",
+        "image": "gallery-esc-011-view-2",
+        "thumb": "thumb-gallery-esc-011-view-2",
         "archiveId": "ARC-014530",
         "alt": "Volumen ovalado con dos huecos. Vista 2",
         "sourceName": "_DSC3685.ARW",
         "contentKey": "ARC-014530"
       },
       {
-        "image": "gallery-esc-011-view-3-horizontal",
-        "thumb": "gallery-esc-011-view-3-horizontal",
+        "image": "gallery-esc-011-view-3",
+        "thumb": "thumb-gallery-esc-011-view-3",
         "archiveId": "ARC-014532",
         "alt": "Volumen ovalado con dos huecos. Vista 3",
         "sourceName": "_DSC3687.ARW",
@@ -1341,24 +1341,24 @@ export const catalogue = [
         "contentKey": "ARC-014533"
       },
       {
-        "image": "gallery-esc-012-view-2-horizontal",
-        "thumb": "gallery-esc-012-view-2-horizontal",
+        "image": "gallery-esc-012-view-2",
+        "thumb": "thumb-gallery-esc-012-view-2",
         "archiveId": "ARC-014536",
         "alt": "Figura de planos plegados. Vista 2",
         "sourceName": "_DSC3691.ARW",
         "contentKey": "ARC-014536"
       },
       {
-        "image": "gallery-esc-012-view-3-horizontal",
-        "thumb": "gallery-esc-012-view-3-horizontal",
+        "image": "gallery-esc-012-view-3",
+        "thumb": "thumb-gallery-esc-012-view-3",
         "archiveId": "ARC-014539",
         "alt": "Figura de planos plegados. Vista 3",
         "sourceName": "_DSC3695.ARW",
         "contentKey": "5ac5a24d512c806ec4db33a85816549a78b7e2603cbfdab01a77e9d7bd7eb380"
       },
       {
-        "image": "gallery-esc-012-view-4-horizontal",
-        "thumb": "gallery-esc-012-view-4-horizontal",
+        "image": "arc-008541",
+        "thumb": "thumb-008541",
         "archiveId": "ARC-008541",
         "alt": "Figura de planos plegados. Vista 4",
         "sourceName": "PICT1048.JPG",
@@ -1545,8 +1545,8 @@ export const catalogue = [
         "contentKey": "ARC-014564"
       },
       {
-        "image": "gallery-esc-018-view-2-horizontal",
-        "thumb": "gallery-esc-018-view-2-horizontal",
+        "image": "arc-007764",
+        "thumb": "thumb-007764",
         "archiveId": "ARC-007764",
         "alt": "Relieve circular de capas concéntricas. Vista 2",
         "sourceName": "DSC04047.JPG",
@@ -2201,8 +2201,8 @@ export const catalogue = [
         "contentKey": "ARC-008907"
       },
       {
-        "image": "gallery-esc-042-view-2-horizontal",
-        "thumb": "gallery-esc-042-view-2-horizontal",
+        "image": "arc-008909",
+        "thumb": "thumb-008909",
         "archiveId": "ARC-008909",
         "alt": "Ensamblaje con herramienta y cadena. Vista 2",
         "sourceName": "DSC04226.JPG",
@@ -2231,24 +2231,24 @@ export const catalogue = [
         "contentKey": "ARC-011828"
       },
       {
-        "image": "gallery-esc-043-view-2-horizontal",
-        "thumb": "gallery-esc-043-view-2-horizontal",
+        "image": "gallery-esc-043-view-2",
+        "thumb": "thumb-gallery-esc-043-view-2",
         "archiveId": "ARC-011832",
         "alt": "Estructura con espiral y ruedas dentadas. Vista 2",
         "sourceName": "DSC04194.jpg",
         "contentKey": "ARC-011832"
       },
       {
-        "image": "gallery-esc-043-view-3-horizontal",
-        "thumb": "gallery-esc-043-view-3-horizontal",
+        "image": "gallery-esc-043-view-3",
+        "thumb": "thumb-gallery-esc-043-view-3",
         "archiveId": "ARC-011834",
         "alt": "Estructura con espiral y ruedas dentadas. Vista 3",
         "sourceName": "DSC04196.JPG",
         "contentKey": "ARC-011834"
       },
       {
-        "image": "gallery-esc-043-view-4-horizontal",
-        "thumb": "gallery-esc-043-view-4-horizontal",
+        "image": "gallery-esc-043-view-4",
+        "thumb": "thumb-gallery-esc-043-view-4",
         "archiveId": "ARC-011838",
         "alt": "Estructura con espiral y ruedas dentadas. Vista 4",
         "sourceName": "DSC04200.jpg",
@@ -2277,8 +2277,8 @@ export const catalogue = [
         "contentKey": "f84a223a6da4d5c7d21a3aa6b73cb426281ca2615e184382729f0616cf853c56"
       },
       {
-        "image": "gallery-esc-044-view-2-horizontal",
-        "thumb": "gallery-esc-044-view-2-horizontal",
+        "image": "arc-007137",
+        "thumb": "thumb-007137",
         "archiveId": "ARC-007137",
         "alt": "Dos planos curvos ascendentes. Vista 2",
         "sourceName": "20160529_193228.jpg",
@@ -6139,8 +6139,8 @@ export const catalogue = [
         "contentKey": "ARC-009725"
       },
       {
-        "image": "gallery-esc-041-view-4-horizontal",
-        "thumb": "gallery-esc-041-view-4-horizontal",
+        "image": "arc-008829",
+        "thumb": "thumb-008829",
         "archiveId": "ARC-008829",
         "alt": "Estructura de tres ejes y ruedas dentadas. Vista 8",
         "sourceName": "DSC_3049.JPG",

@@ -5,10 +5,10 @@ import {
   chapters,
   categories,
   albumRedirects,
-} from "./content.js?v=paso5";
+} from "./content.js?v=paso14";
 import { collections } from "./collections.js?v=20261026-gatos";
 import { journeyEntries } from "./journey.js";
-import { redirects } from "./catalogue.js?v=paso5";
+import { redirects } from "./catalogue.js?v=paso14";
 
 document.addEventListener("click", event => {
   const button = event.target.closest("[data-modelo]");
@@ -91,7 +91,7 @@ const sectionHead = (label, path, text = "Ver todo") =>
   `<div class="section-head"><h2>${esc(label)}</h2>${path ? a(path, esc(text) + " " + arrow) : ""}</div>`;
 const room3dUrl = (space, query = "") => {
   const base = "entradas/ligera/Visita.html";
-  return `${base}?v=paso13&general=1${query ? "&" + query : ""}#${space}`;
+  return `${base}?v=paso14&general=1${query ? "&" + query : ""}#${space}`;
 };
 const GARDEN_MOBILES = new Set([
   "MOV-016", "MOV-017", "MOV-018", "MOV-019", "MOV-022", "MOV-023",

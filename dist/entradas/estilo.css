@@ -1,4 +1,4 @@
-@import url("color-obra.css?v=paso5");
+@import url("color-obra.css?v=paso14");
 /* Tipografía e interfaz compartida */
 :root{--papel:#faf9f5;--tinta:#24251f;--barro:#994225;--linea:#d8d6cc;--margen:4.15vw;--serif:'Times New Roman',Times,serif;--alto:clamp(76px,7vw,118px);color:var(--tinta);background:var(--papel);font:16px/1.35 Arial,Helvetica,sans-serif;scroll-behavior:smooth;scroll-padding-top:8px}
 *{box-sizing:border-box}
@@ -352,8 +352,15 @@ dialog .linea{margin-bottom:26px}
 .otras button{min-height:38px;opacity:.73;font-size:13px;border-bottom:1px solid transparent}
 .otras button[aria-pressed=true],.otras button:hover{opacity:1;border-color:#eeeeed}
 .cargando{top:54px}
-.cargando.desdeObra img{object-fit:contain;filter:none;padding:6vh 5vw 14vh}
-.cargando.desdeObra span{align-self:end;margin-bottom:5vh;font:15px/1.3 Arial,sans-serif;color:var(--tinta);text-shadow:none}
+/* La foto abierta permanece a la vista hasta que el visor confirma el primer dibujo. */
+.visita.desdeObra[aria-busy]{opacity:0;animation:none}
+.visita.desdeObra::backdrop{background:transparent;backdrop-filter:none}
+.visita.desdeObra[open]{animation:none}
+.salaObra[aria-busy]{cursor:progress}
+.salaObra[aria-busy] svg{visibility:hidden}
+.salaObra[aria-busy]::before{content:"";position:absolute;width:12px;height:12px;border:2px solid #fff6;border-top-color:white;border-radius:50%;animation:giroSala 1s linear infinite}
+@keyframes giroSala{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.salaObra[aria-busy]::before{animation:none}}
 @media(max-width:940px){
  .visita .barra{gap:0 6px;padding:4px 3.5vw;flex-wrap:wrap}
  .visita .grupo{gap:13px}

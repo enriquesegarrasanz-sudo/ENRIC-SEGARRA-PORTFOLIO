@@ -1226,6 +1226,7 @@ function sustituirTramoES(desde,hasta,nuevo){
 }
 sustituirTramoES('function findPreferredSpaceForWork(', 'function jumpToSeriesStop(', [
  'let obraEnSala=null,volverAObraES=null',
+ "let avisarPrimerDibujoES=document.documentElement.classList.contains('preparando-obra')",
  buscarObraES,findPreferredSpaceForWork,ajustarEncuadreES,soltarObraES,seguirFrenteES,situarObraES
 ].join('\n'))
 cambiar(" if(tourStepMode==='works'&&works[idx]){", [
@@ -1241,10 +1242,22 @@ cambiar(' flyToWork(targetW,{inspect:shouldInspect,instant:opts.instant});', [
 cambiar("let requestedMode=elegirAlEntrar?'mute':(modoURL||'acompanada');",
  "let requestedMode=elegirAlEntrar||((obraParam||guardada?.frente)&&!animParam)?'mute':(modoURL||'acompanada');")
 cambiar("  await switchSpace(initialSpace,{sala:", "  await switchSpace(initialSpace,{preserveEntered:!!obraParam,sala:")
+cambiar("$('intro').hidden=false;if($('movement'))", "$('intro').hidden=keepEntered;if($('movement'))")
+cambiar(" if(id!=='garden'||plan||preparados.has(worlds.garden))return",
+ " if(document.documentElement.classList.contains('preparando-obra')||id!=='garden'||plan||preparados.has(worlds.garden))return")
+// Esperar al dibujo real, incluso si la pestaña está en segundo plano al abrir.
+cambiar('  if(renovar)c.ultimaSombra=ahora', [
+ '  if(renovar)c.ultimaSombra=ahora',
+ '  if(avisarPrimerDibujoES&&listaHistoria&&!enTransito){',
+ '   avisarPrimerDibujoES=false',
+ "   const ref=obraEnSala?.code.toLowerCase()",
+ "   requestAnimationFrame(()=>dispatchEvent(new CustomEvent('sala-dibujada',{detail:ref})))",
+ '  }'
+].join('\n'))
 sustituirTramoES('   const q=obraParam.trim().toLowerCase();', '   if(wObj){', '   const wObj=buscarObraES(world?.works,obraParam)')
 sustituirTramoES('  const q=String(d.obra).trim().toLowerCase();', '  if(wObj){', '  const wObj=buscarObraES(world?.works,d.obra)')
 sustituirTramoES('    }else if(innerWidth<=700){\n     focusAndInspectWork(wObj', '   }else if(animParam===', '    }else situarObraES(wObj);')
-cambiar('   else focusAndInspectWork(wObj);','   else situarObraES(wObj);')
+cambiar('   else focusAndInspectWork(wObj);','   else{avisarPrimerDibujoES=true;situarObraES(wObj)}')
 cambiar(" if(d.space&&d.space!==activeSpace)await switchSpace", " if(!d.obra&&d.space&&d.space!==activeSpace)await switchSpace")
 cambiar("  if(targetSp!==activeSpace)await switchSpace(targetSp,", "  if(targetSp!==activeSpace||world?.plan)await switchSpace(targetSp,")
 cambiar("  if(pieza?.indice)goStop(pieza.indice,true)\n  if(pieza)focusAndInspectWork(pieza)", "  if(pieza)situarObraES(pieza)")
